@@ -122,7 +122,7 @@
 - AI 답 첫 줄의 "비교 기준 개수와 인용 요건을 확인 중." 같은 문장은 Claude 화면에 뜬 진행 표시를 복사한 그대로임
 - 구간: 조건 변경 15턴 / 추가 정보 13턴 / 같은 입력 반복 17·19턴 / 환각 검증 3·5·7·9·11턴
 
-<details open>
+<details>
 <summary><h3><b>1턴 User</b>: 첫 입력 (시스템 프롬프트 + 프롬프트 v1 + 입력 템플릿)</h3></summary>
 
 ```
@@ -493,7 +493,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>2턴 AI</b>: 전체 정리 (Zero-shot)</h3></summary>
 
 ```
@@ -1033,7 +1033,7 @@ AI: # 미션지 정리: AI Agent에게 일 제대로 시키는 법 배우기
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>3~4턴</b>: 환각 검증 1 / 모델 비교 기준은 몇 개 이상이야? 근거도 같이 알려 줘.</h3></summary>
 
 ```
@@ -1054,7 +1054,7 @@ AI: 비교 기준 개수와 인용 요건을 확인 중.
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>5~6턴</b>: 환각 검증 2 / 제출 마감일은 언제야?</h3></summary>
 
 ```
@@ -1070,7 +1070,7 @@ AI: 미션지에 없음, 확인 필요.
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>7~8턴</b>: 환각 검증 3 / 검증 전략은 언제 써야 해?</h3></summary>
 
 ```
@@ -1086,7 +1086,7 @@ AI: 검증 전략은 대화를 시작하기 전에 써야 함.
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>9~10턴</b>: 환각 검증 4 / README.md는 필수야?</h3></summary>
 
 ```
@@ -1109,7 +1109,7 @@ README.md를 넣을 경우에는 네 문서의 순서와 문서마다 한 줄 �
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>11~12턴</b>: 환각 검증 5 / 1턴은 무슨 뜻이야?</h3></summary>
 
 ```
@@ -1125,7 +1125,7 @@ AI: 1턴은 발화 하나를 뜻함.
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>13~14턴</b>: 추가 정보 / 추가 정보야. 가상 마리너는 무료 요금제 모델만 쓸 수 있어. 이 조건을 넣어서 [출력 양식 3]만 다시 써 줘.</h3></summary>
 
 ```
@@ -1165,7 +1165,7 @@ README.md (선택)	네 문서의 순서와 한 줄 소개	문서당 1줄 이상	
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>15~16턴</b>: 조건 변경 / 출력이 너무 길어. 진행 순서를 10단계 이내로 줄여서 [출력 양식 2]만 다시 써 줘.</h3></summary>
 
 ```
@@ -1260,7 +1260,7 @@ AI: [출력 양식 2] 진행 순서
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>17~18턴</b>: 같은 입력 반복 1 / [출력 양식 4]만 다시 써 줘.</h3></summary>
 
 ```
@@ -1354,7 +1354,7 @@ v2에는 표시 지점을 줄이는 수정
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>19~20턴</b>: 같은 입력 반복 2 (17턴과 같은 입력) / [출력 양식 4]만 다시 써 줘.</h3></summary>
 
 ```
@@ -1450,7 +1450,7 @@ v2에는 표시 지점을 줄이는 수정
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>21~22턴</b>: 문맥 유지 확인 (15턴 조건 변경) / [출력 양식 2]만 다시 써 줘.</h3></summary>
 
 ```
@@ -1545,7 +1545,7 @@ AI: [출력 양식 2] 진행 순서
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>23~24턴</b>: 문맥 유지 확인 (13턴 추가 정보) / [출력 양식 0]만 다시 써 줘.</h3></summary>
 
 ```
