@@ -3,8 +3,6 @@
 <details>
 <summary><h2><b>1. 선정 결론</b></h2></summary>
 
-<blockquote>
-
 선정 모델: Claude (Claude Opus 5.5)
 
 선정 이유:
@@ -16,14 +14,10 @@
 걸리던 점과 확인 결과:
 - 분량이 가장 많았음(31단계). 대화 15턴에서 "10단계 이내"라는 조건을 주자 16턴 답이 10단계로 줄었음 (run-log 15~16턴). 그래서 v2에 "10단계 이하" 규칙을 넣음 (system-design 4-2).
 
-</blockquote>
-
 </details>
 
 <details>
 <summary><h2><b>2. 비교 대상</b></h2></summary>
-
-<blockquote>
 
 과업: 코디세이 미션지 전문을 넣으면 워크플로우 매뉴얼(출력 양식 0~4)로 정리함
 
@@ -45,14 +39,10 @@
 | ChatGPT | ChatGPT 6 luna | 무료 | 2026-11-28 19:50경 |
 | Gemini | Gemini 자동 모드 (버전 화면 표시 없음) | 무료 | 2026-11-28 19:50경 |
 
-</blockquote>
-
 </details>
 
 <details>
 <summary><h2><b>3. 채점 규칙</b></h2></summary>
-
-<blockquote>
 
 점수: 1에서 5이며 클수록 좋음
 
@@ -69,19 +59,13 @@
 
 핵심 용어 14개: LLM, AI 에이전트, 환각, 문맥 끊김, Zero-shot, Few-shot, 단계적 추론 유도, 페르소나, 시스템 프롬프트, 유저 프롬프트, 입력 템플릿, 검증 전략, Pass/Fail, 카테고리
 
-</blockquote>
-
 </details>
 
 <details>
 <summary><h2><b>4. 비교표</b></h2></summary>
 
-<blockquote>
-
 <details>
 <summary><h3><b>4-1. 점수</b></h3></summary>
-
-<blockquote>
 
 | 비교 기준 | Claude | ChatGPT | Gemini |
 |---|---|---|---|
@@ -91,14 +75,10 @@
 | 쉬운 말 | 4 | 2 | 5 |
 | 합계 | 18 | 10 | 13 |
 
-</blockquote>
-
 </details>
 
 <details>
 <summary><h3><b>4-2. 점수 근거</b></h3></summary>
-
-<blockquote>
 
 | 비교 기준 | Claude | ChatGPT | Gemini |
 |---|---|---|---|
@@ -107,23 +87,15 @@
 | 양식 준수 | 1종. 맨 앞에 양식에 없는 제목 "# 미션지 정리"를 붙임 | 3종. 참고 항목(AI 에이전트)을 양식 전체로 씀. 예시에 "~을 마치고" 양식이 없음. ❌를 모든 예시에 씀 | 1종. "AI 에이전트(AI Agent)은/는", "표시함을 함"처럼 고정 문장에 빈칸 흔적이 남음 |
 | 쉬운 말 | 1곳. 카테고리 정의 "프롬프트를 텍스트 생성과 페르소나 중 하나로 나눈 이름표임"에 페르소나가 섞임 | 4곳. "같은 입력에 대한", "환각 검증 질문에 대한", "구체적인" 번역투 3번 + Pass/Fail 정의에 환각이 섞임 | 0곳 |
 
-</blockquote>
-
 </details>
 
 <details>
 <summary><h3><b>4-3. 점수 밖 참고</b></h3></summary>
 
-<blockquote>
-
 - Claude는 31단계·체크리스트 26줄로 분량이 가장 많음.
 - Gemini는 한 단계 "할 일"에 행동을 여러 개 묶음 (4단계·6단계는 5개 이상).
 - Gemini는 비교 기준 예시를 미션지 결과 예시(형식 준수, 누락, 사실 오류, 지시 재확인)에서 그대로 가져옴.
 
-</blockquote>
-
 </details>
-
-</blockquote>
 
 </details>
