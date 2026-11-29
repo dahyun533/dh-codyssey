@@ -1,6 +1,6 @@
 # 1-1-1 모델 비교표
 
-<details>
+<details open>
 <summary><b>1. 선정 결론</b></summary>
 
 <blockquote>
@@ -20,7 +20,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>2. 비교 대상</b></summary>
 
 <blockquote>
@@ -49,7 +49,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>3. 채점 규칙</b></summary>
 
 <blockquote>
@@ -73,12 +73,12 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>4. 비교표</b></summary>
 
 <blockquote>
 
-<details>
+<details open>
 <summary><b>4-1. 점수</b></summary>
 
 <blockquote>
@@ -95,7 +95,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>4-2. 점수 근거</b></summary>
 
 <blockquote>
@@ -111,7 +111,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>4-3. 점수 밖 참고</b></summary>
 
 <blockquote>

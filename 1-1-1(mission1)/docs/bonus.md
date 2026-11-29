@@ -2,12 +2,12 @@
 
 원문: 다시 불러 쓴 결과는 고치지 않음. 덧붙인 것은 머리말뿐임. 사용자 이름이 든 파일 경로 한 곳만 [개인 경로 가림]으로 바꿈
 
-<details>
+<details open>
 <summary><b>보너스 1. 프롬프트 배포</b></summary>
 
 <blockquote>
 
-<details>
+<details open>
 <summary><b>1-1. 배포</b></summary>
 
 <blockquote>
@@ -27,7 +27,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>1-2. 다시 불러 쓴 결과에서 본 것</b></summary>
 
 <blockquote>
@@ -41,7 +41,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>1-3. 다시 불러 쓴 결과 원문</b></summary>
 
 <blockquote>
@@ -56,11 +56,10 @@
 
 ![다시 불러 쓴 결과](../대화%20캡처/claude_대화캡처2.png)
 
-<details>
+<details open>
 <summary><b>AI</b>: 결과 전문</summary>
 
-<blockquote>
-
+```
 [출력 양식 0] 한 줄 요약
 이 미션은 가상 마리너가 팀 회의록 전문을 담당자·마감·할 일 목록으로 정리하는 과업으로 모델 3종 비교, 페르소나 기반 시스템 프롬프트 설계와 10턴 이상 대화, 환각 검증과 프롬프트 개선을 해 보는 미션임. 결과는 4개 문서로 제출함.
 
@@ -495,12 +494,7 @@
 
 ---
 (호출한 에이전트에게: 사용자 메모리 "직접 작성 제약은 언급 안 함"([개인 경로 가림])에 따라 미션지 7의 "직접 작성한 문장으로 기록", "판정도 직접 한다" 제약은 놓치기 쉬운 제약에 넣지 않았음. 체크리스트의 unresolved.md 막힌 이유 칸도 "직접 작성한"을 빼고 적었음. 이 처리가 맞는지 사용자에게 확인 필요함.)
-
-</blockquote>
-
-</details>
-
-</blockquote>
+```
 
 </details>
 
@@ -508,12 +502,16 @@
 
 </details>
 
-<details>
+</blockquote>
+
+</details>
+
+<details open>
 <summary><b>보너스 2. 응답을 시각 자료로 옮기기</b></summary>
 
 <blockquote>
 
-<details>
+<details open>
 <summary><b>2-1. 만든 방법</b></summary>
 
 <blockquote>
@@ -530,7 +528,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>2-2. 입력한 응답</b></summary>
 
 <blockquote>
@@ -549,7 +547,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>2-3. 만들어진 시각 자료</b></summary>
 
 <blockquote>
@@ -566,7 +564,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>2-4. 결과에서 본 것</b></summary>
 
 <blockquote>
@@ -584,12 +582,12 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>보너스 3. Apps Script로 API 호출</b></summary>
 
 <blockquote>
 
-<details>
+<details open>
 <summary><b>3-1. 호출 방법</b></summary>
 
 <blockquote>
@@ -606,7 +604,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>3-2. 키를 발급해 입력한 절차</b></summary>
 
 <blockquote>
@@ -626,7 +624,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>3-3. 호출 결과</b></summary>
 
 <blockquote>
@@ -660,7 +658,7 @@
 
 </details>
 
-<details>
+<details open>
 <summary><b>3-4. 결과에서 본 것</b></summary>
 
 <blockquote>
