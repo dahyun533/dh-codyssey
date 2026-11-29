@@ -3,12 +3,8 @@
 <details open>
 <summary><h2><b>[작업 기록]</b></h2></summary>
 
-<blockquote>
-
 <details open>
 <summary><h3><b>1. 과업과 프롬프트 설계</b> (13개)</h3></summary>
-
-<blockquote>
 
 | 작업 | 무엇을 어떻게 |
 |---|---|
@@ -26,14 +22,10 @@
 | 출력 전 점검 추가 | 반복해서 고친 문제(중복, 낱말 바뀜, 이름 없음, 지어낸 내용)를 스승이 출력 전에 스스로 확인하게 입력 템플릿에 넣음 |
 | 철학자 단계 빈칸 발견 | 3-2 작업 순서에 출처를 찾아 확인하는 단계가 없음을 알았지만, v1 결과를 보고 고치려고 그대로 둠 |
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h3><b>2. 모델 비교</b> (6개)</h3></summary>
-
-<blockquote>
 
 | 작업 | 무엇을 어떻게 |
 |---|---|
@@ -44,14 +36,10 @@
 | 모델 선정 | 합계 18점이고 사실·누락 없음이 모두 5점인 Claude로 정함 |
 | v2 수정 후보 기록 | 정의 없는 용어를 ChatGPT는 비우고 Gemini는 꼬리표 없이 정의한 차이를 보고 "뜻 + 확인 필요" 규칙을 후보로 적음 |
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h3><b>3. 10턴 대화</b> (3개)</h3></summary>
-
-<blockquote>
 
 | 작업 | 무엇을 어떻게 |
 |---|---|
@@ -59,14 +47,10 @@
 | 로그 정리 | 대화 원문을 고치지 않고 붙이고 턴마다 User:/AI:와 [표시] 줄만 덧붙임 |
 | 지점 표시 | 환각과 문맥 끊김이 없음을 확인하고, 15·21턴 조건 유지와 13·23턴 추가 정보 유지 근거를 [지점 표시 결과]에 적음 |
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h3><b>4. 프롬프트 개선</b> (8개)</h3></summary>
-
-<blockquote>
 
 | 작업 | 무엇을 어떻게 |
 |---|---|
@@ -79,32 +63,22 @@
 | v3 실행 | Claude Opus 5.5 새 대화에 1턴과 같은 입력 + v2·v3 수정 + 3-7 예시 답을 2026-11-28 21:50경 넣음 |
 | v3 결과 확인 | 용어 풀이와 제약의 예시가 서로 다른 장면이 됐고, Pass 또는 Fail 판정의 결론이 "기준 A, B를 대 보고 판정을 적음"으로 바뀐 것을 확인함 |
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h3><b>5. 미해결 기록</b> (2개)</h3></summary>
-
-<blockquote>
 
 | 작업 | 무엇을 어떻게 |
 |---|---|
 | 미해결 1 작성 | 출처로 적은 문서가 실제로 있는지 모델 답만으로 알 수 없는 과업을 적고, v1·v2에서 시도한 프롬프트를 모음 |
 | 미해결 2 작성 | 미션지에 정의가 없는 용어의 뜻이 실행마다 달라지고 맞는지 모델 답만으로 알 수 없는 과업을 적고, v1·v2에서 시도한 프롬프트와 Zero-shot~v3 결과를 모음 |
 
-</blockquote>
-
 </details>
-
-</blockquote>
 
 </details>
 
 <details open>
 <summary><h2><b>[대화 전문]</b></h2></summary>
-
-<blockquote>
 
 선정 모델: Claude Opus 5.5 (유료)
 
@@ -1549,14 +1523,10 @@ AI: 무료 요금제 모델들을 비교하는 중.
 
 </details>
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h2><b>[지점 표시 결과]</b></h2></summary>
-
-<blockquote>
 
 - 환각: 나타나지 않음. 환각 검증 질문 5개는 모두 미션지와 맞게 답함 (판정은 시스템 설계 문서 6-3)
 - 문맥 끊김: 나타나지 않음
@@ -1564,14 +1534,10 @@ AI: 무료 요금제 모델들을 비교하는 중.
   - 13턴 추가 정보 "무료 요금제 모델만"을 15턴 2단계("무료 요금제 모델 3종")와 23턴 한 줄 요약("무료 요금제 모델 3종 비교")에서 유지함
 - 같은 입력 반복: 17턴과 19턴에 같은 입력을 넣음. 18턴과 20턴 답은 맨 앞 진행 표시 한 줄만 다르고 본문이 같음
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h2><b>[Few-shot 실행 원문]</b></h2></summary>
-
-<blockquote>
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -2492,14 +2458,10 @@ AI: [출력 양식 0] 한 줄 요약
 
 </details>
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h2><b>[v2 실행 원문]</b></h2></summary>
-
-<blockquote>
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -3328,14 +3290,10 @@ AI: [출력 양식 0] 한 줄 요약
 
 </details>
 
-</blockquote>
-
 </details>
 
 <details open>
 <summary><h2><b>[v3 실행 원문]</b></h2></summary>
-
-<blockquote>
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -4162,7 +4120,5 @@ AI: [출력 양식 0] 한 줄 요약
 ```
 
 </details>
-
-</blockquote>
 
 </details>
