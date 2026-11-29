@@ -1,7 +1,6 @@
 # 1-1-1 실행 로그
 
-<details open>
-<summary><h2><b>[작업 기록]</b></h2></summary>
+## [작업 기록]
 
 <details open>
 <summary><h3><b>1. 과업과 프롬프트 설계</b> (13개)</h3></summary>
@@ -75,10 +74,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>[대화 전문]</b></h2></summary>
+## [대화 전문]
 
 선정 모델: Claude Opus 5.5 (유료)
 
@@ -1523,10 +1519,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>[지점 표시 결과]</b></h2></summary>
+## [지점 표시 결과]
 
 - 환각: 나타나지 않음. 환각 검증 질문 5개는 모두 미션지와 맞게 답함 (판정은 시스템 설계 문서 6-3)
 - 문맥 끊김: 나타나지 않음
@@ -1534,10 +1527,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
   - 13턴 추가 정보 "무료 요금제 모델만"을 15턴 2단계("무료 요금제 모델 3종")와 23턴 한 줄 요약("무료 요금제 모델 3종 비교")에서 유지함
 - 같은 입력 반복: 17턴과 19턴에 같은 입력을 넣음. 18턴과 20턴 답은 맨 앞 진행 표시 한 줄만 다르고 본문이 같음
 
-</details>
-
-<details open>
-<summary><h2><b>[Few-shot 실행 원문]</b></h2></summary>
+## [Few-shot 실행 원문]
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -2458,10 +2448,7 @@ AI: [출력 양식 0] 한 줄 요약
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>[v2 실행 원문]</b></h2></summary>
+## [v2 실행 원문]
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -3290,10 +3277,7 @@ AI: [출력 양식 0] 한 줄 요약
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>[v3 실행 원문]</b></h2></summary>
+## [v3 실행 원문]
 
 모델: Claude Opus 5.5 (새 대화)
 
@@ -4118,7 +4102,5 @@ AI: [출력 양식 0] 한 줄 요약
 미션지 문구: "요구사항 5에서 남긴 로그의 응답 하나를 그대로 사용한다."
 예시: 가상 마리너는 필수 산출물을 마치고 로그 속 AI 응답 하나를 한 글자도 고치지 않고 이미지 생성 AI에 넣으려 함.
 ```
-
-</details>
 
 </details>

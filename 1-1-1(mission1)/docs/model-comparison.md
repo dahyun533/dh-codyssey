@@ -1,7 +1,6 @@
 # 1-1-1 모델 비교표
 
-<details open>
-<summary><h2><b>1. 선정 결론</b></h2></summary>
+## 1. 선정 결론
 
 선정 모델: Claude (Claude Opus 5.5)
 
@@ -14,10 +13,7 @@
 걸리던 점과 확인 결과:
 - 분량이 가장 많았음(31단계). 대화 15턴에서 "10단계 이내"라는 조건을 주자 16턴 답이 10단계로 줄었음 (run-log 15~16턴). 그래서 v2에 "10단계 이하" 규칙을 넣음 (system-design 4-2).
 
-</details>
-
-<details open>
-<summary><h2><b>2. 비교 대상</b></h2></summary>
+## 2. 비교 대상
 
 과업: 코디세이 미션지 전문을 넣으면 워크플로우 매뉴얼(출력 양식 0~4)로 정리함
 
@@ -39,10 +35,7 @@
 | ChatGPT | ChatGPT 6 luna | 무료 | 2026-11-28 19:50경 |
 | Gemini | Gemini 자동 모드 (버전 화면 표시 없음) | 무료 | 2026-11-28 19:50경 |
 
-</details>
-
-<details open>
-<summary><h2><b>3. 채점 규칙</b></h2></summary>
+## 3. 채점 규칙
 
 점수: 1에서 5이며 클수록 좋음
 
@@ -59,10 +52,7 @@
 
 핵심 용어 14개: LLM, AI 에이전트, 환각, 문맥 끊김, Zero-shot, Few-shot, 단계적 추론 유도, 페르소나, 시스템 프롬프트, 유저 프롬프트, 입력 템플릿, 검증 전략, Pass/Fail, 카테고리
 
-</details>
-
-<details open>
-<summary><h2><b>4. 비교표</b></h2></summary>
+## 4. 비교표
 
 <details open>
 <summary><h3><b>4-1. 점수</b></h3></summary>
@@ -95,7 +85,5 @@
 - Claude는 31단계·체크리스트 26줄로 분량이 가장 많음.
 - Gemini는 한 단계 "할 일"에 행동을 여러 개 묶음 (4단계·6단계는 5개 이상).
 - Gemini는 비교 기준 예시를 미션지 결과 예시(형식 준수, 누락, 사실 오류, 지시 재확인)에서 그대로 가져옴.
-
-</details>
 
 </details>

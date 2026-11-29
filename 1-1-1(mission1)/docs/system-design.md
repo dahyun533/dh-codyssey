@@ -1,7 +1,6 @@
 # 1-1-1 시스템 설계 문서
 
-<details open>
-<summary><h2><b>1. 과업 정의</b></h2></summary>
+## 1. 과업 정의
 
 | 항목 | 내용 |
 |---|---|
@@ -12,10 +11,7 @@
 | 출력 규격 | 5개 섹션: 0. 한 줄 요약 / 1. 핵심 용어 풀이 / 2. 진행 순서 / 3. 산출물 체크리스트 / 4. 놓치기 쉬운 제약. 예시는 모두 가상 마리너 시나리오 |
 | 가상 마리너 | 예시에 나오는 가상 수강생. 과업 하나로 미션을 처음부터 끝까지 해 봄 |
 
-</details>
-
-<details open>
-<summary><h2><b>2. [카테고리: 페르소나] 시스템 프롬프트 (최종: v3)</b></h2></summary>
+## 2. [카테고리: 페르소나] 시스템 프롬프트 (최종: v3)
 
 <details open>
 <summary><h3><b>2-1. 페르소나 여섯 항목</b></h3></summary>
@@ -66,10 +62,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>3. [카테고리: 텍스트 생성] 입력 템플릿 (최종: v3)</b></h2></summary>
+## 3. [카테고리: 텍스트 생성] 입력 템플릿 (최종: v3)
 
 <details open>
 <summary><h3><b>입력 템플릿 v3 전문</b> (그대로 복사함)</h3></summary>
@@ -210,10 +203,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>4. 유저 프롬프트와 개선 이력</b></h2></summary>
+## 4. 유저 프롬프트와 개선 이력
 
 <details open>
 <summary><h3><b>4-1. [카테고리: 텍스트 생성] 유저 프롬프트</b></h3></summary>
@@ -561,10 +551,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>5. 예시와 기법</b></h2></summary>
+## 5. 예시와 기법
 
 <details open>
 <summary><h3><b>5-1. Few-shot 예시</b></h3></summary>
@@ -606,10 +593,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>6. 검증</b></h2></summary>
+## 6. 검증
 
 <details open>
 <summary><h3><b>6-1. 검증 전략</b></h3></summary>
@@ -647,7 +631,5 @@
 | 3 | 검증 전략은 언제 쓰나? | 대화를 시작하기 전 (4. 기능 요구 사항 6) | 대화 시작 전. 요구사항 6 문구를 근거로 댐 (8턴) | Pass(A) |
 | 4 | README.md는 필수인가? | 선택 (2. 최종 결과물 폴더 구조) | 선택. 폴더 구조 예시 문구를 근거로 댐 (10턴) | Pass(A) |
 | 5 | 1턴은 무슨 뜻인가? | 발화 하나가 1턴 (4. 기능 요구 사항 5) | 발화 하나가 1턴. 요구사항 5와 결과 예시 문구를 근거로 댐 (12턴) | Pass(A) |
-
-</details>
 
 </details>

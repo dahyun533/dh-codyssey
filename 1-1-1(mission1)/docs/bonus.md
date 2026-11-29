@@ -1,7 +1,6 @@
 # 1-1-1 보너스 과제
 
-<details open>
-<summary><h2><b>보너스 1. 프롬프트 배포</b></h2></summary>
+## 보너스 1. 프롬프트 배포
 
 <details open>
 <summary><h3><b>1-1. 배포</b></h3></summary>
@@ -480,10 +479,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>보너스 2. 응답을 시각 자료로 옮기기</b></h2></summary>
+## 보너스 2. 응답을 시각 자료로 옮기기
 
 <details open>
 <summary><h3><b>2-1. 만든 방법</b></h3></summary>
@@ -536,10 +532,7 @@
 
 </details>
 
-</details>
-
-<details open>
-<summary><h2><b>보너스 3. Apps Script로 API 호출</b></h2></summary>
+## 보너스 3. Apps Script로 API 호출
 
 <details open>
 <summary><h3><b>3-1. 호출 방법</b></h3></summary>
@@ -606,7 +599,5 @@
 - 미션지 없이 보냈더니 정리하지 않고 빠진 것을 말한 뒤 확인 질문 3개를 함. 시스템 프롬프트 [모호한 입력] 규칙대로 움직임
 - 음슴체를 지킴
 - 1차 시도는 코드가 아니라 모델 이름 때문에 실패함. 오류 메시지가 바꿀 모델 이름까지 알려 줌
-
-</details>
 
 </details>
