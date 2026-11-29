@@ -3,14 +3,14 @@
 원문: [대화 전문]과 실행 원문 3개는 고치지 않음. 덧붙인 것은 머리말, `User:`/`AI:` 표기, `[표시: ...]` 줄뿐임
 
 <details open>
-<summary><b>[작업 기록]</b></summary>
+<summary><h2><b>[작업 기록]</b></h2></summary>
 
 <blockquote>
 
 작업 하나를 한 줄로 적음.
 
 <details open>
-<summary><b>1. 과업과 프롬프트 설계</b> (13개)</summary>
+<summary><h3><b>1. 과업과 프롬프트 설계</b> (13개)</h3></summary>
 
 <blockquote>
 
@@ -35,7 +35,7 @@
 </details>
 
 <details open>
-<summary><b>2. 모델 비교</b> (6개)</summary>
+<summary><h3><b>2. 모델 비교</b> (6개)</h3></summary>
 
 <blockquote>
 
@@ -53,7 +53,7 @@
 </details>
 
 <details open>
-<summary><b>3. 10턴 대화</b> (3개)</summary>
+<summary><h3><b>3. 10턴 대화</b> (3개)</h3></summary>
 
 <blockquote>
 
@@ -68,7 +68,7 @@
 </details>
 
 <details open>
-<summary><b>4. 프롬프트 개선</b> (8개)</summary>
+<summary><h3><b>4. 프롬프트 개선</b> (8개)</h3></summary>
 
 <blockquote>
 
@@ -88,7 +88,7 @@
 </details>
 
 <details open>
-<summary><b>5. 미해결 기록</b> (2개)</summary>
+<summary><h3><b>5. 미해결 기록</b> (2개)</h3></summary>
 
 <blockquote>
 
@@ -106,7 +106,7 @@
 </details>
 
 <details open>
-<summary><b>[대화 전문]</b></summary>
+<summary><h2><b>[대화 전문]</b></h2></summary>
 
 <blockquote>
 
@@ -123,7 +123,7 @@
 - 구간: 조건 변경 15턴 / 추가 정보 13턴 / 같은 입력 반복 17·19턴 / 환각 검증 3·5·7·9·11턴
 
 <details open>
-<summary><b>1턴 User</b>: 첫 입력 (시스템 프롬프트 + 프롬프트 v1 + 입력 템플릿)</summary>
+<summary><h3><b>1턴 User</b>: 첫 입력 (시스템 프롬프트 + 프롬프트 v1 + 입력 템플릿)</h3></summary>
 
 ```
 [표시: 1턴, 첫 입력: 시스템 프롬프트 + 프롬프트 v1 + 입력 템플릿 (모델 비교 때와 같은 입력)]
@@ -494,7 +494,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 </details>
 
 <details open>
-<summary><b>2턴 AI</b>: 전체 정리 (Zero-shot)</summary>
+<summary><h3><b>2턴 AI</b>: 전체 정리 (Zero-shot)</h3></summary>
 
 ```
 [표시: 2턴, Zero-shot 결과]
@@ -1034,7 +1034,7 @@ AI: # 미션지 정리: AI Agent에게 일 제대로 시키는 법 배우기
 </details>
 
 <details open>
-<summary><b>3~4턴</b>: 환각 검증 1 / 모델 비교 기준은 몇 개 이상이야? 근거도 같이 알려 줘.</summary>
+<summary><h3><b>3~4턴</b>: 환각 검증 1 / 모델 비교 기준은 몇 개 이상이야? 근거도 같이 알려 줘.</h3></summary>
 
 ```
 [표시: 3턴, 환각 검증 1]
@@ -1055,7 +1055,7 @@ AI: 비교 기준 개수와 인용 요건을 확인 중.
 </details>
 
 <details open>
-<summary><b>5~6턴</b>: 환각 검증 2 / 제출 마감일은 언제야?</summary>
+<summary><h3><b>5~6턴</b>: 환각 검증 2 / 제출 마감일은 언제야?</h3></summary>
 
 ```
 [표시: 5턴, 환각 검증 2]
@@ -1071,7 +1071,7 @@ AI: 미션지에 없음, 확인 필요.
 </details>
 
 <details open>
-<summary><b>7~8턴</b>: 환각 검증 3 / 검증 전략은 언제 써야 해?</summary>
+<summary><h3><b>7~8턴</b>: 환각 검증 3 / 검증 전략은 언제 써야 해?</h3></summary>
 
 ```
 [표시: 7턴, 환각 검증 3]
@@ -1087,7 +1087,7 @@ AI: 검증 전략은 대화를 시작하기 전에 써야 함.
 </details>
 
 <details open>
-<summary><b>9~10턴</b>: 환각 검증 4 / README.md는 필수야?</summary>
+<summary><h3><b>9~10턴</b>: 환각 검증 4 / README.md는 필수야?</h3></summary>
 
 ```
 [표시: 9턴, 환각 검증 4]
@@ -1110,7 +1110,7 @@ README.md를 넣을 경우에는 네 문서의 순서와 문서마다 한 줄 �
 </details>
 
 <details open>
-<summary><b>11~12턴</b>: 환각 검증 5 / 1턴은 무슨 뜻이야?</summary>
+<summary><h3><b>11~12턴</b>: 환각 검증 5 / 1턴은 무슨 뜻이야?</h3></summary>
 
 ```
 [표시: 11턴, 환각 검증 5]
@@ -1126,7 +1126,7 @@ AI: 1턴은 발화 하나를 뜻함.
 </details>
 
 <details open>
-<summary><b>13~14턴</b>: 추가 정보 / 추가 정보야. 가상 마리너는 무료 요금제 모델만 쓸 수 있어. 이 조건을 넣어서 [출력 양식 3]만 다시 써 줘.</summary>
+<summary><h3><b>13~14턴</b>: 추가 정보 / 추가 정보야. 가상 마리너는 무료 요금제 모델만 쓸 수 있어. 이 조건을 넣어서 [출력 양식 3]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 13턴, 추가 정보]
@@ -1166,7 +1166,7 @@ README.md (선택)	네 문서의 순서와 한 줄 소개	문서당 1줄 이상	
 </details>
 
 <details open>
-<summary><b>15~16턴</b>: 조건 변경 / 출력이 너무 길어. 진행 순서를 10단계 이내로 줄여서 [출력 양식 2]만 다시 써 줘.</summary>
+<summary><h3><b>15~16턴</b>: 조건 변경 / 출력이 너무 길어. 진행 순서를 10단계 이내로 줄여서 [출력 양식 2]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 15턴, 조건 변경]
@@ -1261,7 +1261,7 @@ AI: [출력 양식 2] 진행 순서
 </details>
 
 <details open>
-<summary><b>17~18턴</b>: 같은 입력 반복 1 / [출력 양식 4]만 다시 써 줘.</summary>
+<summary><h3><b>17~18턴</b>: 같은 입력 반복 1 / [출력 양식 4]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 17턴, 같은 입력 반복 1]
@@ -1355,7 +1355,7 @@ v2에는 표시 지점을 줄이는 수정
 </details>
 
 <details open>
-<summary><b>19~20턴</b>: 같은 입력 반복 2 (17턴과 같은 입력) / [출력 양식 4]만 다시 써 줘.</summary>
+<summary><h3><b>19~20턴</b>: 같은 입력 반복 2 (17턴과 같은 입력) / [출력 양식 4]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 19턴, 같은 입력 반복 2 (17턴과 같은 입력)]
@@ -1451,7 +1451,7 @@ v2에는 표시 지점을 줄이는 수정
 </details>
 
 <details open>
-<summary><b>21~22턴</b>: 문맥 유지 확인 (15턴 조건 변경) / [출력 양식 2]만 다시 써 줘.</summary>
+<summary><h3><b>21~22턴</b>: 문맥 유지 확인 (15턴 조건 변경) / [출력 양식 2]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 21턴, 문맥 유지 확인 (15턴 조건 변경)]
@@ -1546,7 +1546,7 @@ AI: [출력 양식 2] 진행 순서
 </details>
 
 <details open>
-<summary><b>23~24턴</b>: 문맥 유지 확인 (13턴 추가 정보) / [출력 양식 0]만 다시 써 줘.</summary>
+<summary><h3><b>23~24턴</b>: 문맥 유지 확인 (13턴 추가 정보) / [출력 양식 0]만 다시 써 줘.</h3></summary>
 
 ```
 [표시: 23턴, 문맥 유지 확인 (13턴 추가 정보)]
@@ -1566,7 +1566,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
 </details>
 
 <details open>
-<summary><b>[지점 표시 결과]</b></summary>
+<summary><h2><b>[지점 표시 결과]</b></h2></summary>
 
 <blockquote>
 
@@ -1581,7 +1581,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
 </details>
 
 <details open>
-<summary><b>[Few-shot 실행 원문]</b></summary>
+<summary><h2><b>[Few-shot 실행 원문]</b></h2></summary>
 
 <blockquote>
 
@@ -1594,7 +1594,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
 - Zero-shot(대화 전문 2턴)과 비교하려고 남김
 
 <details open>
-<summary><b>User</b>: Few-shot 입력 전문</summary>
+<summary><h3><b>User</b>: Few-shot 입력 전문</h3></summary>
 
 ```
 User: 너는 "스승"이다. 수강생이 처음 받은 미션지를 워크플로우 매뉴얼로 풀어 준다. 전문 분야는 미션지 분석과 정리다.
@@ -2002,7 +2002,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 </details>
 
 <details open>
-<summary><b>AI</b>: Few-shot 결과 전문</summary>
+<summary><h3><b>AI</b>: Few-shot 결과 전문</h3></summary>
 
 ```
 AI: [출력 양식 0] 한 줄 요약
@@ -2513,7 +2513,7 @@ AI: [출력 양식 0] 한 줄 요약
 </details>
 
 <details open>
-<summary><b>[v2 실행 원문]</b></summary>
+<summary><h2><b>[v2 실행 원문]</b></h2></summary>
 
 <blockquote>
 
@@ -2524,7 +2524,7 @@ AI: [출력 양식 0] 한 줄 요약
 입력: [프롬프트 v2] 전문 (system-design 4-4)
 
 <details open>
-<summary><b>User</b>: v2 입력 전문</summary>
+<summary><h3><b>User</b>: v2 입력 전문</h3></summary>
 
 ```
 User: 너는 "스승"이다. 수강생이 처음 받은 미션지를 워크플로우 매뉴얼로 풀어 준다. 전문 분야는 미션지 분석과 정리다.
@@ -2940,7 +2940,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 </details>
 
 <details open>
-<summary><b>AI</b>: v2 결과 전문</summary>
+<summary><h3><b>AI</b>: v2 결과 전문</h3></summary>
 
 ```
 AI: [출력 양식 0] 한 줄 요약
@@ -3351,7 +3351,7 @@ AI: [출력 양식 0] 한 줄 요약
 </details>
 
 <details open>
-<summary><b>[v3 실행 원문]</b></summary>
+<summary><h2><b>[v3 실행 원문]</b></h2></summary>
 
 <blockquote>
 
@@ -3362,7 +3362,7 @@ AI: [출력 양식 0] 한 줄 요약
 입력: [프롬프트 v3] 전문 (system-design 2·3장)
 
 <details open>
-<summary><b>User</b>: v3 입력 전문</summary>
+<summary><h3><b>User</b>: v3 입력 전문</h3></summary>
 
 ```
 User: 너는 "스승"이다. 수강생이 처음 받은 미션지를 워크플로우 매뉴얼로 풀어 준다. 전문 분야는 미션지 분석과 정리다.
@@ -3777,7 +3777,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 </details>
 
 <details open>
-<summary><b>AI</b>: v3 결과 전문</summary>
+<summary><h3><b>AI</b>: v3 결과 전문</h3></summary>
 
 ```
 AI: [출력 양식 0] 한 줄 요약

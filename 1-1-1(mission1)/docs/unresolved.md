@@ -3,7 +3,7 @@
 프롬프트를 고쳐도 끝내 원하는 결과가 안 나온 과업만 적음. 성공한 시도는 적지 않음.
 
 <details open>
-<summary><b>1. 출처로 적은 문서가 실제로 있는지 확인하기</b></summary>
+<summary><h2><b>1. 출처로 적은 문서가 실제로 있는지 확인하기</b></h2></summary>
 
 <blockquote>
 
@@ -27,7 +27,7 @@
 </details>
 
 <details open>
-<summary><b>2. 미션지에 정의가 없는 용어의 뜻이 맞는지 확인하기</b></summary>
+<summary><h2><b>2. 미션지에 정의가 없는 용어의 뜻이 맞는지 확인하기</b></h2></summary>
 
 <blockquote>
 

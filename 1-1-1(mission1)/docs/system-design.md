@@ -1,7 +1,7 @@
 # 1-1-1 시스템 설계 문서
 
 <details open>
-<summary><b>1. 과업 정의</b></summary>
+<summary><h2><b>1. 과업 정의</b></h2></summary>
 
 <blockquote>
 
@@ -19,7 +19,7 @@
 </details>
 
 <details open>
-<summary><b>2. [카테고리: 페르소나] 시스템 프롬프트 (최종: v3)</b></summary>
+<summary><h2><b>2. [카테고리: 페르소나] 시스템 프롬프트 (최종: v3)</b></h2></summary>
 
 <blockquote>
 
@@ -28,7 +28,7 @@
 이전 판: 4-4 (v1에서 바뀐 곳은 [금지 사항] 한 줄뿐이고, v3는 v2와 같음)
 
 <details open>
-<summary><b>2-1. 페르소나 여섯 항목</b></summary>
+<summary><h3><b>2-1. 페르소나 여섯 항목</b></h3></summary>
 
 <blockquote>
 
@@ -46,7 +46,7 @@
 </details>
 
 <details open>
-<summary><b>2-2. 시스템 프롬프트 v3 전문</b> (그대로 복사함)</summary>
+<summary><h3><b>2-2. 시스템 프롬프트 v3 전문</b> (그대로 복사함)</h3></summary>
 
 <blockquote>
 
@@ -89,7 +89,7 @@
 </details>
 
 <details open>
-<summary><b>3. [카테고리: 텍스트 생성] 입력 템플릿 (최종: v3)</b></summary>
+<summary><h2><b>3. [카테고리: 텍스트 생성] 입력 템플릿 (최종: v3)</b></h2></summary>
 
 <blockquote>
 
@@ -104,7 +104,7 @@
 구성: 3-1 입력 / 3-2 작업 순서 / 3-3 출력 전 점검 / 3-4 중요도 / 3-5 예시 규칙 / 3-6 출력 양식 / 3-7 예시 답
 
 <details open>
-<summary><b>입력 템플릿 v3 전문</b> (그대로 복사함)</summary>
+<summary><h3><b>입력 템플릿 v3 전문</b> (그대로 복사함)</h3></summary>
 
 <blockquote>
 
@@ -251,7 +251,7 @@
 </details>
 
 <details open>
-<summary><b>4. 유저 프롬프트와 개선 이력</b></summary>
+<summary><h2><b>4. 유저 프롬프트와 개선 이력</b></h2></summary>
 
 <blockquote>
 
@@ -260,7 +260,7 @@
 보내는 법: 세 판 모두 한 묶음을 대화 첫 메시지로 한 번에 보냄
 
 <details open>
-<summary><b>4-1. [카테고리: 텍스트 생성] 유저 프롬프트</b></summary>
+<summary><h3><b>4-1. [카테고리: 텍스트 생성] 유저 프롬프트</b></h3></summary>
 
 <blockquote>
 
@@ -277,7 +277,7 @@
 </details>
 
 <details open>
-<summary><b>4-2. [카테고리: 텍스트 생성] [프롬프트 v2] 수정 내용과 이유</b></summary>
+<summary><h3><b>4-2. [카테고리: 텍스트 생성] [프롬프트 v2] 수정 내용과 이유</b></h3></summary>
 
 <blockquote>
 
@@ -297,7 +297,7 @@
 </details>
 
 <details open>
-<summary><b>4-3. [카테고리: 텍스트 생성] [프롬프트 v3] 수정 내용과 이유</b></summary>
+<summary><h3><b>4-3. [카테고리: 텍스트 생성] [프롬프트 v3] 수정 내용과 이유</b></h3></summary>
 
 <blockquote>
 
@@ -311,12 +311,12 @@
 </details>
 
 <details open>
-<summary><b>4-4. 이전 판 전문</b></summary>
+<summary><h3><b>4-4. 이전 판 전문</b></h3></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>[프롬프트 v1] 전문</b> (시스템 프롬프트 + 유저 프롬프트 + 입력 템플릿)</summary>
+<summary><h4><b>[프롬프트 v1] 전문</b> (시스템 프롬프트 + 유저 프롬프트 + 입력 템플릿)</h4></summary>
 
 <blockquote>
 
@@ -448,7 +448,7 @@
 </details>
 
 <details open>
-<summary><b>[프롬프트 v2] 전문</b> (시스템 프롬프트 + 유저 프롬프트 + 입력 템플릿)</summary>
+<summary><h4><b>[프롬프트 v2] 전문</b> (시스템 프롬프트 + 유저 프롬프트 + 입력 템플릿)</h4></summary>
 
 <blockquote>
 
@@ -634,12 +634,12 @@
 </details>
 
 <details open>
-<summary><b>5. 예시와 기법</b></summary>
+<summary><h2><b>5. 예시와 기법</b></h2></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>5-1. Few-shot 예시</b></summary>
+<summary><h3><b>5-1. Few-shot 예시</b></h3></summary>
 
 <blockquote>
 
@@ -654,7 +654,7 @@
 </details>
 
 <details open>
-<summary><b>5-2. Zero-shot과 Few-shot 비교</b></summary>
+<summary><h3><b>5-2. Zero-shot과 Few-shot 비교</b></h3></summary>
 
 <blockquote>
 
@@ -680,7 +680,7 @@
 </details>
 
 <details open>
-<summary><b>5-3. 단계적 추론 유도</b></summary>
+<summary><h3><b>5-3. 단계적 추론 유도</b></h3></summary>
 
 <blockquote>
 
@@ -695,12 +695,12 @@
 </details>
 
 <details open>
-<summary><b>6. 검증</b></summary>
+<summary><h2><b>6. 검증</b></h2></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>6-1. 검증 전략</b></summary>
+<summary><h3><b>6-1. 검증 전략</b></h3></summary>
 
 <blockquote>
 
@@ -721,7 +721,7 @@
 </details>
 
 <details open>
-<summary><b>6-2. 판정 기준</b></summary>
+<summary><h3><b>6-2. 판정 기준</b></h3></summary>
 
 <blockquote>
 
@@ -734,7 +734,7 @@
 </details>
 
 <details open>
-<summary><b>6-3. 환각 검증 질문</b></summary>
+<summary><h3><b>6-3. 환각 검증 질문</b></h3></summary>
 
 <blockquote>
 

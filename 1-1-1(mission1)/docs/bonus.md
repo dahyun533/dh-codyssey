@@ -3,12 +3,12 @@
 원문: 다시 불러 쓴 결과는 고치지 않음. 덧붙인 것은 머리말뿐임. 사용자 이름이 든 파일 경로 한 곳만 [개인 경로 가림]으로 바꿈
 
 <details open>
-<summary><b>보너스 1. 프롬프트 배포</b></summary>
+<summary><h2><b>보너스 1. 프롬프트 배포</b></h2></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>1-1. 배포</b></summary>
+<summary><h3><b>1-1. 배포</b></h3></summary>
 
 <blockquote>
 
@@ -28,7 +28,7 @@
 </details>
 
 <details open>
-<summary><b>1-2. 다시 불러 쓴 결과에서 본 것</b></summary>
+<summary><h3><b>1-2. 다시 불러 쓴 결과에서 본 것</b></h3></summary>
 
 <blockquote>
 
@@ -42,7 +42,7 @@
 </details>
 
 <details open>
-<summary><b>1-3. 다시 불러 쓴 결과 원문</b></summary>
+<summary><h3><b>1-3. 다시 불러 쓴 결과 원문</b></h3></summary>
 
 <blockquote>
 
@@ -57,7 +57,7 @@
 ![다시 불러 쓴 결과](../대화%20캡처/claude_대화캡처2.png)
 
 <details open>
-<summary><b>AI</b>: 결과 전문</summary>
+<summary><h4><b>AI</b>: 결과 전문</h4></summary>
 
 ```
 [출력 양식 0] 한 줄 요약
@@ -507,12 +507,12 @@
 </details>
 
 <details open>
-<summary><b>보너스 2. 응답을 시각 자료로 옮기기</b></summary>
+<summary><h2><b>보너스 2. 응답을 시각 자료로 옮기기</b></h2></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>2-1. 만든 방법</b></summary>
+<summary><h3><b>2-1. 만든 방법</b></h3></summary>
 
 <blockquote>
 
@@ -529,7 +529,7 @@
 </details>
 
 <details open>
-<summary><b>2-2. 입력한 응답</b></summary>
+<summary><h3><b>2-2. 입력한 응답</b></h3></summary>
 
 <blockquote>
 
@@ -548,7 +548,7 @@
 </details>
 
 <details open>
-<summary><b>2-3. 만들어진 시각 자료</b></summary>
+<summary><h3><b>2-3. 만들어진 시각 자료</b></h3></summary>
 
 <blockquote>
 
@@ -565,7 +565,7 @@
 </details>
 
 <details open>
-<summary><b>2-4. 결과에서 본 것</b></summary>
+<summary><h3><b>2-4. 결과에서 본 것</b></h3></summary>
 
 <blockquote>
 
@@ -583,12 +583,12 @@
 </details>
 
 <details open>
-<summary><b>보너스 3. Apps Script로 API 호출</b></summary>
+<summary><h2><b>보너스 3. Apps Script로 API 호출</b></h2></summary>
 
 <blockquote>
 
 <details open>
-<summary><b>3-1. 호출 방법</b></summary>
+<summary><h3><b>3-1. 호출 방법</b></h3></summary>
 
 <blockquote>
 
@@ -605,7 +605,7 @@
 </details>
 
 <details open>
-<summary><b>3-2. 키를 발급해 입력한 절차</b></summary>
+<summary><h3><b>3-2. 키를 발급해 입력한 절차</b></h3></summary>
 
 <blockquote>
 
@@ -625,7 +625,7 @@
 </details>
 
 <details open>
-<summary><b>3-3. 호출 결과</b></summary>
+<summary><h3><b>3-3. 호출 결과</b></h3></summary>
 
 <blockquote>
 
@@ -659,7 +659,7 @@
 </details>
 
 <details open>
-<summary><b>3-4. 결과에서 본 것</b></summary>
+<summary><h3><b>3-4. 결과에서 본 것</b></h3></summary>
 
 <blockquote>
 
