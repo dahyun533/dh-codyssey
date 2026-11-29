@@ -1593,7 +1593,7 @@ AI: 무료 요금제 모델들을 비교하는 중.
 
 - Zero-shot(대화 전문 2턴)과 비교하려고 남김
 
-<details open>
+<details>
 <summary><h3><b>User</b>: Few-shot 입력 전문</h3></summary>
 
 ```
@@ -2001,7 +2001,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>AI</b>: Few-shot 결과 전문</h3></summary>
 
 ```
@@ -2523,7 +2523,7 @@ AI: [출력 양식 0] 한 줄 요약
 
 입력: [프롬프트 v2] 전문 (system-design 4-4)
 
-<details open>
+<details>
 <summary><h3><b>User</b>: v2 입력 전문</h3></summary>
 
 ```
@@ -2939,7 +2939,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>AI</b>: v2 결과 전문</h3></summary>
 
 ```
@@ -3361,7 +3361,7 @@ AI: [출력 양식 0] 한 줄 요약
 
 입력: [프롬프트 v3] 전문 (system-design 2·3장)
 
-<details open>
+<details>
 <summary><h3><b>User</b>: v3 입력 전문</h3></summary>
 
 ```
@@ -3776,7 +3776,7 @@ AI: - 결정 1 … - 결정 2 … - 결정 3 …
 
 </details>
 
-<details open>
+<details>
 <summary><h3><b>AI</b>: v3 결과 전문</h3></summary>
 
 ```
