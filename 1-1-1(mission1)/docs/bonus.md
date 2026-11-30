@@ -1,14 +1,8 @@
 # 1-1-1 보너스 과제
 
-<details>
-<summary><h2><b>보너스 1. 프롬프트 배포</b></h2></summary>
+## 보너스 1. 프롬프트 배포
 
-<blockquote>
-
-<details>
-<summary><h3><b>1-1. 배포</b></h3></summary>
-
-<blockquote>
+### 1-1. 배포
 
 | 항목 | 내용 |
 |---|---|
@@ -21,35 +15,20 @@
 
 ![배포한 화면](../대화%20캡처/claude_대화캡처1.png)
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>1-2. 다시 불러 쓴 결과에서 본 것</b></h3></summary>
-
-<blockquote>
+### 1-2. 다시 불러 쓴 결과에서 본 것
 
 - 스승이 사용자 메모리를 읽음. Claude Code는 서브에이전트에도 사용자 메모리를 넘김
 - 그래서 미션지 7의 "직접 작성한 문장으로 기록", "판정도 직접 한다" 제약을 놓치기 쉬운 제약에서 뺌. claude.ai 프로젝트 지침으로 배포했으면 없었을 차이임
 - 답 끝에 "---"와 호출한 에이전트에게 남긴 메모가 붙음. 입력 템플릿 3-6의 "앞뒤에 제목이나 설명을 쓰지 않는다"와 어긋남
 - "미션지 문구"로 인용한 10줄은 모두 미션지에 있는 문장임
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>1-3. 다시 불러 쓴 결과 원문</b></h3></summary>
-
-<blockquote>
+### 1-3. 다시 불러 쓴 결과 원문
 
 모델: Claude Opus 5.5 (Claude Code 서브에이전트 seuseung)
 
 실행 시점: 2026-11-29 10:18
 
-<details>
-<summary><h4><b>AI</b>: 결과 전문</h4></summary>
+#### **AI**: 결과 전문
 
 ```
 [출력 양식 0] 한 줄 요약
@@ -488,25 +467,9 @@
 (호출한 에이전트에게: 사용자 메모리 "직접 작성 제약은 언급 안 함"([개인 경로 가림])에 따라 미션지 7의 "직접 작성한 문장으로 기록", "판정도 직접 한다" 제약은 놓치기 쉬운 제약에 넣지 않았음. 체크리스트의 unresolved.md 막힌 이유 칸도 "직접 작성한"을 빼고 적었음. 이 처리가 맞는지 사용자에게 확인 필요함.)
 ```
 
-</details>
+## 보너스 2. 응답을 시각 자료로 옮기기
 
-</blockquote>
-
-</details>
-
-</blockquote>
-
-</details>
-
-<details>
-<summary><h2><b>보너스 2. 응답을 시각 자료로 옮기기</b></h2></summary>
-
-<blockquote>
-
-<details>
-<summary><h3><b>2-1. 만든 방법</b></h3></summary>
-
-<blockquote>
+### 2-1. 만든 방법
 
 | 항목 | 내용 |
 |---|---|
@@ -516,14 +479,7 @@
 | 입력 | 첫 줄에 요청 "아래 글을 그대로 담은 인포그래픽 이미지 한 장을 만들어 줘."를 쓰고, 빈 줄 아래에 응답 전문을 그대로 붙임 |
 | 결과 | 인포그래픽 1장 (1536×1024) |
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>2-2. 입력한 응답</b></h3></summary>
-
-<blockquote>
+### 2-2. 입력한 응답
 
 ```
 아래 글을 그대로 담은 인포그래픽 이미지 한 장을 만들어 줘.
@@ -535,14 +491,7 @@
 이 미션은 가상 마리너가 팀 회의록을 담당자·마감·할 일 목록으로 정리하는 과업으로 무료 요금제 모델 3종 비교, 페르소나 기반 시스템 프롬프트로 10턴 이상 대화, 프롬프트 개선과 미해결 기록을 해 보는 미션임. 결과는 4개 문서로 제출함.
 ```
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>2-3. 만들어진 시각 자료</b></h3></summary>
-
-<blockquote>
+### 2-3. 만들어진 시각 자료
 
 입력과 결과를 함께 찍은 화면
 
@@ -552,37 +501,16 @@
 
 ![만들어진 시각 자료](../대화%20캡처/chatgpt_보너스2_결과.png)
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>2-4. 결과에서 본 것</b></h3></summary>
-
-<blockquote>
+### 2-4. 결과에서 본 것
 
 - 응답 문장은 맨 위 칸에 글자 그대로 들어감
 - 응답에 없는 내용이 더해짐: 모델 이름(ChatGPT, Claude, Gemini), "기능, 한도, 특징 등", 핵심 포인트 세 줄
 - 제출 결과물 4개를 회의록, 모델 비교표, 프롬프트 개선안, 미해결 기록으로 그림. 미션지의 4개 문서(model-comparison, system-design, run-log, unresolved)와 다름
 - ChatGPT도 답 아래에 "원문에 없는 모델명과 세부 설명이 일부 추가되었으므로, 제출용이라면 원문만 그대로 반영한 버전으로 수정하는 것이 정확합니다"라고 적음
 
-</blockquote>
+## 보너스 3. Apps Script로 API 호출
 
-</details>
-
-</blockquote>
-
-</details>
-
-<details>
-<summary><h2><b>보너스 3. Apps Script로 API 호출</b></h2></summary>
-
-<blockquote>
-
-<details>
-<summary><h3><b>3-1. 호출 방법</b></h3></summary>
-
-<blockquote>
+### 3-1. 호출 방법
 
 | 항목 | 내용 |
 |---|---|
@@ -592,14 +520,7 @@
 | 함께 보낸 유저 프롬프트 | "아래 미션지를 양식대로 정리해 줘." (미션지는 넣지 않음) |
 | 코드 | AI(Claude Code)에게 받아 그대로 붙여 넣음. 직접 쓴 코드 없음 |
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>3-2. 키를 발급해 입력한 절차</b></h3></summary>
-
-<blockquote>
+### 3-2. 키를 발급해 입력한 절차
 
 키 값은 적지 않음.
 
@@ -612,14 +533,7 @@
 
 ![키 만들기 화면](../대화%20캡처/gemini_대화캡처1.png)
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>3-3. 호출 결과</b></h3></summary>
-
-<blockquote>
+### 3-3. 호출 결과
 
 | 시도 | 모델 | 실행 시점 | 결과 |
 |---|---|---|---|
@@ -646,23 +560,9 @@
 3. 특별히 먼저 확인해야 할 요구사항이나 마감 기한이 있는지 확인함.
 ```
 
-</blockquote>
-
-</details>
-
-<details>
-<summary><h3><b>3-4. 결과에서 본 것</b></h3></summary>
-
-<blockquote>
+### 3-4. 결과에서 본 것
 
 - 미션지 없이 보냈더니 정리하지 않고 빠진 것을 말한 뒤 확인 질문 3개를 함. 시스템 프롬프트 [모호한 입력] 규칙대로 움직임
 - 음슴체를 지킴
 - 1차 시도는 코드가 아니라 모델 이름 때문에 실패함. 오류 메시지가 바꿀 모델 이름까지 알려 줌
 
-</blockquote>
-
-</details>
-
-</blockquote>
-
-</details>
