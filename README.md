@@ -16,6 +16,7 @@ Google Forms에 주제를 제출하면 Apps Script가 Gemini의 글 세 편과 C
 ├── 워크플로우실행.png         실제 Apps Script 실행 화면
 ├── 워크플로우.gs             Apps Script 소스 코드
 ├── 프롬프트템플릿.md         플랫폼별 프롬프트와 수정 과정
+├── 코랩세션리포트.md         코랩 세션 사전 작성본
 └── 결과물/
     ├── 인스타그램.md         인스타그램 캡션과 해시태그
     ├── 블로그.md             블로그 본문
@@ -31,7 +32,7 @@ Google Forms에 주제를 제출하면 Apps Script가 Gemini의 글 세 편과 C
 | 플랫폼별 콘텐츠 | [인스타그램](결과물/인스타그램.md) · [블로그](결과물/블로그.md) · [X](결과물/X_트위터.md) · [대표 이미지](결과물/대표이미지.png) |
 | 협업 도구 | [Google Docs 보기](https://docs.google.com/document/d/17HxyX8WYCViOM6MifYgwlGeda-TDyoBOa0-aR393CeQ/preview) · [협업 페이지 캡처](결과물/협업도구페이지.png) |
 | 프롬프트 설계 | [템플릿과 초안·수정·최종 기록](프롬프트템플릿.md) |
-| 코랩 세션 | `코랩세션리포트.md` 작성 후 추가 예정 |
+| 코랩 세션 | [코랩 세션 리포트](코랩세션리포트.md) · 사전 작성본, 세션 내용 추후 보완 |
 | 보너스 | [인스타그램·X 말투 A/B 비교](결과물/A_B_톤비교.md) |
 
 ## 사용 도구와 실행 상태
