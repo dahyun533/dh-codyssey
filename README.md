@@ -13,6 +13,7 @@
 | [0-2-3(mission7)](./0-2-3%28mission7%29) | 테스트하며 고치고 사용자 피드백 반영하기 | html/단풍나무(v3_Claude).html |
 | [1-1-1(mission1)](./1-1-1%28mission1%29) | AI Agent에게 일 제대로 시키는 법 배우기 | docs/system-design.md (스승 프롬프트 v3) |
 | [1-4-1(colab-nov)](./1-4-1%28colab-nov%29) | [세미나 A] AI 기반 UI/UX 디자인 시안 제작 | ui/화면1_홈.png 외 2장 |
+| [1-4-1(colab-dec)](./1-4-1%28colab-dec%29) | [세미나 C] AI 기반 소셜 미디어 콘텐츠 자동 생성 | [산출물과 코랩 리포트](./1-4-1%28colab-dec%29/README.md) |
 
 ---
 
