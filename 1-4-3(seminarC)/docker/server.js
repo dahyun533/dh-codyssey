@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT) || 8080;
 const TARGET = process.env.APPS_SCRIPT_URL;
 if (!TARGET) throw new Error('APPS_SCRIPT_URL 환경 변수를 설정하세요.');
-const PAGE = fs.readFileSync(process.env.PAGE_PATH || path.join(__dirname, '..', '웹시연화면.html'));
+const PAGE = fs.readFileSync(process.env.PAGE_PATH || path.join(__dirname, '..', 'studio.html'));
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
