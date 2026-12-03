@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광고 미션 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --paper:#ffffff; --ink:#151515; --ink-2:#4a4a4a; --ink-3:#8a8a8a;
+  --line:#e3e3e3; --line-2:#cfcfcf; --soft:#f3f3f3; --chip:#151515; --chip-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+    --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+  --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:48px 16px 96px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 6px}
+h1{font-size:28px;line-height:1.35;margin:0 0 18px;font-weight:700}
+.meta{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;margin:0;font-size:14px}
+.meta dt{color:var(--ink-3)}
+.meta dd{margin:0;color:var(--ink-2)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 20px;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14px;white-space:nowrap;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tabs button .tn{font-size:12px;color:var(--ink-3)}
+.tabs button:hover{color:var(--ink);border-color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.tabs button[aria-selected="true"] .tn{color:var(--chip-ink);opacity:.6}
+.mode{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;flex-shrink:0}
+.mode button{font:inherit;font-size:13px;background:transparent;color:var(--ink-3);border:0;padding:5px 11px;cursor:pointer}
+.mode button+button{border-left:1px solid var(--line-2)}
+.mode button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:500}
+
+section.sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 16px}
+section.sec[hidden]{display:none}
+.sec-h{margin:0;padding:18px 22px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+.sec-h .no{font-size:13px;color:var(--ink-3);font-weight:400;min-width:56px}
+.sec-h .ttl{font-size:20px;font-weight:700}
+.body{padding:8px 22px 22px}
+.off{display:none !important}
+body[data-mode="card"] .item{border-top:0;min-height:40vh}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.pager[hidden]{display:none}
+.pager button{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:8px 18px;cursor:pointer;min-width:96px}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .count{font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.lead{font-size:18px;line-height:1.8;margin:12px 0 0}
+.lead b{font-weight:700;border-bottom:1px solid var(--ink)}
+
+.item{border-top:1px solid var(--line);padding:20px 0 4px}
+.item:first-child{border-top:0}
+.item h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv{font-size:12px;font-weight:500;border-radius:4px;padding:1px 8px;line-height:1.7}
+.lv.must{background:var(--chip);color:var(--chip-ink)}
+.lv.ref{border:1px solid var(--ink-2);color:var(--ink-2)}
+.lv.basic{border:1px dashed var(--ink-3);color:var(--ink-3)}
+dl.f{display:grid;grid-template-columns:84px 1fr;gap:6px 14px;margin:0 0 12px}
+dl.f dt{color:var(--ink-3);font-size:14px;padding-top:2px}
+dl.f dd{margin:0}
+.ex{background:var(--soft);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;padding:12px 16px;font-size:15px;line-height:1.7}
+.ex p{margin:0}
+.ex .row{display:grid;grid-template-columns:22px 1fr;gap:6px;margin-top:6px}
+.ex .mk{filter:grayscale(1);font-size:13px;padding-top:2px}
+.ex .nx{margin-top:8px;color:var(--ink-2);font-size:14px}
+.ex .nx span{color:var(--ink-3)}
+.quote{border-left:2px solid var(--line-2);padding-left:12px;color:var(--ink-2)}
+.src{font-size:14px;color:var(--ink-2)}
+.step-no{font-size:13px;color:var(--ink-3);font-weight:500}
+
+.tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.file{white-space:nowrap;font-weight:500}
+td.num{white-space:nowrap}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13px;color:var(--ink-2)}
+.na{color:var(--ink-3)}
+.note{font-size:14px;color:var(--ink-2);margin:4px 0 0}
+
+@media (max-width:560px){
+  .wrap{padding-top:28px}
+  h1{font-size:23px}
+  .meta{grid-template-columns:1fr;gap:0}
+  .meta dd{margin-bottom:6px}
+  dl.f{grid-template-columns:1fr;gap:0}
+  dl.f dd{margin-bottom:8px}
+  .sec-h{padding:16px}
+  .body{padding:6px 16px 18px}
+  .bar{flex-wrap:wrap}
+  .mode{order:-1;margin-left:auto}
+  .tabs{flex-basis:100%}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.pager{display:none !important}
+  section.sec,section.sec[hidden]{display:block !important;border:0}
+  .off{display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">스승 v3 정리 결과</p>
+  <h1>AI로 글·그림·영상 만들어 나만의 광고 만들기</h1>
+  <dl class="meta">
+    <dt>입력</dt><dd>미션지 전문</dd>
+    <dt>프롬프트</dt><dd>1-1-1 시스템 프롬프트 v3 + 입력 템플릿 v3</dd>
+    <dt>가상 마리너 과업</dt><dd>비어 있음 → 스승이 정함: 여행지 추천 웹 서비스 "한나절"의 10초 광고</dd>
+    <dt>출력 범위</dt><dd>전부 (양식 0~4)</dd>
+  </dl>
+</header>
+
+<nav class="bar" aria-label="카테고리">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="mode" role="group" aria-label="보기 방식">
+    <button type="button" data-mode="scroll">쭉 보기</button>
+    <button type="button" data-mode="card">한 장씩</button>
+  </div>
+</nav>
+
+<!-- 0 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 0" data-ttl="한 줄 요약"><span class="no">양식 0</span><span class="ttl">한 줄 요약</span></h2>
+<div class="body">
+<p class="lead">이 미션은 가상 마리너가 <b>여행지 추천 웹 서비스 "한나절"의 10초 광고</b>로 <b>서비스 정체성 정의</b>, <b>생성 도구 4종으로 씬 소재 생성</b>, <b>영상 하나로 통합</b>을 해 보는 미션임. 결과는 <b>2</b>개 문서로 제출함.</p>
+<p class="note">2개 = 스토리보드 PDF 1건(서비스 정체성 블록 포함) + 광고 MP4 1건</p>
+</div>
+</section>
+
+<!-- 1 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 1" data-ttl="핵심 용어 풀이"><span class="no">양식 1</span><span class="ttl">핵심 용어 풀이</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>서비스 정체성 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>다음 단계에서 만들 서비스에 이름과 성격을 붙인 블록임.</dd>
+<dt>이유</dt><dd>미션지는 광고 대상을 통합 미션에서 만들 여행지 추천 웹 서비스로 고정함. 그래서 여기서 정한 이름과 톤을 다음 단계 구현에서 이어 씀.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 미션지 읽기를 마치고 광고할 서비스 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>평소 가는 카페를 광고 대상으로 정함 → "광고 대상은 통합 미션에서 만들 서비스로 고정한다"를 못 지킴</span></div>
+<div class="row"><span class="mk">✅</span><span>여행지 추천 웹 서비스에 "한나절"이라는 이름을 붙임 → 다음 단계에서 같은 이름으로 서비스를 만들 수 있음</span></div>
+<p class="nx"><span>다음:</span> 한 줄 소개와 톤앤매너 쓰기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 스토리보드 문서 맨 앞에 <code>[서비스 정체성]</code> 머리말을 붙이고 이름, 한 줄 소개, 톤앤매너를 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 2. 최종 결과물 3번, 4. 기능 요구 사항 1번 / 검색어: 브랜드 아이덴티티 뜻, 서비스 네이밍</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>톤앤매너 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>광고가 보이고 들리는 분위기와 말하는 방식을 정한 기준임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 결과물이 각각 좋아도 메시지와 분위기가 어우러지지 않으면 하나의 광고로 전달되기 어렵다고 함. 그래서 도구가 달라도 따를 기준이 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 서비스 이름 정하기를 마치고 톤앤매너 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"감성적이고 세련된 느낌"으로 씀 → 광고가 그것을 따랐는지 판정할 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>"차분한 존댓말. 문장은 질문으로 끝냄. 색은 회색과 바랜 파랑."으로 씀 → 씬마다 맞는지 대 볼 수 있음</span></div>
+<p class="nx"><span>다음:</span> 대상 고객과 차별점 쓰기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 말투, 문장 끝, 색을 광고에서 확인할 수 있는 말로 적음.</dd>
+<dt>출처</dt><dd class="src">광고 기획 입문서의 크리에이티브 브리프 항목 / 검색어: 톤앤매너 뜻, creative brief tone of voice</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>차별점(USP) <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>다른 서비스에는 없고 이 서비스만 주는 이점 하나임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 10초 안에 무엇을 보여주고 무엇을 덜어낼지 판단하게 함. 그래서 내세울 이점을 좁혀야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 대상 고객 쓰기를 마치고 차별점 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"여행지 추천, 맛집 안내, 숙소 예약"을 모두 적음 → 핵심 메시지를 한 문장으로 정의하지 못함</span></div>
+<div class="row"><span class="mk">✅</span><span>"남은 시간 안에 다녀올 수 있는 곳만 추천함"으로 좁힘 → 씬 2 화면 구성에 그대로 씀</span></div>
+<p class="nx"><span>다음:</span> 캠페인 목표 정하기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 브랜드 아이덴티티에 대상 고객과 함께 차별점 한 줄을 적음.</dd>
+<dt>출처</dt><dd class="src">로서 리브스 『Reality in Advertising』 / 검색어: USP unique selling proposition, 차별점 뜻</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>캠페인 목표 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>서비스를 알리기, 한 번 써 보게 하기, 다시 오게 하기 가운데 광고가 노리는 하나임.</dd>
+<dt>이유</dt><dd>미션지는 인지, 전환, 리텐션 가운데 하나로 정하게 함. 그래서 둘 이상을 적으면 요구사항을 못 채움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 차별점 쓰기를 마치고 캠페인 목표 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"인지와 전환"을 함께 적음 → 셋 가운데 하나로 정하라는 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>아직 아무도 모르는 서비스라서 "인지"로 정하고, 핵심 메시지를 "남은 반나절로도 다녀올 곳이 있음"으로 씀 → 씬을 고를 기준이 생김</span></div>
+<p class="nx"><span>다음:</span> 스토리라인 구조 고르기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 목표 하나와 핵심 메시지 한 문장을 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 1번 / 검색어: 마케팅 퍼널 인지 전환 리텐션, AARRR</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>기승전결 구조와 가치 전달 구조 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>장면을 문제 제시, 전개, 전환, 해결과 제안 순서로 잇는 방식과, 누구에게 어떤 가치를 주는지 드러나게 잇는 방식임.</dd>
+<dt>이유</dt><dd>미션지는 단순한 컷 나열은 충족하지 않는다고 함. 그래서 장면끼리 이어지는 까닭이 보여야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 캠페인 목표 정하기를 마치고 스토리라인 짜기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>산, 바다, 카페 풍경 컷을 차례로 이어 붙임 → 단순한 컷 나열이라 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>"고르다 오전이 지나감(문제 제시) → 시간과 출발지를 넣음(전개) → 근교 세 곳이 뜸(전환) → 강가 산책과 로고(해결과 제안)"로 짜고 "기승전결"이라 적음 → 씬마다 목표 메시지가 이어짐</span></div>
+<p class="nx"><span>다음:</span> 씬 나누기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 두 구조 가운데 하나를 골라 스토리보드 문서에 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 2번 / 검색어: 기승전결 광고 구성, 광고 스토리텔링 구조</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>스토리보드 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>영상을 장면 단위로 나누고 장면마다 보일 것과 들릴 것을 적은 계획표임.</dd>
+<dt>이유</dt><dd>미션지는 씬마다 10개 필드를 채우게 함. 그래서 소재를 만들기 전에 씬 수와 씬 길이가 정해져 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 스토리라인 짜기를 마치고 씬 칸 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>머리말 없이 표 한 장에 씬을 몰아 적음 → "각 씬을 [씬 N] 머리말로 시작한다"를 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>[씬 1], [씬 2], [씬 3] 머리말 아래에 필드 10개 칸을 먼저 만듦 → 만들어야 할 소재 목록이 보임</span></div>
+<p class="nx"><span>다음:</span> 텍스트 생성 도구로 씬 문구 만들기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 씬마다 <code>[씬 N]</code> 머리말을 달고 10개 필드를 채움.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 2번, 8. 결과 예시 [씬 3] / 검색어: 광고 스토리보드 양식, storyboard template</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>프롬프트 카테고리 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>그 프롬프트로 무엇을 만들었는지 알려 주는 이름표임.</dd>
+<dt>이유</dt><dd>미션지는 완성한 프롬프트 3건 이상에 카테고리를 표시하게 함. 고를 수 있는 것은 이미지 생성, 영상 생성, 오디오 생성 셋뿐임.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 소재 만들기를 마치고 프롬프트 정리를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>내레이션 문안 프롬프트에 [텍스트 생성]을 붙여 3건으로 셈 → 고를 수 있는 카테고리가 아니라 3건이 안 될 수 있음</span></div>
+<div class="row"><span class="mk">✅</span><span>씬 1 이미지에 [이미지 생성], 씬 2 모션에 [영상 생성], 내레이션 음성에 [오디오 생성]을 붙임 → 3건 조건을 채움</span></div>
+<p class="nx"><span>다음:</span> 파일명 규칙 설명 쓰기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 프롬프트 원문 바로 위에 <code>[이미지 생성]</code> 같은 카테고리를 붙임.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 4번, 8. 결과 예시 [씬 3] / 검색어: 프롬프트 카테고리 분류</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>짧은 변 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>영상 화면의 가로와 세로 가운데 짧은 쪽 길이임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 짧은 변이 720 픽셀 이상이게 함. 그래서 가로 영상은 세로를, 세로 영상은 가로를 봐야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 화면 비율 정하기를 마치고 내보내기 설정을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세로 영상을 640x1138로 내보냄 → 짧은 변이 640이라 규격을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>1280x720으로 내보냄 → 짧은 변 720을 채움</span></div>
+<p class="nx"><span>다음:</span> 최종 영상 파일 정보 적기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 내보내기 전에 해상도의 작은 숫자가 720 이상인지 봄.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 5번 / 검색어: 영상 해상도 720p, 화면 비율 16:9 9:16</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>행동 유도 문구 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>보는 사람에게 다음에 할 행동을 권하는 문구임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 씬 3 마지막 3초에 "남은 반나절, 한나절에 물어볼까요?"를 겹쳐 넣음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>입모양 맞추기 (보너스 1) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>화면 속 인물의 입 움직임을 대사 소리에 맞추는 일임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 쓰던 영상 생성 도구에 이 기능이 없어 입모양을 맞추는 도구 하나를 더해 씬 3 인물에 대사를 붙임.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>API (보너스 4) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>화면을 누르는 대신 코드로 도구에 요청을 보내고 답을 받는 통로임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 Google Apps Script에서 오디오 생성 도구에 요청을 보내고, 오류 응답이 와도 받은 응답을 그대로 적음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>해상도 <span class="lv basic">상식</span></h3>
+<h3>MP4 <span class="lv basic">상식</span></h3>
+<h3>PDF <span class="lv basic">상식</span></h3>
+</div>
+
+</div>
+</section>
+
+<!-- 2 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 2" data-ttl="진행 순서"><span class="no">양식 2</span><span class="ttl">진행 순서</span></h2>
+<div class="body">
+
+<div class="item">
+<h3><span class="step-no">1단계</span> 서비스 정체성 정하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>서비스 이름, 한 줄 소개, 톤앤매너를 직접 정해 <code>[서비스 정체성]</code> 블록에 적음.</dd>
+<dt>끝난 기준</dt><dd>세 줄짜리 블록이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 서비스 이름 정하기를 마치고 한 줄 소개 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"여행지 추천 서비스"로만 씀 → 광고 장면에서 보여 줄 내용이 정해지지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>"가진 시간과 출발지를 넣으면 반나절 안에 다녀올 근교 여행지를 골라 주는 서비스"로 씀 → 씬 2 화면에 쓸 재료가 생김</span></div>
+<p class="nx"><span>다음:</span> 브랜드 아이덴티티와 캠페인 목표 적기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">2단계</span> 브랜드 아이덴티티와 캠페인 목표 적기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>대상 고객, 차별점, 캠페인 목표 하나, 핵심 메시지 한 문장을 적음.</dd>
+<dt>끝난 기준</dt><dd>네 항목이 채워진 브랜드 아이덴티티가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 서비스 정체성 블록을 마치고 대상 고객 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"여행을 좋아하는 모든 사람"으로 씀 → 씬 1에 누구를 어디에 세울지 정할 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>"주말 오전을 갈 곳 고민으로 보내는 수도권 직장인"으로 씀 → 씬 1 화면 구성이 정해짐</span></div>
+<p class="nx"><span>다음:</span> 도구 고르기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">3단계</span> 도구 고르기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>텍스트, 이미지, 영상, 오디오 생성 도구와 영상 편집 도구를 고름. 무료 사용 구간, 크레딧, 대기열, 이용 약관, 무료 출력 제한(워터마크, 해상도)을 확인함.</dd>
+<dt>끝난 기준</dt><dd>도구 목록 초안이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 캠페인 목표 적기를 마치고 편집 도구 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>무료 출력 제한을 보지 않고 고름 → 다 만든 뒤 워터마크가 찍혀 편집 도구를 다시 골라야 함</span></div>
+<div class="row"><span class="mk">✅</span><span>생성 도구의 대기열과 하루 생성 횟수를 보고 씬을 3개로 정함 → 다시 생성할 여유가 남음</span></div>
+<p class="nx"><span>다음:</span> 스토리라인과 씬 나누기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">4단계</span> 스토리라인과 씬 나누기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>구조를 고르고 씬마다 길이와 목표 메시지를 정함. 10초에 넣지 않은 장면과 그 기준도 적음.</dd>
+<dt>끝난 기준</dt><dd><code>[씬 N]</code> 칸이 씬 수만큼 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 고르기를 마치고 씬 길이 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>3초 씬 4개를 넣음 → 12초가 되어 10초 이내를 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>3초 씬 3개로 9초에 맞추고 "숙소 예약 장면은 차별점과 상관없어 뺌"을 적음 → 동료 평가에서 근거로 쓸 수 있음</span></div>
+<p class="nx"><span>다음:</span> 씬 문구 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">5단계</span> 텍스트 생성 도구로 씬 문구 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>내레이션, 화면 구성, 목표 메시지, 마지막 장면 문구를 텍스트 생성 도구로 만듦.</dd>
+<dt>끝난 기준</dt><dd>씬마다 내레이션과 화면 구성 칸이 채워지면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 나누기를 마치고 내레이션 받기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>받은 "지금 바로 떠나세요!"를 그대로 씀 → 질문으로 끝내기로 한 톤앤매너와 어긋남</span></div>
+<div class="row"><span class="mk">✅</span><span>프롬프트에 톤앤매너 세 줄을 붙여 다시 받아 "남은 반나절, 어디로 가 볼까요?"를 고름 → 씬 3 내레이션이 톤에 맞음</span></div>
+<p class="nx"><span>다음:</span> 이미지와 영상 소재 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">6단계</span> 이미지와 영상 소재 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>씬별 이미지와 영상을 생성하고 입력 프롬프트 원문, 출력 결과 요약, 생성 결과 파일명을 적음.</dd>
+<dt>끝난 기준</dt><dd>씬마다 시각 소재 파일과 기록 칸이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 문구 만들기를 마치고 씬 2 지도 이미지 생성을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>결과 파일만 저장하고 넣은 프롬프트를 남기지 않음 → 입력 프롬프트 원문 칸을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>생성할 때마다 프롬프트를 복사해 두고 scene02_map_v1.png로 저장함 → 파일명 규칙을 설명할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 오디오 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">7단계</span> 오디오 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>오디오 생성 도구로 음성, 효과음, 배경음악 가운데 하나 이상을 만듦.</dd>
+<dt>끝난 기준</dt><dd>오디오 파일과 기록 칸이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 시각 소재 만들기를 마치고 내레이션 음성 받기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>씬마다 다른 목소리로 받음 → 하나의 톤으로 통합되지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>목소리 하나를 정해 세 줄을 한 번에 받음 → 씬이 바뀌어도 목소리가 같음</span></div>
+<p class="nx"><span>다음:</span> 소재 점검과 다시 생성</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">8단계</span> 소재 점검과 다시 생성</h3>
+<dl class="f">
+<dt>할 일</dt><dd>통합하기 전에 씬 소재가 목표 메시지와 톤앤매너에 맞는지 봄. 맞지 않는 씬은 다시 생성하고 수정 전후 프롬프트, 수정 후 결과, 무엇을 왜 바꿨는지 적음.</dd>
+<dt>끝난 기준</dt><dd>수정 기록이 한 씬 이상 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 오디오 만들기를 마치고 씬 2 지도 점검을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>2차 프롬프트만 남기고 1차 프롬프트를 지움 → 수정 전후를 비교해 적을 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>지도 색이 너무 진해서 "회색과 바랜 파랑만 씀"을 더해 2차 생성하고 1차와 나란히 적음 → 수정 기록 요구사항을 채움</span></div>
+<p class="nx"><span>다음:</span> 영상 통합</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">9단계</span> 영상 통합</h3>
+<dl class="f">
+<dt>할 일</dt><dd>소재의 해상도, 비율, 톤을 맞춰 하나로 잇고, 마지막 3~5초에 로고, 브랜드명, 슬로건, 행동 유도 문구 가운데 하나 이상을 넣어 MP4로 내보냄.</dd>
+<dt>끝난 기준</dt><dd>파일 이름에 "광고"가 든 MP4가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 소재 점검을 마치고 씬 잇기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세로 이미지인 씬 1과 가로 영상인 씬 2를 그대로 이어 붙임 → 비율을 맞춘 통합이 아님</span></div>
+<div class="row"><span class="mk">✅</span><span>씬 1 이미지 양옆에 여백을 덧대 16:9로 맞춤 → 편집 도구 허용 범위 안에서 비율이 같아짐</span></div>
+<p class="nx"><span>다음:</span> 스토리보드 문서 마무리</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">10단계</span> 스토리보드 문서 마무리</h3>
+<dl class="f">
+<dt>할 일</dt><dd>사용 도구 목록, 파일명 규칙 설명, 최종 영상 파일명·길이·해상도, 작업 기록을 넣고 PDF로 내보냄.</dd>
+<dt>끝난 기준</dt><dd>파일 이름에 "스토리보드"가 든 PDF가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 영상 통합을 마치고 파일 저장을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>문서를 "기획서.pdf"로 저장함 → 파일 이름에 "스토리보드"를 넣으라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>스토리보드_한나절.pdf와 광고_한나절.mp4로 저장함 → 두 파일이 구분됨</span></div>
+<p class="nx"><span>다음:</span> 제출</p>
+</div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<!-- 3 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 3" data-ttl="산출물 체크리스트"><span class="no">양식 3</span><span class="ttl">산출물 체크리스트</span></h2>
+<div class="body">
+<div class="tbl">
+<table>
+<thead><tr><th>파일</th><th>들어갈 항목</th><th>숫자 조건</th><th>숫자 풀이 예시</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">스토리보드_&lt;서비스 이름&gt;.pdf</td></tr>
+<tr><td class="file">PDF</td><td><code>[서비스 정체성]</code> 블록: 서비스 이름, 한 줄 소개, 톤앤매너 (문서 맨 앞)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>브랜드 아이덴티티: 대상 고객, 차별점(USP)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>캠페인 목표(인지 / 전환 / 리텐션 중 하나)와 핵심 메시지</td><td class="num">목표 1개, 메시지 1문장</td><td>가상 마리너는 "인지" 하나와 메시지 한 문장으로 채움</td></tr>
+<tr><td class="file">PDF</td><td>씬별 <code>[씬 N]</code> 머리말과 10개 필드: 씬 번호, 씬 길이, 목표 메시지, 화면 구성, 내레이션, 사용 도구, 사용 목적, 입력 프롬프트 원문, 출력 결과 요약, 생성 결과 파일명 또는 링크</td><td class="num">씬마다 10개</td><td>가상 마리너는 씬 3개 × 필드 10개, 칸 30개를 채움</td></tr>
+<tr><td class="file">PDF</td><td>스토리라인 구조 표기 (기승전결 / 가치 전달)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>수정 전후 프롬프트, 수정 후 결과, 무엇을 왜 바꿨는지</td><td class="num">1개 씬 이상</td><td>가상 마리너는 씬 2 하나만 수정 전후를 적어도 채움</td></tr>
+<tr><td class="file">PDF</td><td>카테고리를 표시한 프롬프트 (이미지 생성 / 영상 생성 / 오디오 생성)</td><td class="num">3건 이상</td><td>가상 마리너는 프롬프트 6건 가운데 3건 위에 카테고리를 붙임</td></tr>
+<tr><td class="file">PDF</td><td>사용 도구 목록: 텍스트, 이미지, 영상, 오디오 생성 도구</td><td class="num">종류마다 1종 이상</td><td>가상 마리너는 네 종류를 한 줄씩, 4줄 이상으로 적음</td></tr>
+<tr><td class="file">PDF</td><td>씬마다 생성 소재의 출처와 사용 도구</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>생성 결과 파일명을 붙인 규칙 설명</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>완성한 영상의 파일명, 길이, 해상도</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>작업 기록 (작업 하나를 한 항목으로, 무엇을 어떻게 했는지)</td><td class="num">숫자 조건 없음 (건수 정하지 않음)</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">PDF</td><td>생성 결과가 아닌 이미지를 화면에 넣었다면 어느 씬인지 (작업 기록에)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">광고_&lt;서비스 이름&gt;.mp4</td></tr>
+<tr><td class="file">MP4</td><td>영상 길이 (내보낸 파일의 재생 시간)</td><td class="num">5초 이상 10초 이내</td><td>가상 마리너는 3초 씬 3개를 이어 9초로 채움</td></tr>
+<tr><td class="file">MP4</td><td>해상도</td><td class="num">짧은 변 720픽셀 이상</td><td>가상 마리너는 세로판을 만들 때 720x1280으로 가로를 720에 맞춤</td></tr>
+<tr><td class="file">MP4</td><td>AI로 생성한 시각 요소</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">MP4</td><td>AI로 생성한 청각 요소 (음성 / 효과음 / 배경음악)</td><td class="num">1종 이상</td><td>가상 마리너는 내레이션 음성 하나만 넣어도 채움</td></tr>
+<tr><td class="file">MP4</td><td>마지막 구간의 로고, 브랜드명, 슬로건, 행동 유도 문구</td><td class="num">마지막 3~5초 구간에 1개 이상</td><td>가상 마리너는 9초 영상의 5~9초 구간에 "한나절" 로고를 씬 3 위에 겹쳐 둠</td></tr>
+<tr><td class="file">MP4</td><td>파일 크기 (GitHub에 올릴 때)</td><td class="num">웹 업로드 25MB, Git 명령어 100MB</td><td>가상 마리너는 내보낸 파일이 25MB를 넘어 Git 명령어로 올림</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 4" data-ttl="놓치기 쉬운 제약"><span class="no">양식 4</span><span class="ttl">놓치기 쉬운 제약</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>텍스트 생성 도구도 한 종류로 셈 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"텍스트 생성, 이미지 생성, 영상 생성, 오디오 생성 도구를 각각 1종 이상 사용해 씬 소재를 만든다."</dd>
+<dt>함정인 이유</dt><dd>광고 영상에는 글이 잘 보이지 않아 텍스트 생성 도구를 빼먹기 쉬움. 미션지는 스토리보드에 적는 글을 만들 때 쓰라고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 칸 만들기를 마치고 화면 구성 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세 씬의 화면 구성을 손으로 다 씀 → 사용 도구 목록에 텍스트 생성 도구가 빠짐</span></div>
+<div class="row"><span class="mk">✅</span><span>목표 메시지를 주고 화면 구성 후보를 받아 고름 → 씬마다 사용 도구 칸에 텍스트 도구를 적음</span></div>
+<p class="nx"><span>다음:</span> 이미지 프롬프트 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>직접 정하는 칸 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"씬마다 해당 도구를 선정한 이유도 사용 목적 칸에 직접 적는다."</dd>
+<dt>함정인 이유</dt><dd>"AI를 사용하는 것은 막지 않는다" 바로 아래에 있어 함께 맡기기 쉬움. 서비스 이름, 한 줄 소개, 톤앤매너도 직접 정하는 칸임.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 목록 초안을 마치고 사용 목적 칸 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>AI에게 도구 선정 이유를 써 달라고 해서 붙임 → 직접 적으라는 제약을 어김</span></div>
+<div class="row"><span class="mk">✅</span><span>"무료 구간에서 5초 영상이 바로 나와서 씬 2 모션에 씀"처럼 직접 써 본 것을 적음 → 도구를 고른 근거가 됨</span></div>
+<p class="nx"><span>다음:</span> 씬 소재 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>길이는 내보낸 파일 기준 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"길이는 내보낸 파일의 재생 시간이며, 오디오가 영상보다 길면 파일이 그만큼 늘어난다"</dd>
+<dt>함정인 이유</dt><dd>편집 화면의 영상 트랙만 보고 길이를 적기 쉬움. 괄호 안 문장이라 지나치기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 잇기를 마치고 배경음악 넣기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>15초짜리 배경음악을 자르지 않고 내보냄 → 파일이 15초가 되어 10초 이내를 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>배경음악을 9초에서 자르고, 내보낸 파일을 다시 재생해 길이를 확인함 → 문서에 실제 길이를 적음</span></div>
+<p class="nx"><span>다음:</span> 최종 영상 파일 정보 적기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>편집 도구는 통합 범위까지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"영상 편집 도구는 컷 편집(자르기와 이어 붙이기), 자막, 색보정, 오디오 레벨 조정, 크기와 비율 조정(비율을 맞추려고 여백을 덧대는 것 포함) 범위에서만 사용한다."</dd>
+<dt>함정인 이유</dt><dd>편집 도구 안에도 음악, 효과, 소재를 넣는 기능이 있어 손이 가기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 잇기를 마치고 소리 넣기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>편집 도구에 들어 있는 음악을 깔음 → 생성 도구 비교가 성립하지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>오디오 생성 도구로 만든 배경음악을 넣고 편집 도구에서는 소리 크기만 낮춤 → 허용 범위 안에서 씀</span></div>
+<p class="nx"><span>다음:</span> 마지막 3~5초 문구 넣기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>직접 촬영 소재와 유료 스톡 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"직접 촬영한 소재와 유료 스톡은 사용하지 않는다."</dd>
+<dt>함정인 이유</dt><dd>레퍼런스 이미지는 제한하지 않는다는 문장이 함께 있어 경계가 헷갈림. 생성 결과가 아닌 이미지를 화면에 넣었다면 어느 씬인지 작업 기록에 밝혀야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 3 강가 이미지 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>휴대폰으로 찍은 강가 사진을 씬 3 화면에 그대로 씀 → 촬영 소재 금지를 어김</span></div>
+<div class="row"><span class="mk">✅</span><span>그 사진은 이미지 생성 도구에 레퍼런스로만 넣고 생성 결과를 화면에 씀 → 허용 범위 안에 있음</span></div>
+<p class="nx"><span>다음:</span> 씬 3 모션 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>실존 인물과 상표 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"실존 인물이나 상표를 생성 대상으로 사용하지 않는다."</dd>
+<dt>함정인 이유</dt><dd>인물이나 가게 분위기를 설명하려고 프롬프트에 실제 이름을 넣기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 1 인물 프롬프트 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>프롬프트에 유명 배우 이름과 커피 체인 이름을 넣음 → 초상권과 상표권 문제가 생김</span></div>
+<div class="row"><span class="mk">✅</span><span>"30대 직장인, 이름 없는 동네 카페 창가"로 씀 → 생성한 인물과 가게만 나옴</span></div>
+<p class="nx"><span>다음:</span> 씬 1 이미지 생성</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>상업적 이용 확인 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"사용한 생성 도구의 이용 약관에서 결과물의 상업적 이용 가능 여부를 확인한다."</dd>
+<dt>함정인 이유</dt><dd>무료 구간과 크레딧만 보고 도구를 고르기 쉬움. 미션지는 약관과 요금제 안내를 함께 보라고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 영상 생성 도구 후보 두 개를 놓고 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>크레딧이 많은 쪽을 바로 고름 → 공개할 광고에 결과물을 쓸 수 있는지 모름</span></div>
+<div class="row"><span class="mk">✅</span><span>두 도구의 요금제 안내에서 무료 요금제 결과물의 사용 조건을 찾아 봄 → 쓸 수 있는 쪽을 고름</span></div>
+<p class="nx"><span>다음:</span> 도구 목록 적기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>작업 기록은 한 항목에 한 작업 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"여러 작업을 한 항목에 몰아 적지 않고 작업 하나를 한 항목으로 둔다."</dd>
+<dt>함정인 이유</dt><dd>하루를 마치고 몰아 쓰면 작업 종류만 한 줄에 묶이기 쉬움. 미션지는 무엇을 어떻게 했는지 드러나게 적으라고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 씬 1 이미지 생성을 마치고 작업 기록 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"11-30 이미지 생성, 수정" 한 줄로 적음 → 종류만 적고 두 작업을 몰아 씀</span></div>
+<div class="row"><span class="mk">✅</span><span>"11-30 14:10 씬 1 이미지 1차 생성. 인물이 정면을 봐서 뒷모습으로 다시 생성하기로 함"으로 적음 → 읽는 사람이 무슨 작업인지 앎</span></div>
+<p class="nx"><span>다음:</span> 씬 1 2차 생성</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>광고 매체의 AI 생성물 표시 조건 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"광고를 올릴 매체가 정해져 있으면 그 매체의 AI 생성물 표시 조건도 확인한다."</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 광고를 올릴 매체를 아직 정하지 않아 이 확인은 건너뜀.</p></div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<div class="pager" id="pager">
+  <button type="button" id="prev">← 이전</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next">다음 →</button>
+</div>
+
+</div>
+<script>
+(function(){
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.sec'));
+  var tabs = document.getElementById('tabs');
+  var pager = document.getElementById('pager');
+  var count = document.getElementById('count');
+  var prevB = document.getElementById('prev');
+  var nextB = document.getElementById('next');
+  var modeBtns = document.querySelectorAll('.mode button');
+  var mode = 'scroll', cur = 0, card = 0;
+  try { mode = localStorage.getItem('viewMode') || 'scroll'; } catch(e) {}
+
+  function cards(s){
+    var items = s.querySelectorAll('.body > .item');
+    return items.length ? Array.prototype.slice.call(items) : [s.querySelector('.body')];
+  }
+  secs.forEach(function(s, i){
+    var h = s.querySelector('.sec-h');
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role','tab');
+    b.innerHTML = '<span class="tn">' + h.dataset.no.replace('양식 ','') + '</span>' + h.dataset.ttl;
+    b.addEventListener('click', function(){ go(i, 0, true); });
+    tabs.appendChild(b);
+  });
+  var tabBtns = tabs.querySelectorAll('button');
+
+  function render(scrollTop){
+    document.body.dataset.mode = mode;
+    secs.forEach(function(s, i){
+      s.hidden = i !== cur;
+      cards(s).forEach(function(c, k){ c.classList.toggle('off', mode === 'card' && k !== card); });
+    });
+    tabBtns.forEach(function(b, i){ b.setAttribute('aria-selected', i === cur); });
+    modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+    var n = cards(secs[cur]).length;
+    pager.hidden = mode !== 'card';
+    count.textContent = (card + 1) + ' / ' + n;
+    prevB.disabled = cur === 0 && card === 0;
+    nextB.disabled = cur === secs.length - 1 && card === n - 1;
+    tabBtns[cur].scrollIntoView({block:'nearest', inline:'nearest'});
+    try { history.replaceState(null, '', '#s' + cur + (mode === 'card' ? '-' + (card + 1) : '')); } catch(e) {}
+    if (scrollTop) window.scrollTo({top: 0});
+  }
+  function go(s, c, top){ cur = s; card = c; render(top); }
+  function step(d){
+    var n = cards(secs[cur]).length;
+    if (d > 0){
+      if (card < n - 1) go(cur, card + 1, true);
+      else if (cur < secs.length - 1) go(cur + 1, 0, true);
+    } else {
+      if (card > 0) go(cur, card - 1, true);
+      else if (cur > 0) go(cur - 1, cards(secs[cur - 1]).length - 1, true);
+    }
+  }
+  prevB.addEventListener('click', function(){ step(-1); });
+  nextB.addEventListener('click', function(){ step(1); });
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      mode = b.dataset.mode; card = 0;
+      try { localStorage.setItem('viewMode', mode); } catch(e) {}
+      render(true);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      var d = e.key === 'ArrowRight' ? 1 : -1;
+      if (mode === 'card') step(d);
+      else { var s = cur + d; if (s >= 0 && s < secs.length) go(s, 0, true); }
+    }
+  });
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ if (e.target.closest('.tbl')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null || mode !== 'card') return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    sx = null;
+  }, {passive:true});
+
+  var m = /^#s(\d+)(?:-(\d+))?$/.exec(location.hash);
+  if (m){
+    cur = Math.min(+m[1], secs.length - 1);
+    if (m[2]){ mode = 'card'; card = Math.min(+m[2] - 1, cards(secs[cur]).length - 1); }
+  }
+  render(false);
+})();
+</script>
+</body>
+</html>

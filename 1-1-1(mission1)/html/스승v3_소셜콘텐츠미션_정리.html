@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소셜 콘텐츠 미션 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --paper:#ffffff; --ink:#151515; --ink-2:#4a4a4a; --ink-3:#8a8a8a;
+  --line:#e3e3e3; --line-2:#cfcfcf; --soft:#f3f3f3; --chip:#151515; --chip-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+    --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+  --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:48px 16px 96px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 6px}
+h1{font-size:28px;line-height:1.35;margin:0 0 18px;font-weight:700}
+.meta{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;margin:0;font-size:14px}
+.meta dt{color:var(--ink-3)}
+.meta dd{margin:0;color:var(--ink-2)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 20px;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14px;white-space:nowrap;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tabs button .tn{font-size:12px;color:var(--ink-3)}
+.tabs button:hover{color:var(--ink);border-color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.tabs button[aria-selected="true"] .tn{color:var(--chip-ink);opacity:.6}
+.mode{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;flex-shrink:0}
+.mode button{font:inherit;font-size:13px;background:transparent;color:var(--ink-3);border:0;padding:5px 11px;cursor:pointer}
+.mode button+button{border-left:1px solid var(--line-2)}
+.mode button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:500}
+
+section.sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 16px}
+section.sec[hidden]{display:none}
+.sec-h{margin:0;padding:18px 22px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+.sec-h .no{font-size:13px;color:var(--ink-3);font-weight:400;min-width:56px}
+.sec-h .ttl{font-size:20px;font-weight:700}
+.body{padding:8px 22px 22px}
+.off{display:none !important}
+body[data-mode="card"] .item{border-top:0;min-height:40vh}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.pager[hidden]{display:none}
+.pager button{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:8px 18px;cursor:pointer;min-width:96px}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .count{font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.lead{font-size:18px;line-height:1.8;margin:12px 0 0}
+.lead b{font-weight:700;border-bottom:1px solid var(--ink)}
+
+.item{border-top:1px solid var(--line);padding:20px 0 4px}
+.item:first-child{border-top:0}
+.item h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv{font-size:12px;font-weight:500;border-radius:4px;padding:1px 8px;line-height:1.7}
+.lv.must{background:var(--chip);color:var(--chip-ink)}
+.lv.ref{border:1px solid var(--ink-2);color:var(--ink-2)}
+.lv.basic{border:1px dashed var(--ink-3);color:var(--ink-3)}
+dl.f{display:grid;grid-template-columns:84px 1fr;gap:6px 14px;margin:0 0 12px}
+dl.f dt{color:var(--ink-3);font-size:14px;padding-top:2px}
+dl.f dd{margin:0}
+.ex{background:var(--soft);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;padding:12px 16px;font-size:15px;line-height:1.7}
+.ex p{margin:0}
+.ex .row{display:grid;grid-template-columns:22px 1fr;gap:6px;margin-top:6px}
+.ex .mk{filter:grayscale(1);font-size:13px;padding-top:2px}
+.ex .nx{margin-top:8px;color:var(--ink-2);font-size:14px}
+.ex .nx span{color:var(--ink-3)}
+.quote{border-left:2px solid var(--line-2);padding-left:12px;color:var(--ink-2)}
+.src{font-size:14px;color:var(--ink-2)}
+.step-no{font-size:13px;color:var(--ink-3);font-weight:500}
+
+.tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.file{white-space:nowrap;font-weight:500}
+td.num{white-space:nowrap}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13px;color:var(--ink-2)}
+.na{color:var(--ink-3)}
+.note{font-size:14px;color:var(--ink-2);margin:4px 0 0}
+
+@media (max-width:560px){
+  .wrap{padding-top:28px}
+  h1{font-size:23px}
+  .meta{grid-template-columns:1fr;gap:0}
+  .meta dd{margin-bottom:6px}
+  dl.f{grid-template-columns:1fr;gap:0}
+  dl.f dd{margin-bottom:8px}
+  .sec-h{padding:16px}
+  .body{padding:6px 16px 18px}
+  .bar{flex-wrap:wrap}
+  .mode{order:-1;margin-left:auto}
+  .tabs{flex-basis:100%}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.pager{display:none !important}
+  section.sec,section.sec[hidden]{display:block !important;border:0}
+  .off{display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">스승 v3 정리 결과</p>
+  <h1>[세미나 C] AI 기반 소셜 미디어 콘텐츠 자동 생성</h1>
+  <dl class="meta">
+    <dt>입력</dt><dd>미션지 전문</dd>
+    <dt>프롬프트</dt><dd>1-1-1 시스템 프롬프트 v3 + 입력 템플릿 v3</dd>
+    <dt>가상 마리너 과업</dt><dd>비어 있음 → 스승이 정함: 폼에 주제 하나("동네 도서관 야간 개방")를 넣으면 인스타그램·블로그·X 글과 대표 이미지를 만들어 노션에 플랫폼별로 저장하는 자동화</dd>
+    <dt>출력 범위</dt><dd>전부 (양식 0~4)</dd>
+  </dl>
+</header>
+
+<nav class="bar" aria-label="카테고리">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="mode" role="group" aria-label="보기 방식">
+    <button type="button" data-mode="scroll">쭉 보기</button>
+    <button type="button" data-mode="card">한 장씩</button>
+  </div>
+</nav>
+
+<!-- 0 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 0" data-ttl="한 줄 요약"><span class="no">양식 0</span><span class="ttl">한 줄 요약</span></h2>
+<div class="body">
+<p class="lead">이 미션은 가상 마리너가 <b>"동네 도서관 야간 개방" 주제의 3개 플랫폼 콘텐츠 자동 생성</b>으로 <b>주제 입력 트리거 만들기</b>, <b>플랫폼별 텍스트와 대표 이미지 생성</b>, <b>노션에 플랫폼별 저장과 프롬프트 수정 기록</b>을 해 보는 미션임. 결과는 <b>4</b>개 문서로 제출함.</p>
+<p class="note">4개 = 자동화 워크플로우(구조 스크린샷 + 설명 문서), 플랫폼별 콘텐츠 결과물(텍스트 + 대표 이미지 + 협업 도구 페이지), 프롬프트 템플릿 문서, 코랩 세션 리포트. 미션지 문장은 "3가지 산출물"인데 목록은 4개임. 미션지에 없음, 확인 필요. 이와 별도로 README.md도 올려야 함.</p>
+</div>
+</section>
+
+<!-- 1 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 1" data-ttl="핵심 용어 풀이"><span class="no">양식 1</span><span class="ttl">핵심 용어 풀이</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>입력 트리거 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>주제나 키워드가 들어오는 순간 워크플로우를 시작하게 하는 시작 조건임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 주제를 입력받는 방식(폼, 수동 입력 등)을 만들고, 입력 시 워크플로우가 트리거되게 함. 그래서 입력 칸과 시작 조건이 하나로 이어져 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 고르기를 마치고 주제 입력 방식 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>주제를 프롬프트 안에 직접 적어 두고 매번 고쳐 돌림 → 주제를 입력받는 방식이 없어 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>"주제" 칸 하나짜리 폼을 만들고 제출되면 워크플로우가 시작되게 둠 → 주제만 바꿔 넣으면 같은 흐름이 다시 돎</span></div>
+<p class="nx"><span>다음:</span> 플랫폼별 프롬프트 초안 쓰기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 주제 입력 칸 하나를 만들어 트리거에 연결함.</dd>
+<dt>출처</dt><dd class="src">미션지 4-1 / 검색어: 폼 제출 트리거 자동화, form trigger</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>플랫폼별 특성 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>플랫폼마다 다른 글 길이, 구조, 붙는 요소(해시태그, 소제목 등)임.</dd>
+<dt>이유</dt><dd>미션지는 최소 3개 플랫폼에 맞는 텍스트를 만들고 각 플랫폼 특성을 반영하게 함. 그래서 같은 주제라도 플랫폼마다 다른 지시가 필요함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 입력 트리거 만들기를 마치고 텍스트 생성 단계 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>AI 단계 하나에 "SNS용 글 써 줘"만 넣고 같은 글을 세 칸에 복사함 → 플랫폼 특성을 반영하지 못함</span></div>
+<div class="row"><span class="mk">✅</span><span>인스타그램은 캡션과 해시태그, 블로그는 소제목이 있는 긴 본문, X는 짧은 요약으로 지시를 나눔 → 세 결과의 모양이 서로 다름</span></div>
+<p class="nx"><span>다음:</span> 플랫폼별 톤앤매너 정하기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 플랫폼마다 길이, 구조, 붙는 요소를 한 줄씩 정함.</dd>
+<dt>출처</dt><dd class="src">미션지 1. 미션 소개, 4-2 / 검색어: 플랫폼별 콘텐츠 포맷, 원소스 멀티유즈 콘텐츠</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>톤앤매너 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>글이 주는 분위기와 말하는 방식임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 톤앤매너가 플랫폼별로 적절하게 조정되게 함. 그래서 길이만 바꾸고 말투가 같으면 요구사항을 못 채움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 플랫폼별 지시 나누기를 마치고 말투 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세 프롬프트 모두 "친근하게"만 넣음 → 플랫폼별로 톤이 조정되지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>인스타그램은 "~해요"체와 짧은 감탄 없이 권유, 블로그는 "~습니다"체 안내, X는 명사로 끝나는 짧은 문장으로 정함 → 세 글의 말투가 플랫폼에 맞게 갈림</span></div>
+<p class="nx"><span>다음:</span> 프롬프트 템플릿에 적기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 플랫폼마다 문장 끝과 말투를 프롬프트에 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 3. 과제 목표, 4-2 / 검색어: 톤앤매너 뜻, 브랜드 보이스 플랫폼별</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>프롬프트 템플릿 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>주제 칸만 바꿔 끼우면 매번 같은 형식의 결과가 나오게 써 둔 지시문 틀임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 플랫폼별 프롬프트 설계 내용을 문서로 내게 함. 워크플로우는 입력마다 같은 프롬프트에 주제만 넣어 돌림.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 말투 정하기를 마치고 프롬프트 템플릿 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>프롬프트에 "동네 도서관 야간 개방"을 글자로 박아 둠 → 다른 주제를 넣어도 같은 주제 글이 나옴</span></div>
+<div class="row"><span class="mk">✅</span><span>주제 자리를 폼 입력값으로 연결하고 나머지 지시는 고정함 → 주제만 바뀐 결과가 나옴</span></div>
+<p class="nx"><span>다음:</span> 텍스트 생성 단계에 넣기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 플랫폼마다 고정 지시와 주제 자리를 나눠 프롬프트템플릿 문서에 적음.</dd>
+<dt>출처</dt><dd class="src">OpenAI 문서의 Prompt engineering 안내 / 검색어: 프롬프트 템플릿 변수, prompt template</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>프롬프트 수정 과정 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>결과를 보고 프롬프트를 고친 차례를 초안, 수정, 최종으로 남긴 기록임.</dd>
+<dt>이유</dt><dd>미션지는 프롬프트 수정 과정 기록(초안 → 수정 → 최종)을 프롬프트 템플릿 문서에 넣게 함. 그래서 고치기 전 판을 지우면 기록을 쓸 수 없음.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 첫 실행 결과 보기를 마치고 블로그 프롬프트 고치기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>블로그 프롬프트를 고쳐 쓰면서 초안을 덮어씀 → 초안 → 수정 → 최종 기록을 남길 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>초안, 수정, 최종을 차례로 적고 판마다 결과가 어떻게 달랐는지 한 줄씩 붙임 → 수정 이유가 문서에 남음</span></div>
+<p class="nx"><span>다음:</span> 최종 프롬프트로 다시 실행</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 프롬프트를 고치기 전에 지금 판을 복사해 둠.</dd>
+<dt>출처</dt><dd class="src">미션지 2-3 / 검색어: 프롬프트 반복 개선, prompt iteration</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>대표 이미지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>세 플랫폼 콘텐츠에 함께 쓸 주제 그림임.</dd>
+<dt>이유</dt><dd>미션지는 이미지 생성 AI로 주제에 맞는 대표 이미지를 만들고, 소셜 미디어에 활용 가능한 품질이게 함. "활용 가능한 품질"의 기준은 미션지에 없음, 확인 필요.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 텍스트 생성을 마치고 이미지 생성 단계 잇기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>이미지 프롬프트에 주제 낱말만 넣음 → 도서관과 상관없는 책 더미 그림에 글자가 깨져 나옴</span></div>
+<div class="row"><span class="mk">✅</span><span>인스타그램 캡션을 이미지 프롬프트에 넘기고 "글자 없음, 정사각형"을 붙임 → 게시물에 바로 쓸 그림이 나옴</span></div>
+<p class="nx"><span>다음:</span> 노션 저장</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 생성된 이미지를 열어 주제와 맞는지, 깨진 곳이 없는지 봄.</dd>
+<dt>출처</dt><dd class="src">사용하는 이미지 생성 AI의 공식 도움말 / 검색어: 이미지 생성 프롬프트 글자 없음, SNS 이미지 비율</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>플랫폼별 구분 저장 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>협업 도구 안에서 어느 글이 어느 플랫폼용인지 나눠 보이게 저장하는 일임.</dd>
+<dt>이유</dt><dd>미션지는 텍스트와 이미지를 노션 등에 자동 저장하고 플랫폼별로 구분되게 함. 그래서 한 칸에 몰아 넣으면 요구사항을 못 채움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 이미지 생성을 마치고 노션 저장 단계 잇기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세 글을 이어 붙여 노션 본문 한 칸에 넣음 → 플랫폼별로 구분되지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>노션 DB에 "플랫폼" 선택 칸을 두고 글마다 한 줄씩 저장함 → 인스타그램, 블로그, X로 걸러 볼 수 있음</span></div>
+<p class="nx"><span>다음:</span> 프로젝트 개요 쓰기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 협업 도구에 플랫폼을 나누는 칸이나 하위 페이지를 먼저 만듦.</dd>
+<dt>출처</dt><dd class="src">노션 도움말의 데이터베이스 속성 문서 / 검색어: 노션 데이터베이스 선택 속성, 노션 자동 저장 연동</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>해시태그와 글자 수 기준 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>미션지의 "해시태그 10개 내외", "500자 이상", "280자 이내"는 "예:"로 적힌 기준임. 그대로 따라야 하는지는 미션지에 없음, 확인 필요.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 예시 기준을 그대로 프롬프트에 넣고, 결과 글자 수를 세어 결과물 파일 끝에 적음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>워크플로우 내보내기 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>자동화 도구에서 만든 흐름을 파일로 저장하는 기능임. 서비스가 지원할 때만 올림.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 내보낸 파일에 연결 계정 정보가 있는지 열어 보고 가린 뒤 올림.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>A/B 테스트 (보너스 1) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>같은 주제로 톤앤매너만 다른 두 판을 만들어 어느 쪽이 나은지 견주는 일임.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 같은 주제로 친근한 판과 전문적인 판을 만들고 플랫폼별로 어느 판이 나았는지 결론을 적음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>Markdown <span class="lv basic">상식</span></h3>
+<h3>PDF <span class="lv basic">상식</span></h3>
+<h3>GitHub 저장소 <span class="lv basic">상식</span></h3>
+<h3>스크린샷 <span class="lv basic">상식</span></h3>
+</div>
+
+</div>
+</section>
+
+<!-- 2 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 2" data-ttl="진행 순서"><span class="no">양식 2</span><span class="ttl">진행 순서</span></h2>
+<div class="body">
+
+<div class="item">
+<h3><span class="step-no">1단계</span> 도구와 플랫폼 고르기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>자동화 도구, 생성형 AI, 이미지 생성 AI, 협업 도구를 고르고 만들 플랫폼 3개 이상을 정함.</dd>
+<dt>끝난 기준</dt><dd>도구 이름 4개와 플랫폼 목록이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 미션지 읽기를 마치고 도구 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>텍스트 AI만 연결되는지 보고 고름 → 이미지 생성 단계를 넣을 때 그 도구에 연결이 없어 다시 고름</span></div>
+<div class="row"><span class="mk">✅</span><span>자동화 도구에서 텍스트 AI, 이미지 AI, 노션 연결이 모두 되는지 먼저 봄 → 한 도구 안에서 끝까지 이음</span></div>
+<p class="nx"><span>다음:</span> 협업 도구 페이지 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">2단계</span> 협업 도구 페이지 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>프로젝트 개요, 작업 과정 요약, 플랫폼별 결과를 담을 자리를 협업 도구에 만듦.</dd>
+<dt>끝난 기준</dt><dd>세 자리가 있는 빈 페이지가 자동화 도구에서 보이면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 고르기를 마치고 노션 페이지 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>결과 저장용 데이터베이스만 만들고 개요 자리를 안 둠 → 협업 도구 안에 프로젝트 개요와 작업 과정 요약이 빠짐</span></div>
+<div class="row"><span class="mk">✅</span><span>페이지 맨 위에 "프로젝트 개요", "작업 과정 요약" 제목을 두고 그 아래에 결과 데이터베이스를 넣음 → 캡처 한 장에 셋이 다 보임</span></div>
+<p class="nx"><span>다음:</span> 입력 트리거</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">3단계</span> 주제 입력과 트리거 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>주제나 키워드를 넣는 폼이나 수동 입력을 만들고, 입력하면 워크플로우가 시작되게 함.</dd>
+<dt>끝난 기준</dt><dd>주제를 넣었을 때 워크플로우 실행 기록이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 페이지를 마치고 폼 시험을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>폼만 만들고 제출 시험을 안 함 → 입력값이 다음 단계에 비어서 넘어가는 것을 놓침</span></div>
+<div class="row"><span class="mk">✅</span><span>폼에 시험용 주제를 넣고 실행 기록에서 주제 값이 넘어왔는지 봄 → 다음 단계가 쓸 값을 확인함</span></div>
+<p class="nx"><span>다음:</span> 프롬프트 초안 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">4단계</span> 플랫폼별 프롬프트 초안 쓰기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>플랫폼마다 길이, 구조, 톤앤매너를 담은 프롬프트 초안을 프롬프트템플릿 문서에 씀.</dd>
+<dt>끝난 기준</dt><dd>플랫폼 수만큼 초안이 문서에 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 입력 트리거를 마치고 X 프롬프트 초안 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"짧게 써 줘"라고만 씀 → 얼마나 짧아야 하는지 AI가 정하게 됨</span></div>
+<div class="row"><span class="mk">✅</span><span>"280자 이내, 핵심 한 가지, 해시태그 2개"처럼 숫자로 씀 → 결과가 기준을 지켰는지 셀 수 있음</span></div>
+<p class="nx"><span>다음:</span> 텍스트 생성 단계 잇기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">5단계</span> 플랫폼별 텍스트 생성 단계 잇기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>입력 주제를 받아 플랫폼마다 생성형 AI 단계를 하나씩 두고 초안 프롬프트를 넣음.</dd>
+<dt>끝난 기준</dt><dd>한 번 실행에 플랫폼별 글이 모두 나오면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 프롬프트 초안을 마치고 AI 단계 배치를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>블로그 단계가 인스타그램 결과를 입력으로 받게 이음 → 블로그 글이 짧은 캡션을 늘린 모양이 됨</span></div>
+<div class="row"><span class="mk">✅</span><span>세 단계가 모두 폼의 주제를 직접 받게 나란히 이음 → 플랫폼마다 처음부터 맞는 글이 나옴</span></div>
+<p class="nx"><span>다음:</span> 이미지 생성</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">6단계</span> 대표 이미지 생성 단계 잇기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>이미지 생성 AI 단계를 넣어 주제에 맞는 대표 이미지를 1장 이상 만듦.</dd>
+<dt>끝난 기준</dt><dd>실행 결과에 이미지 파일이나 이미지 주소가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 텍스트 생성을 마치고 이미지 결과 넘기기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>이미지 주소만 노션에 적음 → 주소가 만료되면 이미지가 사라질 수 있음 (서비스마다 다름, 확인 필요)</span></div>
+<div class="row"><span class="mk">✅</span><span>이미지를 노션 파일 칸에 올리고 대표이미지.png로도 내려받아 둠 → 저장소에 올릴 파일이 남음</span></div>
+<p class="nx"><span>다음:</span> 노션 자동 저장</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">7단계</span> 협업 도구에 자동 저장하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>텍스트와 이미지를 플랫폼별로 나눠 협업 도구에 자동 저장하는 단계를 이음.</dd>
+<dt>끝난 기준</dt><dd>주제 하나 입력으로 협업 도구에 플랫폼별 결과가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 이미지 생성을 마치고 저장 시험을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>AI 결과를 노션에 손으로 붙여 넣어 화면을 맞춤 → 자동 저장 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>폼에 주제를 넣은 뒤 아무것도 누르지 않고 노션에 세 줄과 이미지가 생기는지 봄 → 자동 저장을 확인함</span></div>
+<p class="nx"><span>다음:</span> 결과 점검과 프롬프트 수정</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">8단계</span> 결과 점검과 프롬프트 수정</h3>
+<dl class="f">
+<dt>할 일</dt><dd>플랫폼별 결과가 특성과 톤앤매너를 지켰는지 보고, 프롬프트를 고쳐 최종판을 만들어 초안 → 수정 → 최종을 기록함.</dd>
+<dt>끝난 기준</dt><dd>프롬프트템플릿 문서에 세 판의 기록이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 저장 시험을 마치고 블로그 결과 점검을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>눈으로 대충 길어 보여서 넘어감 → 본문이 기준보다 짧은 것을 놓침</span></div>
+<div class="row"><span class="mk">✅</span><span>글자 수를 세어 보니 380자라서 "소제목 3개, 소제목마다 두 문단"을 더해 수정판을 돌림 → 수정 이유와 결과를 기록에 적음</span></div>
+<p class="nx"><span>다음:</span> 파일 정리</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">9단계</span> 결과물과 문서 올리기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>플랫폼별 텍스트와 대표 이미지를 파일로 저장하고, 워크플로우 구조 스크린샷, 워크플로우설명, 프롬프트템플릿, 협업 도구 페이지 캡처, README를 GitHub 저장소에 올림.</dd>
+<dt>끝난 기준</dt><dd>코랩 세션 전에 저장소에 산출물이 올라가 있으면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 최종 프롬프트 실행을 마치고 결과물 파일 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>노션 링크만 README에 적고 결과 텍스트 파일은 안 만듦 → 플랫폼별 텍스트를 파일로 올리라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>결과물 폴더에 인스타그램, 블로그, X 파일과 대표이미지.png, 협업도구페이지.png를 둠 → 저장소만 봐도 결과가 다 보임</span></div>
+<p class="nx"><span>다음:</span> 코랩 세션</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">10단계</span> 코랩 세션과 리포트 올리기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>동료평가 전에 조원들과 각자 산출물을 설명하고 비교하며 질문지를 채운 뒤, 리포트를 저장소에 올리고 URL을 제출함.</dd>
+<dt>끝난 기준</dt><dd>저장소에 리포트가 올라가고 URL을 제출하면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 저장소 올리기를 마치고 코랩 세션에 들어가려 함.</p>
+<div class="row"><span class="mk">❌</span><span>내 워크플로우 설명만 하고 조원 방법은 듣고 넘김 → 서로의 방법을 비교하며 채우는 질문지가 비어 있음</span></div>
+<div class="row"><span class="mk">✅</span><span>조원과 플랫폼별 프롬프트를 나란히 놓고 톤 지시가 어떻게 다른지 비교해 질문지에 적음 → 비교 내용이 리포트에 남음</span></div>
+<p class="nx"><span>다음:</span> 동료평가</p>
+</div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<!-- 3 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 3" data-ttl="산출물 체크리스트"><span class="no">양식 3</span><span class="ttl">산출물 체크리스트</span></h2>
+<div class="body">
+<div class="tbl">
+<table>
+<thead><tr><th>파일</th><th>들어갈 항목</th><th>숫자 조건</th><th>숫자 풀이 예시</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">산출물 1 · 자동화 워크플로우</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>주제 입력(폼, 수동 입력 등) 시 트리거되어 플랫폼별 콘텐츠가 자동 생성됨</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">워크플로우구조.png</td><td>워크플로우 구조 스크린샷 (키·토큰 가림)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">워크플로우설명.md</td><td>각 단계별 역할과 연결 구조 설명 (Markdown 또는 PDF)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">워크플로우내보내기.json</td><td>워크플로우 내보내기 파일 (선택, 서비스가 지원할 때)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">산출물 2 · 플랫폼별 콘텐츠 결과물</td></tr>
+<tr><td class="file">결과물/ 텍스트 파일</td><td>플랫폼 특성과 톤앤매너를 반영한 텍스트 (Markdown 또는 PDF)</td><td class="num">플랫폼 3개 이상</td><td>가상 마리너는 인스타그램.md, 블로그.md, X_트위터.md 세 파일로 채움</td></tr>
+<tr><td class="file">결과물/인스타그램.md</td><td>짧은 캡션 + 해시태그 (미션지 "예:")</td><td class="num">해시태그 10개 내외</td><td>가상 마리너는 해시태그 9개를 붙임</td></tr>
+<tr><td class="file">결과물/블로그.md</td><td>본문 + 소제목 구조 (미션지 "예:")</td><td class="num">500자 이상</td><td>가상 마리너는 소제목 3개 아래 본문 합계 620자로 채움</td></tr>
+<tr><td class="file">결과물/X_트위터.md</td><td>요약 (미션지 "예:")</td><td class="num">280자 이내</td><td>가상 마리너는 해시태그까지 합쳐 190자로 씀</td></tr>
+<tr><td class="file">결과물/대표이미지.png</td><td>주제에 맞고 소셜 미디어에 쓸 수 있는 품질의 대표 이미지</td><td class="num">1장 이상</td><td>가상 마리너는 정사각형 이미지 1장을 올림</td></tr>
+<tr><td class="file">협업 도구 페이지 (도구 안)</td><td>텍스트와 이미지가 플랫폼별로 구분되어 자동 저장됨, 프로젝트 개요와 작업 과정 요약 포함</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">결과물/협업도구페이지.png</td><td>프로젝트 개요와 작업 과정 요약이 보이는 협업 도구 페이지 캡처</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">산출물 3 · 프롬프트 템플릿 문서</td></tr>
+<tr><td class="file">프롬프트템플릿.md</td><td>플랫폼별 프롬프트 설계 내용 (Markdown 또는 PDF)</td><td class="num">플랫폼마다 1개</td><td>가상 마리너는 플랫폼 3개 × 최종 프롬프트 1개 = 3개를 적음</td></tr>
+<tr><td class="file">프롬프트템플릿.md</td><td>프롬프트 수정 과정 기록 (초안 → 수정 → 최종)</td><td class="num">3판</td><td>가상 마리너는 블로그 프롬프트의 초안, 수정판, 최종판을 차례로 적음</td></tr>
+<tr class="grp"><td colspan="4">산출물 4 · 코랩 세션 리포트</td></tr>
+<tr><td class="file">코랩세션리포트.md</td><td>조원들과 각자 산출물을 설명하고 방법을 비교하며 채운 질문지 (첨부 파일)</td><td class="num">1개</td><td>가상 마리너는 세션 하나에서 채운 리포트 파일 하나를 올림</td></tr>
+<tr class="grp"><td colspan="4">제출</td></tr>
+<tr><td class="file">README.md</td><td>협업 도구 페이지 보기 권한 링크, 사용한 도구 이름</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">GitHub 저장소</td><td>위 파일을 올린 저장소 URL 제출. 키, 토큰, 계정 이메일은 가림</td><td class="num">URL 1개</td><td>가상 마리너는 저장소 주소 하나를 냄</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 4" data-ttl="놓치기 쉬운 제약"><span class="no">양식 4</span><span class="ttl">놓치기 쉬운 제약</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>리포트 파일 이름과 README <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"세션이 끝나면 채운 리포트를 코랩세션리포트.md 로 저장해"</dd>
+<dt>함정인 이유</dt><dd>같은 미션지의 폴더 구조 예시에는 세미나리포트.md로 적혀 있음. 어느 쪽이 맞는지는 미션지에 없음, 확인 필요. README.md는 산출물 목록에 없지만 제출 문단에서 링크와 도구 이름을 적으라고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 코랩 세션을 마치고 마지막 파일 올리기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>산출물 목록 1~4만 보고 README.md를 안 만듦 → 협업 도구 링크를 적을 곳이 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>README.md에 노션 보기 링크와 도구 이름을 적고, 리포트는 본문과 최종 결과물에 나온 코랩세션리포트.md로 저장한 뒤 운영진에게 이름을 물어봄 → 이름과 누락 때문에 빠질 일이 줄어듦</span></div>
+<p class="nx"><span>다음:</span> 저장소 URL 제출</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>코랩 세션 전에 올려 두기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"해당 세미나의 미션을 완료하면 코랩 세션 전에 산출물을 저장소에 올려 두고"</dd>
+<dt>함정인 이유</dt><dd>제출은 세션 뒤에 한 번만 하면 된다고 여기기 쉬움. 미션지는 올리는 때를 두 번으로 나눔.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 프롬프트 수정을 마치고 세션 날짜를 확인하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>A/B 테스트 보너스까지 끝낸 뒤 올리려다 세션 날이 옴 → 조원에게 보여 줄 저장소가 비어 있음</span></div>
+<div class="row"><span class="mk">✅</span><span>필수 산출물을 먼저 올리고 보너스는 세션 뒤에 더함 → 세션에서 저장소를 열어 설명함</span></div>
+<p class="nx"><span>다음:</span> 코랩 세션</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>협업 도구 링크는 보기 권한 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"협업 도구 링크는 저장소를 받는 사람이 열어 볼 수 있게 보기 권한으로 공유한다."</dd>
+<dt>함정인 이유</dt><dd>공유를 켤 때 편집 권한이 기본으로 잡히거나, 내 계정에서만 열리는 것을 모르고 지나치기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 README에 협업 도구 링크 넣기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"링크가 있는 모든 사람 편집 가능"으로 공유함 → 받는 사람이 결과를 고칠 수 있게 됨</span></div>
+<div class="row"><span class="mk">✅</span><span>권한을 보기로 바꾸고 로그아웃한 창에서 열어 봄 → 받는 사람이 보기만 할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 캡처 올리기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>실제 소셜 미디어 무단 게시 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"저작권 등의 문제가 있는 콘텐츠를 실제 소셜 미디어에 무단 게시하는 행위"</dd>
+<dt>함정인 이유</dt><dd>자동화 도구에는 SNS 게시 단계가 있어 저장 다음에 바로 붙이고 싶어지기 쉬움. 미션지는 협업 도구 저장까지만 요구함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 저장을 마치고 단계를 더 붙여 보려 함.</p>
+<div class="row"><span class="mk">❌</span><span>인스타그램 자동 게시 단계를 이어 시험 실행함 → 저작권 확인 없는 AI 이미지가 실제 계정에 올라감</span></div>
+<div class="row"><span class="mk">✅</span><span>워크플로우를 협업 도구 저장에서 끝냄 → 결과는 노션과 저장소에만 남음</span></div>
+<p class="nx"><span>다음:</span> 결과 점검</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>타인의 콘텐츠 복사 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"타인의 콘텐츠를 복사하여 제출하는 행위"</dd>
+<dt>함정인 이유</dt><dd>마음에 드는 남의 게시물을 프롬프트에 붙여 "이렇게 써 줘"라고 하면 결과가 원문과 거의 같게 나올 수 있음. 미션지 결과 예시 문구도 그대로 쓰면 안 됨.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 인스타그램 프롬프트를 다듬으려 함.</p>
+<div class="row"><span class="mk">❌</span><span>다른 계정의 캡션 전문을 프롬프트에 넣고 비슷하게 써 달라고 함 → 결과가 원문 문장을 거의 그대로 담음</span></div>
+<div class="row"><span class="mk">✅</span><span>"첫 문장은 질문, 이모지 없음, 해시태그는 끝에 몰아서"처럼 형식만 지시함 → 내 주제로 새로 쓴 캡션이 나옴</span></div>
+<p class="nx"><span>다음:</span> 프롬프트 수정 기록</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>키, 토큰, 이메일 가리기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"키, 토큰, 계정 이메일은 값이 그대로 보이지 않게 가린다."</dd>
+<dt>함정인 이유</dt><dd>이 미션지는 제약 사항이 아니라 최종 결과물 설명 안에만 이 문장을 둬서 지나치기 쉬움. 텍스트 AI와 이미지 AI를 따로 연결하면 가릴 값도 늘어남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 협업 도구 페이지 캡처를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>페이지 옆 계정 메뉴가 열린 채로 캡처함 → 계정 이메일이 그대로 보임</span></div>
+<div class="row"><span class="mk">✅</span><span>계정 메뉴를 닫고 찍은 뒤, 구조 스크린샷의 두 AI 연결 이름 옆 키 칸도 <code>****</code>로 가림 → 값은 안 보이고 구조만 보임</span></div>
+<p class="nx"><span>다음:</span> README 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>GitHub 웹에서 올리기 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"GitHub 웹에서 새 저장소를 만들고 파일을 올린다(Add file → Upload files 키워드로 방법을 찾을 수 있다)."</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 결과물 폴더째 끌어다 놓아 폴더 구조를 유지한 채 올림.</p></div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<div class="pager" id="pager">
+  <button type="button" id="prev">← 이전</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next">다음 →</button>
+</div>
+
+</div>
+<script>
+(function(){
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.sec'));
+  var tabs = document.getElementById('tabs');
+  var pager = document.getElementById('pager');
+  var count = document.getElementById('count');
+  var prevB = document.getElementById('prev');
+  var nextB = document.getElementById('next');
+  var modeBtns = document.querySelectorAll('.mode button');
+  var mode = 'scroll', cur = 0, card = 0;
+  try { mode = localStorage.getItem('viewMode') || 'scroll'; } catch(e) {}
+
+  function cards(s){
+    var items = s.querySelectorAll('.body > .item');
+    return items.length ? Array.prototype.slice.call(items) : [s.querySelector('.body')];
+  }
+  secs.forEach(function(s, i){
+    var h = s.querySelector('.sec-h');
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role','tab');
+    b.innerHTML = '<span class="tn">' + h.dataset.no.replace('양식 ','') + '</span>' + h.dataset.ttl;
+    b.addEventListener('click', function(){ go(i, 0, true); });
+    tabs.appendChild(b);
+  });
+  var tabBtns = tabs.querySelectorAll('button');
+
+  function render(scrollTop){
+    document.body.dataset.mode = mode;
+    secs.forEach(function(s, i){
+      s.hidden = i !== cur;
+      cards(s).forEach(function(c, k){ c.classList.toggle('off', mode === 'card' && k !== card); });
+    });
+    tabBtns.forEach(function(b, i){ b.setAttribute('aria-selected', i === cur); });
+    modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+    var n = cards(secs[cur]).length;
+    pager.hidden = mode !== 'card';
+    count.textContent = (card + 1) + ' / ' + n;
+    prevB.disabled = cur === 0 && card === 0;
+    nextB.disabled = cur === secs.length - 1 && card === n - 1;
+    tabBtns[cur].scrollIntoView({block:'nearest', inline:'nearest'});
+    try { history.replaceState(null, '', '#s' + cur + (mode === 'card' ? '-' + (card + 1) : '')); } catch(e) {}
+    if (scrollTop) window.scrollTo({top: 0});
+  }
+  function go(s, c, top){ cur = s; card = c; render(top); }
+  function step(d){
+    var n = cards(secs[cur]).length;
+    if (d > 0){
+      if (card < n - 1) go(cur, card + 1, true);
+      else if (cur < secs.length - 1) go(cur + 1, 0, true);
+    } else {
+      if (card > 0) go(cur, card - 1, true);
+      else if (cur > 0) go(cur - 1, cards(secs[cur - 1]).length - 1, true);
+    }
+  }
+  prevB.addEventListener('click', function(){ step(-1); });
+  nextB.addEventListener('click', function(){ step(1); });
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      mode = b.dataset.mode; card = 0;
+      try { localStorage.setItem('viewMode', mode); } catch(e) {}
+      render(true);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      var d = e.key === 'ArrowRight' ? 1 : -1;
+      if (mode === 'card') step(d);
+      else { var s = cur + d; if (s >= 0 && s < secs.length) go(s, 0, true); }
+    }
+  });
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ if (e.target.closest('.tbl')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null || mode !== 'card') return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    sx = null;
+  }, {passive:true});
+
+  var m = /^#s(\d+)(?:-(\d+))?$/.exec(location.hash);
+  if (m){
+    cur = Math.min(+m[1], secs.length - 1);
+    if (m[2]){ mode = 'card'; card = Math.min(+m[2] - 1, cards(secs[cur]).length - 1); }
+  }
+  render(false);
+})();
+</script>
+</body>
+</html>

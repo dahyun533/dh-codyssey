@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뉴스 요약 미션 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --paper:#ffffff; --ink:#151515; --ink-2:#4a4a4a; --ink-3:#8a8a8a;
+  --line:#e3e3e3; --line-2:#cfcfcf; --soft:#f3f3f3; --chip:#151515; --chip-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+    --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+  --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:48px 16px 96px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 6px}
+h1{font-size:28px;line-height:1.35;margin:0 0 18px;font-weight:700}
+.meta{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;margin:0;font-size:14px}
+.meta dt{color:var(--ink-3)}
+.meta dd{margin:0;color:var(--ink-2)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 20px;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14px;white-space:nowrap;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tabs button .tn{font-size:12px;color:var(--ink-3)}
+.tabs button:hover{color:var(--ink);border-color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.tabs button[aria-selected="true"] .tn{color:var(--chip-ink);opacity:.6}
+.mode{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;flex-shrink:0}
+.mode button{font:inherit;font-size:13px;background:transparent;color:var(--ink-3);border:0;padding:5px 11px;cursor:pointer}
+.mode button+button{border-left:1px solid var(--line-2)}
+.mode button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:500}
+
+section.sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 16px}
+section.sec[hidden]{display:none}
+.sec-h{margin:0;padding:18px 22px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+.sec-h .no{font-size:13px;color:var(--ink-3);font-weight:400;min-width:56px}
+.sec-h .ttl{font-size:20px;font-weight:700}
+.body{padding:8px 22px 22px}
+.off{display:none !important}
+body[data-mode="card"] .item{border-top:0;min-height:40vh}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.pager[hidden]{display:none}
+.pager button{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:8px 18px;cursor:pointer;min-width:96px}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .count{font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.lead{font-size:18px;line-height:1.8;margin:12px 0 0}
+.lead b{font-weight:700;border-bottom:1px solid var(--ink)}
+
+.item{border-top:1px solid var(--line);padding:20px 0 4px}
+.item:first-child{border-top:0}
+.item h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv{font-size:12px;font-weight:500;border-radius:4px;padding:1px 8px;line-height:1.7}
+.lv.must{background:var(--chip);color:var(--chip-ink)}
+.lv.ref{border:1px solid var(--ink-2);color:var(--ink-2)}
+.lv.basic{border:1px dashed var(--ink-3);color:var(--ink-3)}
+dl.f{display:grid;grid-template-columns:84px 1fr;gap:6px 14px;margin:0 0 12px}
+dl.f dt{color:var(--ink-3);font-size:14px;padding-top:2px}
+dl.f dd{margin:0}
+.ex{background:var(--soft);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;padding:12px 16px;font-size:15px;line-height:1.7}
+.ex p{margin:0}
+.ex .row{display:grid;grid-template-columns:22px 1fr;gap:6px;margin-top:6px}
+.ex .mk{filter:grayscale(1);font-size:13px;padding-top:2px}
+.ex .nx{margin-top:8px;color:var(--ink-2);font-size:14px}
+.ex .nx span{color:var(--ink-3)}
+.quote{border-left:2px solid var(--line-2);padding-left:12px;color:var(--ink-2)}
+.src{font-size:14px;color:var(--ink-2)}
+.step-no{font-size:13px;color:var(--ink-3);font-weight:500}
+
+.tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.file{white-space:nowrap;font-weight:500}
+td.num{white-space:nowrap}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13px;color:var(--ink-2)}
+.na{color:var(--ink-3)}
+.note{font-size:14px;color:var(--ink-2);margin:4px 0 0}
+
+@media (max-width:560px){
+  .wrap{padding-top:28px}
+  h1{font-size:23px}
+  .meta{grid-template-columns:1fr;gap:0}
+  .meta dd{margin-bottom:6px}
+  dl.f{grid-template-columns:1fr;gap:0}
+  dl.f dd{margin-bottom:8px}
+  .sec-h{padding:16px}
+  .body{padding:6px 16px 18px}
+  .bar{flex-wrap:wrap}
+  .mode{order:-1;margin-left:auto}
+  .tabs{flex-basis:100%}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.pager{display:none !important}
+  section.sec,section.sec[hidden]{display:block !important;border:0}
+  .off{display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">스승 v3 정리 결과</p>
+  <h1>[세미나 B] 뉴스 요약 자동화 워크플로우 만들기</h1>
+  <dl class="meta">
+    <dt>입력</dt><dd>미션지 전문</dd>
+    <dt>프롬프트</dt><dd>1-1-1 시스템 프롬프트 v3 + 입력 템플릿 v3</dd>
+    <dt>가상 마리너 과업</dt><dd>비어 있음 → 스승이 정함: 기술 뉴스 RSS에서 매일 아침 AI 주제 기사 1건을 골라 3줄로 요약해 노션 DB에 저장하는 자동화</dd>
+    <dt>출력 범위</dt><dd>전부 (양식 0~4)</dd>
+  </dl>
+</header>
+
+<nav class="bar" aria-label="카테고리">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="mode" role="group" aria-label="보기 방식">
+    <button type="button" data-mode="scroll">쭉 보기</button>
+    <button type="button" data-mode="card">한 장씩</button>
+  </div>
+</nav>
+
+<!-- 0 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 0" data-ttl="한 줄 요약"><span class="no">양식 0</span><span class="ttl">한 줄 요약</span></h2>
+<div class="body">
+<p class="lead">이 미션은 가상 마리너가 <b>AI 기술 뉴스 아침 요약 자동화</b>로 <b>RSS 수집과 주제 필터링</b>, <b>생성형 AI 3줄 요약</b>, <b>노션 DB 자동 저장과 에러 처리</b>를 해 보는 미션임. 결과는 <b>4</b>개 문서로 제출함.</p>
+<p class="note">4개 = 자동화 워크플로우(구조 스크린샷 + 설명 문서), 노션 데이터베이스 페이지(보기 링크 + 캡처), README, 코랩 세션 리포트. 미션지 문장은 "3가지 산출물"인데 목록은 4개임. 미션지에 없음, 확인 필요.</p>
+</div>
+</section>
+
+<!-- 1 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 1" data-ttl="핵심 용어 풀이"><span class="no">양식 1</span><span class="ttl">핵심 용어 풀이</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>RSS 피드 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>사이트가 새 글의 제목, 링크, 본문 일부, 발행일을 정해진 형식으로 내놓는 주소임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 RSS 피드로 기술 뉴스를 수집하게 하고, RSS 피드가 없는 사이트를 강제로 크롤링하는 것을 금지함. 그래서 피드 주소를 제공하는 사이트만 수집 대상이 됨.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 자동화 도구 고르기를 마치고 수집할 뉴스 사이트 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>자주 보는 커뮤니티 게시판 주소를 그대로 수집 단계에 넣음 → RSS 피드가 없어 크롤링이 되고 금지 사항을 어김</span></div>
+<div class="row"><span class="mk">✅</span><span>기술 뉴스 사이트 두 곳에서 RSS 피드 주소를 찾아 넣음 → 수집 단계가 제목, 링크, 발행일을 바로 받음</span></div>
+<p class="nx"><span>다음:</span> 노션 데이터베이스 만들기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 수집할 사이트마다 RSS 피드 주소가 있는지 먼저 확인함.</dd>
+<dt>출처</dt><dd class="src">RSS 2.0 Specification 문서 / 검색어: RSS 피드 뜻, RSS feed 주소 찾기</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>스케줄 트리거 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>정해 둔 시각이 되면 워크플로우를 시작하게 하는 시작 조건임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 매일 설정된 시간에 트리거가 자동으로 작동하게 함. 그래서 시각과 함께 어느 나라 시간 기준인지도 정해야 원하는 때에 돎.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 DB 만들기를 마치고 실행 시각 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>시각만 08:30으로 넣고 타임존은 기본값으로 둠 → 다른 나라 시간 기준이면 한국 시각으로 엉뚱한 때에 돎</span></div>
+<div class="row"><span class="mk">✅</span><span>"매일 08:30, 타임존 Asia/Seoul"로 설정하고 설명 문서에도 같게 적음 → 매일 아침 같은 때에 돎</span></div>
+<p class="nx"><span>다음:</span> RSS 수집 단계 잇기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 실행 시각과 타임존을 함께 정해 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 4-1, 7. 결과 예시 [1] / 검색어: 스케줄 트리거, schedule trigger timezone</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>주제 필터링 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>수집한 기사 가운데 미리 정한 키워드나 태그에 맞는 것만 남기는 단계임.</dd>
+<dt>이유</dt><dd>미션지는 정의된 주제에 해당하는 1건을 고르게 하고, README에 필터링 기준(키워드/태그 목록)과 선택 이유를 적게 함. 그래서 기준을 목록으로 적어 둘 수 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 RSS 수집 단계를 마치고 필터 조건 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"AI"만 넣고 조건에 맞는 기사를 모두 다음 단계로 보냄 → 1건을 고르라는 요구사항을 못 채우고 요약 호출이 늘어남</span></div>
+<div class="row"><span class="mk">✅</span><span>"AI, LLM, 생성형" 가운데 하나가 제목에 든 기사 중 가장 최근 1건만 남김 → README에 키워드 목록과 고른 이유를 적을 수 있음</span></div>
+<p class="nx"><span>다음:</span> 제목, 링크, 본문 꺼내기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 키워드나 태그 목록을 정하고 1건만 남기는 조건을 둠.</dd>
+<dt>출처</dt><dd class="src">미션지 2-3, 4-1 / 검색어: RSS 키워드 필터 자동화, filter module</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>AI 요약 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>생성형 AI에게 기사 내용을 주고 짧게 줄인 글을 받는 단계임.</dd>
+<dt>이유</dt><dd>미션지는 뉴스 내용을 3줄 이내로 요약하게 함. 그래서 줄 수 제한을 프롬프트에 적어야 결과가 그 길이를 지킴.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 기사 1건 꺼내기를 마치고 요약 프롬프트 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"이 기사 요약해 줘"만 넣음 → 5~6줄 요약이 나와 3줄 이내 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>"한국어로 3줄 이내, 줄마다 한 문장"을 프롬프트에 넣음 → 노션 요약 칸에 3줄이 들어감</span></div>
+<p class="nx"><span>다음:</span> 노션 속성 매핑</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 요약 프롬프트에 줄 수 제한을 적음.</dd>
+<dt>출처</dt><dd class="src">OpenAI API 문서의 텍스트 생성 안내 / 검색어: 노코드 OpenAI 요약, LLM 요약 프롬프트 길이 제한</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>속성 매핑 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>앞 단계에서 나온 값을 노션 데이터베이스의 어느 칸에 넣을지 짝지어 주는 일임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 제목, 요약문, 원문 링크, 발행 일시가 각각 올바른 속성에 저장되게 함. 그래서 칸의 종류도 값에 맞아야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 AI 요약을 마치고 노션 저장 단계 잇기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>발행 일시를 글자 칸에 넣음 → 날짜로 정렬되지 않고 올바른 속성에 저장됐다고 보기 어려움</span></div>
+<div class="row"><span class="mk">✅</span><span>제목은 Title, 요약문은 Text, 원문 링크는 URL, 발행 일시는 Date 칸에 짝지음 → 네 값이 각자 맞는 칸에 들어감</span></div>
+<p class="nx"><span>다음:</span> 중복 방지</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 노션 DB를 만들 때 값마다 맞는 속성 종류를 고름.</dd>
+<dt>출처</dt><dd class="src">노션 도움말의 데이터베이스 속성 문서 / 검색어: 노션 데이터베이스 속성 종류, Notion database property types</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>에러 처리 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>뉴스가 없거나 단계가 실패했을 때 워크플로우가 무엇을 할지 정해 둔 규칙임.</dd>
+<dt>이유</dt><dd>미션지는 수집이 안 되거나 오류가 나도 적절히 처리되게 하고, 재시도는 최대 2회로 묶음. README에 에러 처리 정책과 선택 이유도 적게 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 저장 잇기를 마치고 실패 경로 만들기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>실패하면 성공할 때까지 다시 돌게 둠 → 재시도 최대 2회 상한을 넘음</span></div>
+<div class="row"><span class="mk">✅</span><span>요약이 실패하면 2회까지 다시 하고, 그래도 실패하면 기록을 남기고 건너뜀. 필터를 통과한 기사가 0건이면 저장 없이 끝냄 → 두 경우의 정책을 README에 적을 수 있음</span></div>
+<p class="nx"><span>다음:</span> 자동 실행 확인</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: "뉴스 없음"과 "처리 중 오류" 두 경우에 할 일을 정해 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 4-4, 4-5, 7. 결과 예시 [6] / 검색어: 노코드 에러 핸들링 재시도, error handler retry</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>중복 방지 키 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>같은 기사인지 가려내려고 기사마다 하나뿐인 값을 저장해 두는 표시임. 미션지 예는 원문 링크 해시, GUID임.</dd>
+<dt>이유</dt><dd>미션지는 동일 기사 중복 저장 방지 키를 1개 이상 쓰기를 권장함. 매일 도는 워크플로우는 어제 고른 기사를 오늘 또 고를 수 있음.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 속성 매핑을 마치고 같은 기사 막기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>키 없이 저장함 → 새 기사가 없는 날 같은 기사가 노션에 두 번 쌓이고 요약 호출도 한 번 더 씀</span></div>
+<div class="row"><span class="mk">✅</span><span>노션에 GUID 칸을 두고, 저장 전에 같은 GUID가 있으면 건너뜀 → 같은 기사가 한 번만 저장됨</span></div>
+<p class="nx"><span>다음:</span> 에러 처리</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 노션 DB에 키 칸을 하나 두고 저장 전에 확인함.</dd>
+<dt>출처</dt><dd class="src">RSS 2.0 Specification의 guid 항목 / 검색어: RSS guid 중복 제거, 노코드 중복 방지</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>워크플로우 내보내기 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>자동화 도구에서 만든 흐름을 파일로 저장하는 기능임. 서비스가 지원할 때만 올림.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 내보낸 JSON 파일을 열어 API 키 값이 없는지 확인하고 저장소에 올림.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>썸네일 자동 생성 (보너스 1) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>이미지 생성 AI로 뉴스 주제에 맞는 대표 그림을 만들어 함께 저장하는 일임.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 요약문을 이미지 생성 단계에 넘기고 결과 이미지를 노션 같은 줄의 파일 칸에 넣음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>감성 분석 태그 (보너스 2) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>뉴스 내용이 긍정인지 부정인지 나눠 태그로 붙이는 일임.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 AI가 "긍정"이나 "부정" 하나만 답하게 하고 그 값을 노션 선택 칸에 넣음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>Markdown <span class="lv basic">상식</span></h3>
+<h3>PDF <span class="lv basic">상식</span></h3>
+<h3>GitHub 저장소 <span class="lv basic">상식</span></h3>
+<h3>스크린샷 <span class="lv basic">상식</span></h3>
+</div>
+
+</div>
+</section>
+
+<!-- 2 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 2" data-ttl="진행 순서"><span class="no">양식 2</span><span class="ttl">진행 순서</span></h2>
+<div class="body">
+
+<div class="item">
+<h3><span class="step-no">1단계</span> 도구와 RSS 피드 고르기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>자동화 도구(Make, Zapier, n8n 등)와 생성형 AI, 저장 도구를 고르고 수집할 RSS 피드 주소를 정함.</dd>
+<dt>끝난 기준</dt><dd>도구 이름과 RSS 주소 목록이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 미션지 읽기를 마치고 자동화 도구 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>무료 요금제를 보지 않고 고름 → 스케줄 실행이나 AI 연결이 막혀 도구를 다시 고름</span></div>
+<div class="row"><span class="mk">✅</span><span>요금제 안내에서 매일 스케줄 실행, OpenAI 연결, 노션 연결이 되는지 먼저 봄 → README에 쓸 도구 이름이 정해짐</span></div>
+<p class="nx"><span>다음:</span> 노션 DB 만들기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">2단계</span> 노션 데이터베이스 만들기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>제목, 요약문, 원문 링크, 발행 일시 속성과 중복 방지 키 칸을 가진 데이터베이스를 만들고 자동화 도구에 연결함.</dd>
+<dt>끝난 기준</dt><dd>빈 데이터베이스가 자동화 도구에서 보이면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 고르기를 마치고 노션 연결을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>데이터베이스를 연결 대상에 넣지 않고 저장 단계를 만듦 → 자동화 도구 목록에 데이터베이스가 안 나와 저장이 안 됨</span></div>
+<div class="row"><span class="mk">✅</span><span>연결할 때 이 데이터베이스 하나만 고름 → 저장 단계에서 속성 다섯 개가 보임</span></div>
+<p class="nx"><span>다음:</span> 스케줄 트리거</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">3단계</span> 스케줄 트리거 설정하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>매일 정한 시각에 한 번 실행되게 트리거를 둠.</dd>
+<dt>끝난 기준</dt><dd>실행 시각과 타임존이 정해진 트리거가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 연결을 마치고 트리거 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"새 RSS 글이 올라올 때마다" 트리거를 고름 → 매일 설정된 시간에 도는 요구사항과 다름</span></div>
+<div class="row"><span class="mk">✅</span><span>"매일 1회" 스케줄 트리거를 고름 → 하루에 기사 1건만 요약하는 흐름과 맞음</span></div>
+<p class="nx"><span>다음:</span> RSS 수집과 필터링</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">4단계</span> RSS 수집과 주제 필터링</h3>
+<dl class="f">
+<dt>할 일</dt><dd>RSS에서 최신 항목을 가져와 키워드나 태그로 1건을 고르고 제목, 링크, 본문을 꺼냄.</dd>
+<dt>끝난 기준</dt><dd>기사 1건의 제목, 링크, 본문 값이 다음 단계로 넘어가면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 트리거 설정을 마치고 기사 값 꺼내기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>제목과 링크만 꺼냄 → AI가 요약할 본문 내용이 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>RSS 항목의 본문 칸까지 꺼내 테스트 실행에서 값을 확인함 → 요약 단계가 읽을 글이 생김</span></div>
+<p class="nx"><span>다음:</span> AI 요약</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">5단계</span> AI 요약 단계 넣기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>생성형 AI에 본문을 넘겨 3줄 이내 요약을 받음. 기사 1건에 요약 호출은 1회로 둠.</dd>
+<dt>끝난 기준</dt><dd>3줄 이내 요약이 다음 단계로 넘어가면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 기사 값 꺼내기를 마치고 AI 연결을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>API 키를 프롬프트 칸에 직접 붙여 넣음 → 구조 스크린샷에 키가 찍힐 위험이 생김</span></div>
+<div class="row"><span class="mk">✅</span><span>키는 도구의 연결 설정에만 넣고 요약 단계는 그 연결을 고름 → 단계 화면에는 키가 안 보임</span></div>
+<p class="nx"><span>다음:</span> 노션 저장</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">6단계</span> 노션 저장과 중복 방지</h3>
+<dl class="f">
+<dt>할 일</dt><dd>네 값을 맞는 속성에 매핑하고, 저장 전에 중복 방지 키로 같은 기사인지 확인함.</dd>
+<dt>끝난 기준</dt><dd>노션에 기사 1줄이 네 칸 모두 채워져 저장되면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 AI 요약을 마치고 저장 테스트를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>테스트 한 번 돌리고 바로 다음 단계로 넘어감 → 원문 링크 칸이 비어 있는 것을 놓침</span></div>
+<div class="row"><span class="mk">✅</span><span>저장된 줄을 노션에서 열어 네 칸을 하나씩 대 봄 → 빈 칸을 고친 뒤 저장 결과를 캡처함</span></div>
+<p class="nx"><span>다음:</span> 에러 처리</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">7단계</span> 에러 처리 붙이기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>수집 0건일 때와 처리 중 오류가 날 때의 경로를 만들고 재시도 상한을 2회로 둠.</dd>
+<dt>끝난 기준</dt><dd>두 경우를 일부러 만들어 돌린 실행 결과가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 노션 저장을 마치고 실패 경로 시험을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>정상 실행만 해 보고 끝냄 → 실패 경로가 실제로 도는지 모름</span></div>
+<div class="row"><span class="mk">✅</span><span>필터 키워드를 아무 기사에도 없는 낱말로 잠깐 바꿔 0건 경로를 돌려 봄 → 저장 없이 끝나는 것을 확인함</span></div>
+<p class="nx"><span>다음:</span> 자동 실행 확인</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">8단계</span> 자동 실행 확인과 캡처</h3>
+<dl class="f">
+<dt>할 일</dt><dd>워크플로우를 켜 두고 다음 예정 시각에 사람 개입 없이 끝까지 도는지 확인하고, 구조 화면과 노션 저장 결과를 캡처함.</dd>
+<dt>끝난 기준</dt><dd>워크플로우구조.png와 노션DB저장결과.png가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 에러 처리를 마치고 자동 실행 확인을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"지금 실행" 버튼으로 돌린 결과만 캡처함 → 매일 설정된 시간에 자동 실행된 것을 보여 주지 못함</span></div>
+<div class="row"><span class="mk">✅</span><span>다음 날 08:30 실행이 끝난 뒤 노션에 새 줄이 생긴 화면을 캡처함 → 사람 개입 없이 완료된 결과가 남음</span></div>
+<p class="nx"><span>다음:</span> 문서 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">9단계</span> 설명 문서와 README 쓰고 올리기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>워크플로우설명에 단계별 역할과 연결 구조를 쓰고, README에 작업 과정, 필터링 기준과 이유, 에러 처리 정책과 이유, 노션 보기 링크, 사용한 도구 이름을 써서 GitHub 저장소에 올림.</dd>
+<dt>끝난 기준</dt><dd>코랩 세션 전에 저장소에 산출물이 올라가 있으면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 캡처를 마치고 README 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>필터 키워드 목록만 적고 왜 그 낱말을 골랐는지 뺌 → 선택 이유 항목이 빠짐</span></div>
+<div class="row"><span class="mk">✅</span><span>"LLM과 생성형은 제목에 AI 대신 쓰이는 일이 많아 넣음"처럼 낱말마다 이유를 적음 → 필터링 기준과 선택 이유를 모두 채움</span></div>
+<p class="nx"><span>다음:</span> 코랩 세션</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">10단계</span> 코랩 세션과 리포트 올리기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>동료평가 전에 조원들과 각자 산출물을 설명하고 비교하며 질문지를 채운 뒤, 리포트를 저장소에 올리고 URL을 제출함.</dd>
+<dt>끝난 기준</dt><dd>저장소에 리포트가 올라가고 URL을 제출하면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 저장소 올리기를 마치고 코랩 세션에 들어가려 함.</p>
+<div class="row"><span class="mk">❌</span><span>질문지를 세션 전에 혼자 다 채워 둠 → 조원과 방법을 비교하며 채우는 리포트가 아님</span></div>
+<div class="row"><span class="mk">✅</span><span>세션에서 조원의 에러 처리 방식과 내 방식을 나란히 들은 뒤 질문지 칸을 채움 → 비교 내용이 리포트에 남음</span></div>
+<p class="nx"><span>다음:</span> 동료평가</p>
+</div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<!-- 3 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 3" data-ttl="산출물 체크리스트"><span class="no">양식 3</span><span class="ttl">산출물 체크리스트</span></h2>
+<div class="body">
+<div class="tbl">
+<table>
+<thead><tr><th>파일</th><th>들어갈 항목</th><th>숫자 조건</th><th>숫자 풀이 예시</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">산출물 1 · 자동화 워크플로우</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>매일 설정된 시간에 자동 실행되는 스케줄 트리거</td><td class="num">매일 1회 이상, 정한 시각</td><td>가상 마리너는 매일 08:30 한 번 돌게 둠</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>RSS 수집, 주제에 맞는 기사 선택, 제목·링크·본문 추출</td><td class="num">1건</td><td>가상 마리너는 필터를 통과한 기사가 여럿이어도 가장 최근 것 하나만 넘김</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>생성형 AI 요약 (OpenAI API 또는 이에 준하는 모델)</td><td class="num">3줄 이내, 기사 1건당 1회 호출 (재시도 제외)</td><td>가상 마리너는 기사 1건에 요약을 한 번 받고, 결과가 2줄이어도 조건을 채움</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>뉴스 없음과 처리 중 오류의 처리</td><td class="num">재시도 최대 2회</td><td>가상 마리너는 첫 시도 실패 뒤 두 번까지만 다시 함, 모두 3번</td></tr>
+<tr><td class="file">워크플로우 (자동화 도구 안)</td><td>동일 기사 중복 저장 방지 키 (권장)</td><td class="num">1개 이상</td><td>가상 마리너는 GUID 하나를 키로 씀</td></tr>
+<tr><td class="file">워크플로우구조.png</td><td>워크플로우 구조 스크린샷 (키·토큰 가림)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">워크플로우설명.md</td><td>각 단계별 역할과 연결 구조 설명 (Markdown 또는 PDF)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">워크플로우내보내기.json</td><td>워크플로우 내보내기 파일 (선택, 서비스가 지원할 때)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">산출물 2 · 노션 데이터베이스 페이지</td></tr>
+<tr><td class="file">노션 DB (노션 안)</td><td>AI가 요약한 텍스트가 포함된 뉴스 콘텐츠</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">노션 DB (노션 안)</td><td>제목, 요약문, 원문 링크, 발행일시가 각각 올바른 속성에 저장됨</td><td class="num">속성 4개</td><td>가상 마리너는 Title, Text, URL, Date 칸 네 개에 값이 하나씩 들어간 줄을 보여 줌</td></tr>
+<tr><td class="file">노션DB저장결과.png</td><td>저장 결과가 보이는 화면 캡처</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">산출물 3 · README (또는 기획서)</td></tr>
+<tr><td class="file">README.md</td><td>작업 과정 요약</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">README.md</td><td>주제 필터링 기준(키워드/태그 목록)과 선택 이유</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">README.md</td><td>에러 처리 정책과 선택 이유</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">README.md</td><td>노션 보기 권한 공유 링크, 사용한 자동화 툴 이름 (노션 말고 다른 저장 도구를 썼다면 그 이름)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">산출물 4 · 코랩 세션 리포트</td></tr>
+<tr><td class="file">코랩세션리포트.md</td><td>조원들과 각자 산출물을 설명하고 방법을 비교하며 채운 질문지 (첨부 파일)</td><td class="num">1개</td><td>가상 마리너는 세션 하나에서 채운 리포트 파일 하나를 올림</td></tr>
+<tr class="grp"><td colspan="4">제출</td></tr>
+<tr><td class="file">GitHub 저장소</td><td>위 파일을 올린 저장소 URL 제출. 키, 토큰, 계정 이메일은 가림</td><td class="num">URL 1개</td><td>가상 마리너는 저장소 주소 하나를 냄</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 4" data-ttl="놓치기 쉬운 제약"><span class="no">양식 4</span><span class="ttl">놓치기 쉬운 제약</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>리포트 파일 이름이 두 가지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"세션이 끝나면 채운 리포트를 코랩세션리포트.md 로 저장해"</dd>
+<dt>함정인 이유</dt><dd>같은 미션지의 폴더 구조 예시에는 세미나리포트.md로 적혀 있음. 어느 쪽이 맞는지는 미션지에 없음, 확인 필요.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 코랩 세션을 마치고 리포트 저장을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>폴더 구조 예시만 보고 세미나리포트.md로 저장함 → 본문과 최종 결과물이 정한 이름과 달라짐</span></div>
+<div class="row"><span class="mk">✅</span><span>최종 결과물과 본문에 두 번 나온 코랩세션리포트.md로 저장하고 운영진에게 맞는 이름을 물어봄 → 이름 때문에 빠질 일이 줄어듦</span></div>
+<p class="nx"><span>다음:</span> 저장소에 올리기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>코랩 세션 전에 올려 두기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"해당 세미나의 미션을 완료하면 코랩 세션 전에 산출물을 저장소에 올려 두고"</dd>
+<dt>함정인 이유</dt><dd>제출은 세션 뒤에 한 번만 하면 된다고 여기기 쉬움. 미션지는 올리는 때를 두 번으로 나눔.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 README 쓰기를 마치고 세션 준비를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>세션이 끝난 뒤 리포트와 함께 한꺼번에 올리려고 미룸 → 세션에서 조원에게 보여 줄 저장소가 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>세션 전날 산출물을 먼저 올리고, 세션 뒤에 리포트만 더 올림 → 순서를 지킴</span></div>
+<p class="nx"><span>다음:</span> 코랩 세션</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>노션 링크는 보기 권한 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"노션 링크는 저장소를 받는 사람이 열어 볼 수 있게 보기 권한으로 공유한다."</dd>
+<dt>함정인 이유</dt><dd>내 계정에서는 링크가 잘 열려서 다른 사람에게 안 열리는 것을 모르기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 README에 노션 링크 넣기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>주소창의 페이지 주소를 그대로 복사함 → 로그인하지 않은 사람은 열지 못함</span></div>
+<div class="row"><span class="mk">✅</span><span>공유 설정에서 링크가 있는 사람 보기 권한을 켜고, 로그아웃한 브라우저 창에서 열어 봄 → 받는 사람이 열 수 있는 것을 확인함</span></div>
+<p class="nx"><span>다음:</span> 캡처 올리기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>무한 루프 트리거 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"무한 루프에 빠지는 트리거 설정 (불필요한 API 호출 비용 발생 주의)"</dd>
+<dt>함정인 이유</dt><dd>저장 결과를 다시 시작 조건으로 쓰면 워크플로우가 스스로를 계속 부르게 됨.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 알림 단계를 덧붙이려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"노션 DB에 새 줄이 생기면 실행" 트리거를 같은 워크플로우에 더함 → 저장할 때마다 다시 돌아 API 호출이 계속 쌓임</span></div>
+<div class="row"><span class="mk">✅</span><span>시작 조건은 스케줄 트리거 하나만 둠 → 하루에 정해진 횟수만 돎</span></div>
+<p class="nx"><span>다음:</span> 자동 실행 확인</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>RSS 없는 사이트 크롤링 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"RSS 피드가 없는 사이트를 강제로 크롤링하여 저작권을 침해하는 방식"</dd>
+<dt>함정인 이유</dt><dd>본문이 RSS에 짧게만 들어 있으면 기사 페이지를 통째로 긁어 오고 싶어지기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 RSS 본문이 두 문장뿐인 것을 보고 요약 재료를 늘리려 함.</p>
+<div class="row"><span class="mk">❌</span><span>HTTP 단계로 기사 페이지 전체 HTML을 받아 요약에 넣음 → 금지된 강제 크롤링에 가까워짐</span></div>
+<div class="row"><span class="mk">✅</span><span>본문이 더 긴 RSS를 주는 피드로 바꿈 → 피드 안의 내용만으로 요약함</span></div>
+<p class="nx"><span>다음:</span> 요약 프롬프트 다듬기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>API 키 보관과 마스킹 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"문서/스크린샷에 API 키/토큰이 노출되지 않도록 마스킹 처리한다."</dd>
+<dt>함정인 이유</dt><dd>워크플로우 구조 스크린샷과 내보내기 JSON은 연결 설정까지 담을 수 있음. 키는 환경 변수나 비공개 저장소에 두라고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 구조 캡처를 마치고 저장소 올리기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>연결 설정 창이 열린 화면을 그대로 올림 → 토큰 일부가 공개 저장소에 남음</span></div>
+<div class="row"><span class="mk">✅</span><span>올리기 전에 캡처와 JSON에서 키, 토큰, 이메일 칸을 찾아 <code>****</code>로 가림 → 구조는 보이고 값은 안 보임</span></div>
+<p class="nx"><span>다음:</span> README 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>사용한 도구 이름 적기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"자동화 툴은 Make, Zapier, n8n 등 자유롭게 선택하되, 사용한 툴의 이름을 명시한다."</dd>
+<dt>함정인 이유</dt><dd>스크린샷에 도구 화면이 보이니 이름을 따로 안 적어도 된다고 여기기 쉬움. 노션 말고 다른 저장 도구를 쓰면 그것도 적어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 README 첫머리 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"자동화 도구로 만들었음"이라고만 씀 → 사용한 툴 이름 명시를 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>자동화 툴, 생성형 AI 모델, 저장 도구 이름을 한 줄씩 적음 → 읽는 사람이 같은 도구로 따라 할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 필터링 기준 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>GitHub 웹에서 올리기 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"GitHub 웹에서 새 저장소를 만들고 파일을 올린다(Add file → Upload files 키워드로 방법을 찾을 수 있다)."</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 새 저장소에서 Add file → Upload files로 다섯 파일을 한 번에 올림.</p></div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<div class="pager" id="pager">
+  <button type="button" id="prev">← 이전</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next">다음 →</button>
+</div>
+
+</div>
+<script>
+(function(){
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.sec'));
+  var tabs = document.getElementById('tabs');
+  var pager = document.getElementById('pager');
+  var count = document.getElementById('count');
+  var prevB = document.getElementById('prev');
+  var nextB = document.getElementById('next');
+  var modeBtns = document.querySelectorAll('.mode button');
+  var mode = 'scroll', cur = 0, card = 0;
+  try { mode = localStorage.getItem('viewMode') || 'scroll'; } catch(e) {}
+
+  function cards(s){
+    var items = s.querySelectorAll('.body > .item');
+    return items.length ? Array.prototype.slice.call(items) : [s.querySelector('.body')];
+  }
+  secs.forEach(function(s, i){
+    var h = s.querySelector('.sec-h');
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role','tab');
+    b.innerHTML = '<span class="tn">' + h.dataset.no.replace('양식 ','') + '</span>' + h.dataset.ttl;
+    b.addEventListener('click', function(){ go(i, 0, true); });
+    tabs.appendChild(b);
+  });
+  var tabBtns = tabs.querySelectorAll('button');
+
+  function render(scrollTop){
+    document.body.dataset.mode = mode;
+    secs.forEach(function(s, i){
+      s.hidden = i !== cur;
+      cards(s).forEach(function(c, k){ c.classList.toggle('off', mode === 'card' && k !== card); });
+    });
+    tabBtns.forEach(function(b, i){ b.setAttribute('aria-selected', i === cur); });
+    modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+    var n = cards(secs[cur]).length;
+    pager.hidden = mode !== 'card';
+    count.textContent = (card + 1) + ' / ' + n;
+    prevB.disabled = cur === 0 && card === 0;
+    nextB.disabled = cur === secs.length - 1 && card === n - 1;
+    tabBtns[cur].scrollIntoView({block:'nearest', inline:'nearest'});
+    try { history.replaceState(null, '', '#s' + cur + (mode === 'card' ? '-' + (card + 1) : '')); } catch(e) {}
+    if (scrollTop) window.scrollTo({top: 0});
+  }
+  function go(s, c, top){ cur = s; card = c; render(top); }
+  function step(d){
+    var n = cards(secs[cur]).length;
+    if (d > 0){
+      if (card < n - 1) go(cur, card + 1, true);
+      else if (cur < secs.length - 1) go(cur + 1, 0, true);
+    } else {
+      if (card > 0) go(cur, card - 1, true);
+      else if (cur > 0) go(cur - 1, cards(secs[cur - 1]).length - 1, true);
+    }
+  }
+  prevB.addEventListener('click', function(){ step(-1); });
+  nextB.addEventListener('click', function(){ step(1); });
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      mode = b.dataset.mode; card = 0;
+      try { localStorage.setItem('viewMode', mode); } catch(e) {}
+      render(true);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      var d = e.key === 'ArrowRight' ? 1 : -1;
+      if (mode === 'card') step(d);
+      else { var s = cur + d; if (s >= 0 && s < secs.length) go(s, 0, true); }
+    }
+  });
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ if (e.target.closest('.tbl')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null || mode !== 'card') return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    sx = null;
+  }, {passive:true});
+
+  var m = /^#s(\d+)(?:-(\d+))?$/.exec(location.hash);
+  if (m){
+    cur = Math.min(+m[1], secs.length - 1);
+    if (m[2]){ mode = 'card'; card = Math.min(+m[2] - 1, cards(secs[cur]).length - 1); }
+  }
+  render(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 미션 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --paper:#ffffff; --ink:#151515; --ink-2:#4a4a4a; --ink-3:#8a8a8a;
+  --line:#e3e3e3; --line-2:#cfcfcf; --soft:#f3f3f3; --chip:#151515; --chip-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+    --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111111; --paper:#181818; --ink:#ececec; --ink-2:#b4b4b4; --ink-3:#7a7a7a;
+  --line:#2a2a2a; --line-2:#3a3a3a; --soft:#202020; --chip:#ececec; --chip-ink:#111111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:48px 16px 96px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 6px}
+h1{font-size:28px;line-height:1.35;margin:0 0 18px;font-weight:700}
+.meta{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;margin:0;font-size:14px}
+.meta dt{color:var(--ink-3)}
+.meta dd{margin:0;color:var(--ink-2)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 20px;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14px;white-space:nowrap;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tabs button .tn{font-size:12px;color:var(--ink-3)}
+.tabs button:hover{color:var(--ink);border-color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.tabs button[aria-selected="true"] .tn{color:var(--chip-ink);opacity:.6}
+.mode{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;flex-shrink:0}
+.mode button{font:inherit;font-size:13px;background:transparent;color:var(--ink-3);border:0;padding:5px 11px;cursor:pointer}
+.mode button+button{border-left:1px solid var(--line-2)}
+.mode button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:500}
+
+section.sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 16px}
+section.sec[hidden]{display:none}
+.sec-h{margin:0;padding:18px 22px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+.sec-h .no{font-size:13px;color:var(--ink-3);font-weight:400;min-width:56px}
+.sec-h .ttl{font-size:20px;font-weight:700}
+.body{padding:8px 22px 22px}
+.off{display:none !important}
+body[data-mode="card"] .item{border-top:0;min-height:40vh}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.pager[hidden]{display:none}
+.pager button{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:8px 18px;cursor:pointer;min-width:96px}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .count{font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.lead{font-size:18px;line-height:1.8;margin:12px 0 0}
+.lead b{font-weight:700;border-bottom:1px solid var(--ink)}
+
+.item{border-top:1px solid var(--line);padding:20px 0 4px}
+.item:first-child{border-top:0}
+.item h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv{font-size:12px;font-weight:500;border-radius:4px;padding:1px 8px;line-height:1.7}
+.lv.must{background:var(--chip);color:var(--chip-ink)}
+.lv.ref{border:1px solid var(--ink-2);color:var(--ink-2)}
+.lv.basic{border:1px dashed var(--ink-3);color:var(--ink-3)}
+dl.f{display:grid;grid-template-columns:84px 1fr;gap:6px 14px;margin:0 0 12px}
+dl.f dt{color:var(--ink-3);font-size:14px;padding-top:2px}
+dl.f dd{margin:0}
+.ex{background:var(--soft);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;padding:12px 16px;font-size:15px;line-height:1.7}
+.ex p{margin:0}
+.ex .row{display:grid;grid-template-columns:22px 1fr;gap:6px;margin-top:6px}
+.ex .mk{filter:grayscale(1);font-size:13px;padding-top:2px}
+.ex .nx{margin-top:8px;color:var(--ink-2);font-size:14px}
+.ex .nx span{color:var(--ink-3)}
+.quote{border-left:2px solid var(--line-2);padding-left:12px;color:var(--ink-2)}
+.src{font-size:14px;color:var(--ink-2)}
+.step-no{font-size:13px;color:var(--ink-3);font-weight:500}
+
+.tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.file{white-space:nowrap;font-weight:500}
+td.num{white-space:nowrap}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13px;color:var(--ink-2)}
+.na{color:var(--ink-3)}
+.note{font-size:14px;color:var(--ink-2);margin:4px 0 0}
+
+@media (max-width:560px){
+  .wrap{padding-top:28px}
+  h1{font-size:23px}
+  .meta{grid-template-columns:1fr;gap:0}
+  .meta dd{margin-bottom:6px}
+  dl.f{grid-template-columns:1fr;gap:0}
+  dl.f dd{margin-bottom:8px}
+  .sec-h{padding:16px}
+  .body{padding:6px 16px 18px}
+  .bar{flex-wrap:wrap}
+  .mode{order:-1;margin-left:auto}
+  .tabs{flex-basis:100%}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.pager{display:none !important}
+  section.sec,section.sec[hidden]{display:block !important;border:0}
+  .off{display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">스승 v3 정리 결과</p>
+  <h1>코딩 없이 내 일을 대신해 주는 AI Agent 만들기</h1>
+  <dl class="meta">
+    <dt>입력</dt><dd>미션지 전문</dd>
+    <dt>프롬프트</dt><dd>1-1-1 시스템 프롬프트 v3 + 입력 템플릿 v3</dd>
+    <dt>가상 마리너 과업</dt><dd>비어 있음 → 스승이 정함: 가상 문의 메일을 AI로 분류해 시트에 적고 견적만 팀 채널에 알리는 자동화</dd>
+    <dt>출력 범위</dt><dd>전부 (양식 0~4)</dd>
+  </dl>
+</header>
+
+<nav class="bar" aria-label="카테고리">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="mode" role="group" aria-label="보기 방식">
+    <button type="button" data-mode="scroll">쭉 보기</button>
+    <button type="button" data-mode="card">한 장씩</button>
+  </div>
+</nav>
+
+<!-- 0 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 0" data-ttl="한 줄 요약"><span class="no">양식 0</span><span class="ttl">한 줄 요약</span></h2>
+<div class="body">
+<p class="lead">이 미션은 가상 마리너가 <b>가상 문의 메일 분류 자동화</b>로 <b>같은 워크플로우를 노코드 도구 2개로 구현해 비교</b>, <b>생성형 AI 액션과 조건 분기가 든 자유 주제 자동화 완성</b>, <b>노코드 한계 기록</b>을 해 보는 미션임. 결과는 <b>3</b>개 문서로 제출함.</p>
+<p class="note">3개 = 비교분석보고서, 설계문서, 한계기록서 (Markdown 또는 PDF). 세 문서를 한 폴더에 모아 GitHub 저장소 URL을 제출함.</p>
+</div>
+</section>
+
+<!-- 1 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 1" data-ttl="핵심 용어 풀이"><span class="no">양식 1</span><span class="ttl">핵심 용어 풀이</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>트리거 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>워크플로우를 시작하게 만드는 사건임.</dd>
+<dt>이유</dt><dd>미션지는 트리거가 발생하면 수동 개입 없이 자동으로 실행되게 함. 그래서 사람이 실행 버튼을 누르지 않아도 생기는 사건을 골라야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 자동화할 업무 정하기를 마치고 시작 조건 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"지금 실행" 버튼을 시작 조건으로 둠 → 수동 개입 없이 실행됐다는 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>"테스트 메일함에 새 메일이 들어옴"을 트리거로 둠 → 메일을 보내면 워크플로우가 저절로 시작됨</span></div>
+<p class="nx"><span>다음:</span> 액션 정하기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 사람이 누르지 않아도 생기는 사건 하나를 트리거로 정함.</dd>
+<dt>출처</dt><dd class="src">미션지 1. 미션 소개 "트리거(시작 조건)" / 검색어: 노코드 트리거 뜻, workflow trigger</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>액션 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>트리거 뒤에 차례로 실행되는 동작 하나하나임.</dd>
+<dt>이유</dt><dd>미션지는 액션을 둘 이상 넣게 함. 그래서 메일을 받는 것만으로는 부족하고 처리하는 단계가 두 개 이상 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 트리거 정하기를 마치고 액션 목록 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"메일을 시트에 적음" 하나만 둠 → 액션 둘 이상 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>"AI가 메일을 분류함"과 "분류 결과를 시트에 한 줄 추가함"을 둠 → 앞 액션의 결과를 뒤 액션이 받는 흐름이 생김</span></div>
+<p class="nx"><span>다음:</span> 조건 분기 정하기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 액션마다 무엇을 받아 무엇을 내보내는지 한 줄씩 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 1. 미션 소개 "액션(실행 동작)" / 검색어: 노코드 자동화 액션 뜻, workflow action step</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>조건 분기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>들어온 값에 따라 다음 길을 둘 이상으로 나누는 지점임.</dd>
+<dt>이유</dt><dd>미션지는 분기를 어떤 기준으로 나누었는지 설계 문서에서 알 수 있게 함. 그래서 무엇을 보고 나누는지가 한 가지 값으로 정해져 있어야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 액션 목록 쓰기를 마치고 분기 기준 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>기준을 "급해 보이는 메일"로 둠 → 어떤 값을 보고 나누는지 설계 문서에서 알 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>AI가 "견적", "문의", "광고" 셋 가운데 하나만 답하게 하고 그 값으로 나눔 → 분기 조건이 늘 같은 모양의 값을 받음</span></div>
+<p class="nx"><span>다음:</span> 생성형 AI 액션 연결</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 분기마다 나누는 기준 값을 한 문장으로 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 1. 미션 소개, 4. 기능 요구 사항 3번 / 검색어: 노코드 조건 분기, router filter 자동화</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>생성형 AI 액션 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>워크플로우 안에서 AI가 글을 만들거나 분류하는 단계임.</dd>
+<dt>이유</dt><dd>미션지는 AI가 만든 결과가 다음 단계로 넘어가는 것을 캡처하게 함. 그래서 AI 결과를 뒤 단계가 실제로 받아 써야 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 분기 기준 정하기를 마치고 AI 단계 잇기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>AI가 요약을 만들지만 어느 단계도 그 값을 쓰지 않음 → 결과가 다음 단계로 넘어간 화면을 못 얻음</span></div>
+<div class="row"><span class="mk">✅</span><span>AI가 낸 분류 값을 시트의 "분류" 칸과 분기 조건에 연결함 → 실행 화면에 AI 결과가 다음 단계 입력으로 보임</span></div>
+<p class="nx"><span>다음:</span> 도구에서 AI 블록 쓸 수 있는지 확인</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: AI 결과가 들어갈 다음 단계 칸을 하나 정해 연결함.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 3번, 6. 개발 환경 / 검색어: 노코드 자동화 AI 모듈, LLM 메일 분류 자동화</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>비교 항목 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>두 도구를 같은 기준으로 대 보는 관점 하나임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 서로 다른 비교 항목 5개 이상을 쓰고, 그 가운데 둘 이상을 도구 선정 근거로 쓰게 함. 그래서 같은 관점을 두 번 세면 개수가 모자람.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 두 도구 구현을 마치고 비교표 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"쓰기 편함"과 "화면이 직관적임"을 다른 항목으로 셈 → 같은 관점이라 서로 다른 항목 5개가 안 될 수 있음</span></div>
+<div class="row"><span class="mk">✅</span><span>분기 만드는 방법, AI 블록 사용 조건, 무료 실행 한도, 계정 연결 절차, 실행 기록에 보이는 값으로 나눔 → 선정 근거로 고를 항목이 생김</span></div>
+<p class="nx"><span>다음:</span> 자유 주제 도구 선정</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 항목마다 두 도구에서 직접 확인한 사실을 한 칸씩 적음.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 1번, 8. 결과 예시 비교표 / 검색어: Make n8n Zapier 비교</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>노코드 한계 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>도구가 주는 블록만으로 끝내 만들지 못한 기능임.</dd>
+<dt>이유</dt><dd>미션지는 우회해서 해결한 기능은 한계 기록에 적지 않게 함. 우회가 가능했다면 노코드 도구의 한계가 아니기 때문임.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 자유 주제 구현을 마치고 한계 후보 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>블록 두 개를 이어 해결한 "날짜 형식 바꾸기"를 한계로 적음 → 우회한 기능이라 기록 목적이 흐려짐</span></div>
+<div class="row"><span class="mk">✅</span><span>"메일 본문의 견적 수량 표를 품목별 시트 줄로 나누기"처럼 끝내 못 만든 기능을 적음 → 막힌 이유를 직접 설명할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 코드 시도할 한 건 고르기</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 못 만든 기능과 만들다 포기한 기능 가운데 3건을 고름.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 4번, 7. 제약 사항 / 검색어: 노코드 한계, no-code limitations</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>프롬프트 카테고리 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>그 프롬프트를 어떤 일에 썼는지 알려 주는 이름표임. 이 미션의 카테고리는 "자동화"임.</dd>
+<dt>이유</dt><dd>미션지는 워크플로우 설계를 물어본 프롬프트와 코드를 요청한 프롬프트가 자동화에 해당한다고 함. 생성형 AI 액션 안에 넣은 프롬프트도 세는지는 미션지에 없음, 확인 필요.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 코드 시도를 마치고 프롬프트 정리를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>프롬프트를 작업 기록 줄 사이에 섞어 적음 → 다른 내용과 구분되게 두라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>설계 문서 끝에 [프롬프트] 칸을 따로 두고 각 프롬프트 위에 <code>[카테고리: 자동화]</code>를 붙임 → 읽는 사람이 바로 찾음</span></div>
+<p class="nx"><span>다음:</span> 문서 정리</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: AI에게 설계를 묻거나 코드를 요청할 때마다 프롬프트 원문을 복사해 둠.</dd>
+<dt>출처</dt><dd class="src">미션지 4. 기능 요구 사항 3번 / 검색어: 프롬프트 카테고리 분류</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>실행 이력 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>워크플로우가 언제 어떻게 실행됐는지 도구가 남기는 목록임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>이유</dt><dd>미션지는 트리거가 발생해 수동 개입 없이 실행된 것이 드러나는 실행 이력 화면을 따로 요구함. 그래서 시트 결과 화면만으로는 부족함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 자동 실행 켜기를 마치고 증거 캡처를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>시트에 줄이 생긴 화면만 캡처함 → 사람이 돌렸는지 자동으로 돌았는지 드러나지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>도구의 실행 목록에서 실행 시각과 시작 방식이 보이는 줄을 캡처함 → 수동 개입 없이 실행된 것이 드러남</span></div>
+<p class="nx"><span>다음:</span> 한계 기록</p>
+</div></dd>
+<dt>결론</dt><dd>이 미션에서 할 행동: 실행 결과 화면과 별도로 실행 이력 화면을 캡처함.</dd>
+<dt>출처</dt><dd class="src">사용하는 노코드 도구의 공식 도움말 실행 기록 항목 / 검색어: execution history, 시나리오 실행 기록</dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>무료 실행 한도 <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>무료 요금제에서 워크플로우를 돌릴 수 있는 양의 상한임. 단위(횟수나 크레딧)는 서비스마다 다름.</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 도구 A의 요금제 안내에서 한 달 실행 한도를 보고 테스트 실행 횟수를 미리 정함.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>재시도와 대체 경로 (보너스 2) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>단계가 실패했을 때 다시 해 보거나 다른 길로 처리하게 만든 설정임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 AI 단계가 오류를 내면 팀 채널에 알림을 보내고 메일을 "미분류"로 시트에 적게 설계함.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>웹 앱 배포 (보너스 3) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>결론</dt><dd>스크립트를 브라우저 주소로 열 수 있게 올리는 일임. (미션지에 정의 없음, 확인 필요)</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 한 줄을 반환하는 Google Apps Script를 웹 앱으로 배포해 주소가 나온 화면과 누구까지 열 수 있는지를 적음.</p></div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>Markdown <span class="lv basic">상식</span></h3>
+<h3>PDF <span class="lv basic">상식</span></h3>
+<h3>GitHub 저장소 <span class="lv basic">상식</span></h3>
+<h3>화면 캡처 <span class="lv basic">상식</span></h3>
+</div>
+
+</div>
+</section>
+
+<!-- 2 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 2" data-ttl="진행 순서"><span class="no">양식 2</span><span class="ttl">진행 순서</span></h2>
+<div class="body">
+
+<div class="item">
+<h3><span class="step-no">1단계</span> 노코드 도구 두 개 고르기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>요금제 안내에서 트리거 하나, 액션 둘, 조건 분기 하나, 생성형 AI 액션을 무료로 만들 수 있는지 확인하고 도구 2개를 고름.</dd>
+<dt>끝난 기준</dt><dd>도구 2개와 확인 결과 메모가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 미션지 읽기를 마치고 도구 후보 고르기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>화면이 마음에 드는 도구를 바로 고름 → 구현 중에 분기 블록이 무료 요금제에 없어 도구를 다시 골라야 함</span></div>
+<div class="row"><span class="mk">✅</span><span>두 도구의 요금제 안내에서 단계 수, 분기 블록, AI 블록, API 키 필요 여부를 먼저 봄 → 끝까지 같은 도구로 만들 수 있음</span></div>
+<p class="nx"><span>다음:</span> 비교용 워크플로우 정하기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">2단계</span> 비교용 워크플로우 정하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>두 도구에 똑같이 넣을 시작 이벤트, 핵심 액션, 분기 조건, 최종 결과를 정함.</dd>
+<dt>끝난 기준</dt><dd>네 가지가 적힌 공통 설정표가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 고르기를 마치고 공통 설정 정하기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>도구 A는 시트에 적고 도구 B는 메일로 보내게 만듦 → 최종 결과를 같게 하라는 요구사항을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>네 가지를 표 한 줄씩 먼저 적고 두 도구에 그대로 옮김 → 두 구현을 같은 기준으로 비교할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 두 도구로 구현</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">3단계</span> 두 도구로 구현하고 캡처하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>같은 워크플로우를 도구마다 만들고, 무료 한도가 남아 있을 때 구성 화면과 실행 결과를 캡처함.</dd>
+<dt>끝난 기준</dt><dd>도구마다 구성 화면 캡처와 실행 결과 캡처가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 공통 설정 정하기를 마치고 도구 A 구현을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>도구 A로 여러 번 고쳐 돌리다 무료 실행 한도를 다 씀 → 실행 결과 캡처를 받을 수 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>처음 성공한 실행 화면을 바로 캡처하고 다음 도구로 넘어감 → 한도가 남아 있을 때 증거가 확보됨</span></div>
+<p class="nx"><span>다음:</span> 비교 분석 보고서 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">4단계</span> 비교 분석 보고서 쓰기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>비교 항목 5개 이상, 도구 이름, 구현 과정 요약, 장단점, 적합한 상황 의견, 연결한 계정과 외부 서비스를 적음.</dd>
+<dt>끝난 기준</dt><dd>비교분석보고서 파일이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 두 도구 캡처를 마치고 보고서 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>장단점만 적고 어떤 상황에 맞는지 의견을 뺌 → 보고서 필수 항목이 빠짐</span></div>
+<div class="row"><span class="mk">✅</span><span>"단계가 적은 알림 자동화에는 A, 분기가 여러 개면 B"처럼 도구마다 상황 의견을 한 줄씩 적음 → 4가지 기록 항목을 다 채움</span></div>
+<p class="nx"><span>다음:</span> 자유 주제 업무 정하기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">5단계</span> 자유 주제 업무 정의와 도구 선정</h3>
+<dl class="f">
+<dt>할 일</dt><dd>자동화할 반복 업무를 한 문장으로 정의하고, 비교에서 확인한 차이 둘 이상을 근거로 도구를 고름.</dd>
+<dt>끝난 기준</dt><dd>업무 정의 문장과 선정 근거가 설계 문서에 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 비교 보고서를 마치고 도구 선정 이유 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"써 봤더니 익숙해서 A를 고름"으로 적음 → 비교에서 확인한 차이를 근거로 들지 못함</span></div>
+<div class="row"><span class="mk">✅</span><span>비교표의 "분기 만드는 방법"과 "실행 기록에 보이는 값" 두 줄을 근거로 적음 → 선정 근거 2개 조건을 채움</span></div>
+<p class="nx"><span>다음:</span> 워크플로우 설계</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">6단계</span> 워크플로우 설계하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>트리거, 액션(생성형 AI 액션 하나 포함), 조건 분기와 분기 기준을 설계 문서에 먼저 그림.</dd>
+<dt>끝난 기준</dt><dd>설계 문서에 워크플로우 그림이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 선정을 마치고 설계도 그리기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>도구에서 먼저 만들고 완성된 화면을 보며 설계도를 그림 → "설계 문서에 그린 뒤 그 설계대로 구현" 순서를 못 지킴</span></div>
+<div class="row"><span class="mk">✅</span><span>트리거, 액션 1~4, 조건 분기를 칸마다 먼저 적고 그 순서대로 블록을 놓음 → 설계와 구현이 같음</span></div>
+<p class="nx"><span>다음:</span> 구현과 경로별 실행</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">7단계</span> 구현하고 경로마다 실행하기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>설계대로 만들고 분기 경로마다 한 번 이상 실행해 결과 화면과 AI 결과가 다음 단계로 넘어간 화면을 캡처함.</dd>
+<dt>끝난 기준</dt><dd>경로 수만큼 실행 결과 캡처가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 설계도를 마치고 테스트 메일 보내기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>견적 메일만 보내 보고 캡처함 → 나머지 경로의 실행 결과 화면이 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>견적 메일과 광고 메일을 하나씩 보내 두 경로를 다 캡처함 → 분기 경로마다 실행 조건을 채움</span></div>
+<p class="nx"><span>다음:</span> 자동 실행 켜기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">8단계</span> 자동 실행 켜기</h3>
+<dl class="f">
+<dt>할 일</dt><dd>트리거가 발생하면 수동 개입 없이 실행되게 켜고 실행 이력을 캡처함.</dd>
+<dt>끝난 기준</dt><dd>자동 실행이 남은 실행 이력 캡처가 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 경로별 실행을 마치고 자동 실행 확인을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>테스트하느라 꺼 둔 트리거를 그대로 두고 이력을 찾음 → 자동으로 실행된 기록이 없음</span></div>
+<div class="row"><span class="mk">✅</span><span>트리거를 켠 상태에서 새 테스트 메일을 보내고 도구는 건드리지 않음 → 이력에 자동 실행이 남음</span></div>
+<p class="nx"><span>다음:</span> 한계 기록과 코드 시도</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">9단계</span> 한계 기록과 코드 시도</h3>
+<dl class="f">
+<dt>할 일</dt><dd>노코드로 못 만든 기능 3건과 막힌 이유를 적고, 그 가운데 한 건을 AI에게 코드로 요청해 붙여 본 결과를 적음.</dd>
+<dt>끝난 기준</dt><dd>한계기록서 파일이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 자동 실행 확인을 마치고 한계기록서 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>한계 3건을 한 문단에 이어 씀 → 서로 구분되게 기록하라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>[한계 1]~[한계 3] 머리말로 나누고 하나를 골라 [코드 시도]를 따로 붙임 → 요청 내용, 받은 코드, 넣은 위치, 붙여 본 결과를 칸마다 적을 수 있음</span></div>
+<p class="nx"><span>다음:</span> 문서 정리와 제출</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3><span class="step-no">10단계</span> 문서 정리와 제출</h3>
+<dl class="f">
+<dt>할 일</dt><dd>설계 문서에 작업 기록과 카테고리 프롬프트를 넣고, 세 문서를 한 폴더에 모아 GitHub 저장소에 올림.</dd>
+<dt>끝난 기준</dt><dd>제출할 저장소 URL이 생기면 이 단계가 끝남.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 한계기록서를 마치고 저장소 올리기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>캡처 이미지를 문서 밖 폴더에만 두고 문서에는 넣지 않음 → 화면 캡처는 각 문서 안에 넣으라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>비교분석보고서, 설계문서, 한계기록서 안에 캡처를 넣고 세 파일을 한 폴더에 둠 → 저장소 URL 하나로 제출함</span></div>
+<p class="nx"><span>다음:</span> 제출</p>
+</div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<!-- 3 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 3" data-ttl="산출물 체크리스트"><span class="no">양식 3</span><span class="ttl">산출물 체크리스트</span></h2>
+<div class="body">
+<div class="tbl">
+<table>
+<thead><tr><th>파일</th><th>들어갈 항목</th><th>숫자 조건</th><th>숫자 풀이 예시</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">비교분석보고서 (.md 또는 .pdf)</td></tr>
+<tr><td class="file">보고서</td><td>같은 워크플로우를 노코드 도구로 각각 구현 (시작 이벤트, 핵심 액션, 분기 조건, 최종 결과를 같게)</td><td class="num">도구 2개 이상</td><td>가상 마리너는 도구 A와 도구 B 두 개로 같은 설정을 만듦</td></tr>
+<tr><td class="file">보고서</td><td>각 도구의 구성 화면 캡처</td><td class="num">도구마다 1장 이상</td><td>가상 마리너는 도구 2개 × 구성 화면 1장 = 2장을 넣음</td></tr>
+<tr><td class="file">보고서</td><td>각 도구의 실행 결과 화면 캡처</td><td class="num">도구마다 1장 이상</td><td>가상 마리너는 도구마다 실행 성공 화면 1장씩 넣음</td></tr>
+<tr><td class="file">보고서</td><td>서로 다른 비교 항목</td><td class="num">5개 이상</td><td>가상 마리너는 비교표에 관점이 겹치지 않는 줄 5개를 둠</td></tr>
+<tr><td class="file">보고서</td><td>사용한 도구 이름, 구현 과정 요약, 도구마다 장단점, 적합한 상황 의견</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">보고서</td><td>각 도구에 연결한 계정과 외부 서비스</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">보고서</td><td>유료 기능을 썼다면 그 기능이 필요했던 이유와 무료로는 어디까지 되는지</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">설계문서 (.md 또는 .pdf)</td></tr>
+<tr><td class="file">설계문서</td><td>자동화 대상 업무를 정의한 문장</td><td class="num">업무 1개</td><td>가상 마리너는 반복 업무 하나를 한 문장으로 적음</td></tr>
+<tr><td class="file">설계문서</td><td>도구 선정 이유와 근거로 삼은 비교 항목</td><td class="num">근거 2개 이상</td><td>가상 마리너는 비교표 5줄 가운데 2줄을 골라 선정 이유에 씀</td></tr>
+<tr><td class="file">설계문서</td><td>워크플로우 설계: 트리거, 액션, 조건 분기, 분기 기준</td><td class="num">트리거 1개 이상, 액션 2개 이상(생성형 AI 액션 1개 포함), 조건 분기 1개 이상</td><td>가상 마리너는 트리거 1개, AI 분류 액션 1개, 시트 추가 액션 1개, 분기 1개로 최소 조건을 채움</td></tr>
+<tr><td class="file">설계문서</td><td>워크플로우에 연결한 계정과 외부 서비스</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">설계문서</td><td>분기 경로마다 실행된 결과 화면</td><td class="num">경로마다 1번 이상</td><td>가상 마리너는 경로 2개 × 1번 = 결과 화면 2장 이상을 넣음</td></tr>
+<tr><td class="file">설계문서</td><td>생성형 AI 액션의 결과가 다음 단계로 넘어간 실행 결과 화면</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">설계문서</td><td>트리거가 발생해 수동 개입 없이 실행된 실행 이력 화면</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">설계문서</td><td>작업 기록 (작업 하나를 한 항목으로, 다른 내용과 구분되게)</td><td class="num">워크플로우 수정 기록 1건 이상 (전체 건수는 정하지 않음)</td><td>가상 마리너는 조건을 바꿔 본 일 한 줄을 수정 기록으로 둠</td></tr>
+<tr><td class="file">설계문서</td><td>카테고리를 표시한 프롬프트 (다른 내용과 구분되게)</td><td class="num">3건 이상</td><td>가상 마리너는 설계 질문 2건과 코드 요청 1건에 카테고리를 붙임</td></tr>
+<tr class="grp"><td colspan="4">한계기록서 (.md 또는 .pdf)</td></tr>
+<tr><td class="file">한계기록서</td><td>노코드로 구현하지 못한 기능과 기능마다 막힌 이유 (직접 작성, 서로 구분되게)</td><td class="num">3건</td><td>가상 마리너는 만들다 포기한 기능까지 합쳐 3건을 채움</td></tr>
+<tr><td class="file">한계기록서</td><td>코드 시도: 요청한 내용, 받은 코드, 코드를 넣은 위치, 붙여 본 결과</td><td class="num">1건, 4항목</td><td>가상 마리너는 한계 3건 가운데 1건으로 4칸을 따로 채움</td></tr>
+<tr><td class="file">한계기록서</td><td>코드를 넣을 위치가 없었다면 그 사실과 무엇이 막았는지 (직접 작성)</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr class="grp"><td colspan="4">공통</td></tr>
+<tr><td class="file">세 문서</td><td>화면 캡처는 해당 내용을 적은 문서 안에 넣음</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">세 문서</td><td>키, 토큰, 비밀번호는 가리고 계정 이메일은 일부를 가림</td><td class="num">숫자 조건 없음</td><td class="na">해당 없음</td></tr>
+<tr><td class="file">저장소</td><td>세 문서를 한 폴더에 모아 GitHub 저장소에 올리고 URL 제출</td><td class="num">폴더 1개, URL 1개</td><td>가상 마리너는 세 파일을 한 폴더에 두고 저장소 주소 하나를 냄</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="sec">
+<h2 class="sec-h" data-no="양식 4" data-ttl="놓치기 쉬운 제약"><span class="no">양식 4</span><span class="ttl">놓치기 쉬운 제약</span></h2>
+<div class="body">
+
+<div class="item">
+<h3>실제 업무 데이터와 개인정보 금지 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"실제 업무 데이터나 개인정보를 자동화 대상으로 쓰지 않는다."</dd>
+<dt>함정인 이유</dt><dd>미션 소개가 회사 대표 메일함 이야기로 시작해 실제 메일함을 연결하기 쉬움. 미션지는 데이터가 외부 서비스로 전송되는 구조라 유출 위험이 있다고 함.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 트리거 정하기를 마치고 메일함 연결을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>평소 쓰는 메일함을 트리거로 연결함 → 실제 메일 내용이 자동화 서비스로 넘어감</span></div>
+<div class="row"><span class="mk">✅</span><span>테스트용 메일함에 가상 문의 메일 4통을 직접 써서 보냄 → 실제 데이터 없이 분기를 다 시험할 수 있음</span></div>
+<p class="nx"><span>다음:</span> 계정 연결</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>권한은 필요한 것만 허용 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"계정을 연결할 때 권한 요청 화면에서 고를 수 있는 범위는 워크플로우에 필요한 것만 허용한다."</dd>
+<dt>함정인 이유</dt><dd>권한 요청 화면은 "모두 허용"을 누르면 바로 넘어가서 범위를 보지 않고 지나치기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 가입을 마치고 시트 계정 연결을 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>권한 화면의 항목을 모두 허용함 → 필요한 것만 허용하라는 제약을 어김</span></div>
+<div class="row"><span class="mk">✅</span><span>고를 수 있는 항목 가운데 시트 읽기와 쓰기만 남김 → 연결한 계정과 권한을 문서에 그대로 적을 수 있음</span></div>
+<p class="nx"><span>다음:</span> 구현</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>키와 이메일 가리기 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"API 키와 인증 정보는 캡처, 문서, 공유 링크에 값이 그대로 보이지 않게 별표 같은 기호로 가리고, 계정 이메일도 일부를 가린다."</dd>
+<dt>함정인 이유</dt><dd>구성 화면과 연결 계정을 캡처하라는 요구 때문에 키와 이메일이 함께 찍히기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 AI 블록 설정을 마치고 구성 화면 캡처를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>API 키 칸이 보이는 화면을 그대로 문서에 넣음 → 키 값이 저장소에 공개됨</span></div>
+<div class="row"><span class="mk">✅</span><span>키는 <code>sk-****</code>, 이메일은 <code>ma****@</code>처럼 가린 뒤 넣음 → 연결 사실은 보이고 값은 안 보임</span></div>
+<p class="nx"><span>다음:</span> 비교 분석 보고서에 넣기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>판단은 직접 작성 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"도구를 고른 이유, 무엇이 왜 막혔는지, 코드 시도에서 무엇을 판단했는지는 직접 작성한 설명으로 기록한다."</dd>
+<dt>함정인 이유</dt><dd>바로 앞 문장이 AI로 설계하고 코드를 요청하는 것은 막지 않는다고 해서 설명까지 AI에게 맡기기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 한계 3건 고르기를 마치고 막힌 이유 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>AI에게 "막힌 이유 그럴듯하게 써 줘"라고 해서 붙임 → 직접 작성하라는 제약을 어김</span></div>
+<div class="row"><span class="mk">✅</span><span>"표 안의 줄 수가 메일마다 달라서 반복 블록에 몇 번 돌지 정해 줄 수 없었음"처럼 직접 겪은 것을 적음 → 코드가 필요한 지점이 드러남</span></div>
+<p class="nx"><span>다음:</span> 코드 시도</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>코드 시도는 실패해도 기록 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"코드 시도는 동작 성공을 요구하지 않는다. 붙여 본 결과가 실패인 기록도 요구사항 5를 충족한다."</dd>
+<dt>함정인 이유</dt><dd>코드가 안 돌면 기록을 비우거나 될 때까지 붙잡기 쉬움. 코드를 넣을 위치가 없었다면 그 사실과 무엇이 막았는지 적어도 됨.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 AI에게 받은 코드를 붙여 보기를 마치고 결과 적기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>오류가 나서 "붙여 본 결과" 칸을 비워 둠 → 네 항목을 모두 기록하라는 조건을 못 채움</span></div>
+<div class="row"><span class="mk">✅</span><span>나온 오류 문장과 멈춘 지점을 그대로 적음 → 실패 기록으로 요구사항을 채움</span></div>
+<p class="nx"><span>다음:</span> 프롬프트 정리</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>작업 기록에 수정 1건 이상 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"구현 도중 워크플로우를 수정한 부분을 한 건 이상 작업 기록에 남긴다."</dd>
+<dt>함정인 이유</dt><dd>작게 고친 것은 기록할 일로 여기지 않기 쉬움. 미션지는 블록을 지웠다가 되돌린 것과 조건을 바꿔 본 것도 수정으로 봄.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 경로별 실행을 마치고 작업 기록 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>"12-01 분기 수정" 한 줄만 적음 → 무엇을 어떻게 했는지 드러나지 않음</span></div>
+<div class="row"><span class="mk">✅</span><span>"12-01 15:20 분기 조건을 '견적을 포함'에서 '견적과 같음'으로 바꿈. 광고 메일이 견적 경로로 빠져서"로 적음 → 수정 기록 1건을 채움</span></div>
+<p class="nx"><span>다음:</span> 자동 실행 켜기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>유료 기능을 썼다면 보고서에 <span class="lv must">필수</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"유료 결제가 필요한 기능을 썼다면 그 기능이 왜 필요했는지와 무료로는 어디까지 되는지를 비교 분석 보고서에 함께 적는다."</dd>
+<dt>함정인 이유</dt><dd>무료 체험 기간에 쓴 기능은 유료 기능인지 모르고 지나치기 쉬움.</dd>
+<dt>예시</dt><dd><div class="ex">
+<p>가상 마리너는 도구 B 구현을 마치고 보고서 장단점 쓰기를 하려 함.</p>
+<div class="row"><span class="mk">❌</span><span>체험 기간에 쓴 AI 블록을 무료 기능처럼 적음 → 유료 기능 기록이 빠짐</span></div>
+<div class="row"><span class="mk">✅</span><span>요금제 안내에서 그 블록이 유료인지 확인하고, 필요했던 이유와 무료로 된 범위를 함께 적음 → 보고서 조건을 채움</span></div>
+<p class="nx"><span>다음:</span> 적합한 상황 의견 쓰기</p>
+</div></dd>
+</dl>
+</div>
+
+<div class="item">
+<h3>배포 주소의 공개 범위 (보너스 3) <span class="lv ref">참고</span></h3>
+<dl class="f">
+<dt>미션지 문구</dt><dd class="quote">"보너스 3 에서 배포한 주소를 적을 때는 누구까지 열 수 있는 상태인지 함께 적는다."</dd>
+<dt>예시</dt><dd><div class="ex"><p>가상 마리너는 웹 앱 주소 옆에 "내 Google 계정만 열 수 있음"을 함께 적음.</p></div></dd>
+</dl>
+</div>
+
+</div>
+</section>
+
+<div class="pager" id="pager">
+  <button type="button" id="prev">← 이전</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next">다음 →</button>
+</div>
+
+</div>
+<script>
+(function(){
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.sec'));
+  var tabs = document.getElementById('tabs');
+  var pager = document.getElementById('pager');
+  var count = document.getElementById('count');
+  var prevB = document.getElementById('prev');
+  var nextB = document.getElementById('next');
+  var modeBtns = document.querySelectorAll('.mode button');
+  var mode = 'scroll', cur = 0, card = 0;
+  try { mode = localStorage.getItem('viewMode') || 'scroll'; } catch(e) {}
+
+  function cards(s){
+    var items = s.querySelectorAll('.body > .item');
+    return items.length ? Array.prototype.slice.call(items) : [s.querySelector('.body')];
+  }
+  secs.forEach(function(s, i){
+    var h = s.querySelector('.sec-h');
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role','tab');
+    b.innerHTML = '<span class="tn">' + h.dataset.no.replace('양식 ','') + '</span>' + h.dataset.ttl;
+    b.addEventListener('click', function(){ go(i, 0, true); });
+    tabs.appendChild(b);
+  });
+  var tabBtns = tabs.querySelectorAll('button');
+
+  function render(scrollTop){
+    document.body.dataset.mode = mode;
+    secs.forEach(function(s, i){
+      s.hidden = i !== cur;
+      cards(s).forEach(function(c, k){ c.classList.toggle('off', mode === 'card' && k !== card); });
+    });
+    tabBtns.forEach(function(b, i){ b.setAttribute('aria-selected', i === cur); });
+    modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+    var n = cards(secs[cur]).length;
+    pager.hidden = mode !== 'card';
+    count.textContent = (card + 1) + ' / ' + n;
+    prevB.disabled = cur === 0 && card === 0;
+    nextB.disabled = cur === secs.length - 1 && card === n - 1;
+    tabBtns[cur].scrollIntoView({block:'nearest', inline:'nearest'});
+    try { history.replaceState(null, '', '#s' + cur + (mode === 'card' ? '-' + (card + 1) : '')); } catch(e) {}
+    if (scrollTop) window.scrollTo({top: 0});
+  }
+  function go(s, c, top){ cur = s; card = c; render(top); }
+  function step(d){
+    var n = cards(secs[cur]).length;
+    if (d > 0){
+      if (card < n - 1) go(cur, card + 1, true);
+      else if (cur < secs.length - 1) go(cur + 1, 0, true);
+    } else {
+      if (card > 0) go(cur, card - 1, true);
+      else if (cur > 0) go(cur - 1, cards(secs[cur - 1]).length - 1, true);
+    }
+  }
+  prevB.addEventListener('click', function(){ step(-1); });
+  nextB.addEventListener('click', function(){ step(1); });
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      mode = b.dataset.mode; card = 0;
+      try { localStorage.setItem('viewMode', mode); } catch(e) {}
+      render(true);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      var d = e.key === 'ArrowRight' ? 1 : -1;
+      if (mode === 'card') step(d);
+      else { var s = cur + d; if (s >= 0 && s < secs.length) go(s, 0, true); }
+    }
+  });
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function(e){ if (e.target.closest('.tbl')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (sx === null || mode !== 'card') return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    sx = null;
+  }, {passive:true});
+
+  var m = /^#s(\d+)(?:-(\d+))?$/.exec(location.hash);
+  if (m){
+    cur = Math.min(+m[1], secs.length - 1);
+    if (m[2]){ mode = 'card'; card = Math.min(+m[2] - 1, cards(secs[cur]).length - 1); }
+  }
+  render(false);
+})();
+</script>
+</body>
+</html>
