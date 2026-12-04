@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1-4-2 GeekNews AI 뉴스 요약 자동화 아키텍처</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-paper-2: #ececec;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-soft:    #5a6580;
+      --color-rule:    rgba(45,49,66,0.12);
+      --color-accent:  #bf4520;
+      --color-link:    #2e5aa8;
+      --font-sans:     'Geist', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.2vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.9fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--color-rule);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--color-ink);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-accent { background: var(--color-accent); }
+    .dot-link { background: var(--color-link); }
+    .dot-muted { background: var(--color-muted); }
+    .card ul {
+      list-style: none;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+    .card li + li { margin-top: 4px; }
+    .mono { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink); }
+
+    @media (max-width: 760px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">DATA FLOW · DIAGRAM DESIGN · 1-4-2 GEEKNEWS</p>
+    <h1>GeekNews AI 뉴스 요약 &amp; 썸네일 자동화 (Make 11모듈)</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="geeknews-142-title geeknews-142-desc">
+        <title id="geeknews-142-title">GeekNews AI 뉴스 요약 및 썸네일 자동화</title>
+        <desc id="geeknews-142-desc">매일 07:00 GeekNews RSS에서 AI 키워드 필터와 Data store 중복 제거로 최신 1건을 골라 Tavily 검색과 Gemini 2.5 Flash 1회 호출로 3줄 요약 및 IMAGE 장면 묘사를 만들고, Cloudflare FLUX.1 schnell과 Google Drive를 거쳐 Notion DB에 저장하는 흐름도</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+        </defs>
+
+        <!-- Background -->
+        <rect width="960" height="400" fill="#f5f5f5" rx="8"/>
+        <rect width="960" height="400" fill="url(#dots)" rx="8"/>
+
+        <!-- Connectors (drawn before nodes) -->
+        <!-- N1 -> N2 (Tavily, link blue) -->
+        <path d="M 200 176 L 220 176 Q 228 176 228 168 L 228 120 Q 228 112 236 112 L 252 112"
+              fill="none" stroke="#2e5aa8" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+        <!-- N1 -> N3 (Gemini, accent) -->
+        <path d="M 200 216 L 220 216 Q 228 216 228 224 L 228 276 Q 228 284 236 284 L 252 284"
+              fill="none" stroke="#bf4520" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <!-- N2 -> N3 (Tavily -> Gemini) -->
+        <line x1="340" y1="156" x2="340" y2="232" stroke="#2e5aa8" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+        <!-- N3 -> N5 (3줄 요약 -> Notion, accent) -->
+        <path d="M 424 256 L 444 256 Q 452 256 452 248 L 452 184 Q 452 176 460 176 L 716 176"
+              fill="none" stroke="#bf4520" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <!-- N3 -> N4 (IMAGE: -> Cloudflare+Drive, muted dashed) -->
+        <line x1="424" y1="284" x2="480" y2="284" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- N4 -> N5 (Thumbnail URL -> Notion, muted) -->
+        <path d="M 660 284 L 680 284 Q 688 284 688 276 L 688 224 Q 688 216 696 216 L 716 216"
+              fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Arrow Labels (with opaque masks) -->
+        <rect x="196" y="132" width="44" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="218" y="144" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#2e5aa8">SEARCH</text>
+
+        <rect x="196" y="246" width="44" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="218" y="258" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#bf4520">1 ARTICLE</text>
+
+        <rect x="348" y="186" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="374" y="198" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="500" fill="#2e5aa8">3 EXCERPTS</text>
+
+        <rect x="528" y="154" width="60" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="558" y="166" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#bf4520">3-LINE SUM</text>
+
+        <rect x="432" y="294" width="42" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="453" y="306" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#4f5d75">IMAGE:</text>
+
+        <rect x="652" y="246" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="678" y="258" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="500" fill="#4f5d75">DRIVE URL</text>
+
+        <!-- Node 1: RSS + Filter + Data store -->
+        <rect x="32" y="148" width="168" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="32" y="148" width="168" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.5"/>
+        <rect x="44" y="160" width="76" height="18" rx="2" fill="#eef3fb"/>
+        <text x="82" y="172" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#2e5aa8">07:00 CRON</text>
+        <text x="44" y="198" font-family="'Geist', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="600" fill="#2d3142">GeekNews RSS</text>
+        <text x="44" y="216" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">AI 필터 · Data store</text>
+        <text x="44" y="232" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#5a6580">최신 1건 (0건 시 중단)</text>
+
+        <!-- Node 2: Tavily -->
+        <rect x="256" y="68" width="168" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="256" y="68" width="168" height="88" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <rect x="268" y="80" width="114" height="18" rx="2" fill="#eef3fb"/>
+        <text x="325" y="92" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#2e5aa8">세션 후 추가 · RESUME</text>
+        <text x="268" y="118" font-family="'Geist', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="600" fill="#2d3142">Tavily 뉴스 검색</text>
+        <text x="268" y="138" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">최대 3건 · 실패 시 빈 배열</text>
+
+        <!-- Node 3: Gemini 2.5 Flash (Focal 1) -->
+        <rect x="256" y="236" width="168" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="256" y="236" width="168" height="96" rx="6" fill="#fdf3ef" stroke="#bf4520" stroke-width="1.8"/>
+        <rect x="268" y="248" width="84" height="18" rx="2" fill="#bf4520"/>
+        <text x="310" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#ffffff">1-CALL · BREAK</text>
+        <text x="268" y="286" font-family="'Geist', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="600" fill="#2d3142">Gemini 2.5 Flash</text>
+        <text x="268" y="304" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">3줄 요약 + IMAGE: 묘사</text>
+        <text x="268" y="320" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#5a6580">Break 2회 (15분 간격)</text>
+
+        <!-- Node 4: Cloudflare + Drive (Bonus · Resume) -->
+        <rect x="484" y="236" width="176" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="484" y="236" width="176" height="96" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <rect x="496" y="248" width="92" height="18" rx="2" fill="#ececec"/>
+        <text x="542" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#4f5d75">BONUS · RESUME</text>
+        <text x="496" y="286" font-family="'Geist', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="600" fill="#2d3142">Cloudflare + Drive</text>
+        <text x="496" y="304" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">FLUX.1 → toBinary JPG</text>
+        <text x="496" y="320" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#5a6580">실패 시 Resume (빈 값)</text>
+
+        <!-- Node 5: Notion DB + Data store (Focal 2) -->
+        <rect x="720" y="148" width="208" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="720" y="148" width="208" height="96" rx="6" fill="#fdf3ef" stroke="#bf4520" stroke-width="1.8"/>
+        <rect x="732" y="160" width="92" height="18" rx="2" fill="#bf4520"/>
+        <text x="778" y="172" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#ffffff">STORE · BREAK</text>
+        <text x="732" y="198" font-family="'Geist', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="600" fill="#2d3142">Notion → Data store</text>
+        <text x="732" y="216" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">5속성 저장 후 링크 기록</text>
+        <text x="732" y="232" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#5a6580">Break 2회 · 연속3회 중지</text>
+
+        <!-- Bottom Legend -->
+        <line x1="32" y1="364" x2="928" y2="364" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <line x1="32" y1="382" x2="56" y2="382" stroke="#bf4520" stroke-width="1.8"/>
+        <text x="64" y="385" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">핵심 경로 (Break + 재시도 2회)</text>
+        <line x1="280" y1="382" x2="304" y2="382" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <text x="312" y="385" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">부가 경로 (실패 시 Resume으로 계속)</text>
+        <line x1="560" y1="382" x2="584" y2="382" stroke="#2e5aa8" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <text x="592" y="385" font-family="'Geist Mono', 'Noto Sans KR', monospace" font-size="10" fill="#4f5d75">외부 검색(세션 후 보강) · RSS 입력</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><span class="dot dot-accent"></span>1-Call 최적화 &amp; 중복 제거 설계</div>
+        <ul>
+          <li><span class="mono">Data store</span>: 노션 검색 0건 중단 이슈를 피해 원문 링크(<span class="mono">id</span>) 중복 필터링</li>
+          <li><span class="mono">Gemini 1-Call</span>: 요약 3줄 + <span class="mono">IMAGE:</span> 영문 장면 묘사를 1회 호출로 동시 생성</li>
+          <li><span class="mono">split(IMAGE:)</span>: 요약문과 이미지 프롬프트를 분리해 API 비용 절감</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="dot dot-link"></span>에러 처리 검증 (Resume vs Break)</div>
+        <ul>
+          <li><span class="mono">Resume 실증</span>: 12-02 Cloudflare URL 고의 오류 시 HTTP·Drive 건너뛰고 노션 저장 완료</li>
+          <li><span class="mono">불완전 실행</span>: 12-01 인증 오류 시 Make 보관 확인 후 토큰 재발급으로 복구</li>
+          <li><span class="mono">Data store 후치</span>: 노션 저장 성공 뒤 기록해 실패 기사의 재시도 기회 보존</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="dot dot-muted"></span>썸네일 파이프라인 &amp; 한계</div>
+        <ul>
+          <li><span class="mono">toBinary</span>: Cloudflare <span class="mono">FLUX.1 schnell</span> Base64 응답을 JPG로 변환해 Drive 업로드</li>
+          <li><span class="mono">프롬프트 개선</span>: 제목 직접 입력 대비 장면 묘사(<span class="mono">IMAGE:</span>)로 텍스트 깨짐 제거</li>
+          <li><span class="mono">미검증 한계</span>: 0건 빈 후보 경로 및 Gemini·노션 Break 재시도는 실제 미유발</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
