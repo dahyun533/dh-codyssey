@@ -117,7 +117,7 @@ $('form').addEventListener('submit', event => {
   if (isNews() && !$('news').value) { $('status').textContent = '뉴스를 선택하세요.'; return; }
   $('run').disabled = true;
   $('output').replaceChildren();
-  $('status').textContent = '글과 이미지를 생성하는 중입니다. 10~60초 걸립니다.';
+  $('status').textContent = '글과 이미지를 생성하는 중입니다. 30~120초 걸립니다.';
   call('generate', {
     passcode: $('passcode').value,
     newsId: isNews() ? $('news').value : '',

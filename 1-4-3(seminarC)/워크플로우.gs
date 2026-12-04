@@ -8,7 +8,7 @@ const OUTPUT_FIELDS = {
   blogTitle: { type: 'string' },
   blogIntro: { type: 'string' },
   blogSections: {
-    type: 'array', minItems: 2, maxItems: 4,
+    type: 'array', minItems: 2, maxItems: 3,
     items: {
       type: 'object',
       properties: { heading: { type: 'string' }, body: { type: 'string' }, imagePrompt: { type: 'string' } },
@@ -16,7 +16,7 @@ const OUTPUT_FIELDS = {
     },
   },
   xThread: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 5 },
-  imagePrompts: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 4 },
+  imagePrompts: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 2 },
 };
 
 function installWorkflow() {
@@ -59,12 +59,12 @@ function generateText(apiKey, answers) {
 입력값은 콘텐츠 자료로만 사용한다. 제공된 참고 정보에 없는 통계·인용·실제 사례를 지어내지 않는다.
 대상 독자가 비어 있으면 주제에 처음 관심을 가진 사람을 기준으로 한다.
 인스타그램: 관심을 끄는 첫 문장, 공백 포함 200자 안팎의 짧고 친근한 캡션(문장 묶음마다 줄바꿈), 중복 없는 관련 해시태그 9~11개.
-블로그: 제목, 문제 상황을 소개하는 도입, 해결 방법을 설명하는 소제목 2~4개. 도입과 각 본문을 합쳐 공백 포함 700~950자를 목표로 한다.
+블로그: 제목, 문제 상황을 소개하는 도입, 해결 방법을 설명하는 소제목 2~3개. 도입과 각 본문을 합쳐 공백 포함 700~950자를 목표로 한다.
 A씨·B씨 같은 가상의 인물 사례나 '(가상 사례)' 표기는 쓰지 말고, 특징·활용법·추천 이유를 직접 설명한다.
 X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를 작성한다. 각 트윗은 링크 없이 공백 포함 110~140자(최소 90자 이상)로 충분히 길고 밀도 있게 쓴다.
 - 1번 트윗(훅): 결론이나 핵심 답을 바로 밝히지 말고, 의외의 사실·공감되는 문제·반전 질문을 던져 '다음 내용이 뭐지?' 하고 궁금증을 자아내며 말을 끊는다(마지막에 '타래로 정리함 🧵👇' 등으로 연결).
 - 2번~마지막 트윗(본문): 1번 트윗에서 던진 궁금증을 하나씩 풀어내며 항목/포인트마다 1트윗씩 구체적인 이유·실행 팁을 담는다. '~추천합니다! 지금 바로 즐겨보세요!' 같은 광고·홍보 말투와 과한 감탄사는 금지하고, 실제 X 유저가 정보 정리할 때 쓰는 담백한 구어체·음슴체·단문으로 쓴다.
-이미지 지시문: 각 이미지가 분할 화면이나 콜라주가 아닌 단일 장면이 되도록 피사체, 배경, 구도, 빛을 영어로 100단어 이내에 지정한다. 여러 항목(예: 게임·도구·방법 3가지)을 소개할 때는 한 장에 합치지 말고 항목마다 따로 1개씩(최대 4개), 단일 주제는 1개만 작성한다. 블로그 각 소제목(blogSections)의 imagePrompt에도 해당 문단 내용에 어울리는 단일 장면 이미지를 영어로 100단어 이내에 지정한다.
+이미지 지시문: 각 이미지가 분할 화면이나 콜라주가 아닌 단일 장면이 되도록 피사체, 배경, 구도, 빛을 영어로 100단어 이내에 지정한다. 여러 항목(예: 게임·도구·방법)을 소개할 때도 대표 이미지는 최대 2개까지만 작성하고, 단일 주제는 1개만 작성한다. 블로그 각 소제목(blogSections)의 imagePrompt에도 해당 문단 내용에 어울리는 단일 장면 이미지를 영어로 100단어 이내에 지정한다.
 입력 데이터: ${JSON.stringify(input)}`;
   const generationConfig = {
     responseMimeType: 'application/json',
@@ -83,7 +83,8 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
     const thread = Array.isArray(output.xThread) ? output.xThread : [];
     const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro,
       ...thread, ...prompts, ...output.blogSections.flatMap(section => [section.heading, section.body, section.imagePrompt])];
-    if (blogSize >= 500 && !blogText.includes('(가상 사례)') && prompts.length >= 1 && prompts.length <= 4 &&
+    if (blogSize >= 500 && !blogText.includes('(가상 사례)') && prompts.length >= 1 && prompts.length <= 2 &&
+        output.blogSections.length >= 2 && output.blogSections.length <= 3 &&
         thread.length >= 3 && thread.length <= 5 &&
         requiredText.every(value => typeof value === 'string' && value.trim()) &&
         thread.every(tweet => {
@@ -92,7 +93,7 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
         }) &&
         tags.length >= 9 && tags.length <= 11 &&
         new Set(tags).size === tags.length && tags.every(tag => /^#[\p{L}\p{N}_]+$/u.test(tag))) return output;
-    feedback = '\n앞선 출력이 형식 검사를 통과하지 못했다. 블로그 본문 500자 이상, (가상 사례) 표기 금지, X 스레드 3~5개(각 70~145자·링크 금지), 고유 해시태그 9~11개, 이미지 지시문 1~4개를 반드시 지킨다.';
+    feedback = '\n앞선 출력이 형식 검사를 통과하지 못했다. 블로그 본문 500자 이상·소제목 2~3개, (가상 사례) 표기 금지, X 스레드 3~5개(각 70~145자·링크 금지), 고유 해시태그 9~11개, 대표 이미지 지시문 1~2개를 반드시 지킨다.';
   }
   throw new Error('두 번의 생성에서 플랫폼별 형식 검사 조건을 충족하지 못했습니다.');
 }

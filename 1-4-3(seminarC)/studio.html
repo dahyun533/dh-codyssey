@@ -120,13 +120,23 @@ const $ = id => document.getElementById(id);
 const el = (tag, text, parent, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return parent.appendChild(n); };
 const store = { get() { try { return localStorage.getItem('passcode') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('passcode', v) : localStorage.removeItem('passcode'); } catch {} } };
 async function call(action, payload) {
-  const response = await fetch(direct ? APPS_SCRIPT : '/api', {
-    method: 'POST', headers: { 'Content-Type': direct ? 'text/plain;charset=utf-8' : 'application/json' },
-    body: JSON.stringify({ action, payload }),
-  });
-  const data = await response.json();
-  if (data.error) throw new Error(data.error);
-  return data;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 240000);
+  try {
+    const response = await fetch(direct ? APPS_SCRIPT : '/api', {
+      method: 'POST', headers: { 'Content-Type': direct ? 'text/plain;charset=utf-8' : 'application/json' },
+      body: JSON.stringify({ action, payload }),
+      signal: controller.signal,
+    });
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+    return data;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('요청 시간이 초과되었습니다(240초). Apps Script 실행 로그를 확인한 뒤 다시 시도해 주세요.');
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 let mode = 'topic', picked = '', loaded = false;
 function setMode(next) {
@@ -206,7 +216,7 @@ $('form').onsubmit = async event => {
   if (mode === 'news' && !picked) return fail('뉴스를 하나 고르세요.');
   const passcode = $('passcode').value.trim();
   $('go').disabled = true; $('result').hidden = true; $('progress').hidden = false;
-  const start = Date.now(); const tick = () => $('clock').textContent = `만드는 중… ${Math.floor((Date.now() - start) / 1000)}초 (보통 10~60초)`;
+  const start = Date.now(); const tick = () => $('clock').textContent = `만드는 중… ${Math.floor((Date.now() - start) / 1000)}초 (보통 30~120초)`;
   tick(); const timer = setInterval(tick, 1000);
   try {
     const data = await call('generate', { passcode, newsId: mode === 'news' ? picked : '',
