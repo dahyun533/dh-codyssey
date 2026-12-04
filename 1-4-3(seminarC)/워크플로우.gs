@@ -1,4 +1,5 @@
 const TEXT_MODEL = 'gemini-3.1-flash-lite';
+const FALLBACK_TEXT_MODEL = 'gemini-3.5-flash-lite';
 const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const REQUIRED_PROPERTIES = ['GEMINI_API_KEY', 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'OUTPUT_FOLDER_ID'];
 const FIELDS = ['주제', '대상 독자', '참고 정보'];
@@ -100,18 +101,24 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
 
 function callGemini(apiKey, model, payload) {
   if (!apiKey) throw new Error('GEMINI_API_KEY 스크립트 속성을 설정하세요.');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const request = {
     method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': apiKey },
     payload: JSON.stringify(payload), muteHttpExceptions: true,
   };
-  let response = UrlFetchApp.fetch(url, request);
-  let status = response.getResponseCode();
-  for (const delay of [1000, 3000]) {
-    if (![500, 502, 503, 504].includes(status)) break;
-    Utilities.sleep(delay);
-    response = UrlFetchApp.fetch(url, request);
-    status = response.getResponseCode();
+  const busy = [500, 502, 503, 504];
+  let response;
+  let status;
+  // 서버 혼잡이 이어지면 예비 모델로 넘어간다.
+  for (const name of [model, FALLBACK_TEXT_MODEL]) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`;
+    for (const delay of [0, 2000, 6000]) {
+      if (delay) Utilities.sleep(delay);
+      response = UrlFetchApp.fetch(url, request);
+      status = response.getResponseCode();
+      if (!busy.includes(status)) break;
+    }
+    model = name;
+    if (!busy.includes(status)) break;
   }
   if (status !== 200) throw new Error(`Gemini API 오류 (${model}, HTTP ${status})`);
   const parts = JSON.parse(response.getContentText()).candidates?.[0]?.content?.parts;
