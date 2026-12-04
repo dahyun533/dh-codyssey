@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayHub — Game Platform Prototype</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8F7FC;
+      --surface-2: #F1EFF9;
+      --border: #E8E5F3;
+      --ink: #241F38;
+      --muted: #6E6A82;
+      --purple: #7C4DFF;
+      --purple-dark: #6334EA;
+      --mint: #3DDCB4;
+      --mint-soft: #E5FBF5;
+      --orange: #FF8A3D;
+      --shadow-sm: 0 4px 14px rgba(36, 31, 56, 0.06);
+      --shadow-md: 0 10px 28px rgba(124, 77, 255, 0.12);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px 44px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid #F1EFF8;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .brand-text {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text .play { color: var(--purple); }
+    .brand-text .hub { color: var(--orange); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      min-width: 106px;
+      height: 40px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .nav-btn.active {
+      background: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(124, 77, 255, 0.28);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F3F2F8;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 0 16px;
+      height: 40px;
+      width: 240px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .search-box:focus-within {
+      background: #FFFFFF;
+      border-color: var(--purple);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .search-box input::placeholder {
+      color: #8B879E;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #EAE3FF, #D8FAF0);
+      border: 2px solid var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .title-bar {
+      width: 6px;
+      height: 24px;
+      border-radius: 99px;
+      background: var(--mint);
+      display: inline-block;
+    }
+
+    .view-more-btn {
+      background: var(--mint-soft);
+      color: #169878;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .view-more-btn:hover {
+      background: #CEF7EA;
+      transform: translateY(-1px);
+    }
+
+    /* Home Hero */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(125deg, #ECE6FF 0%, #F4F2FF 48%, #DFFAF2 100%);
+      padding: 38px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      min-height: 264px;
+      border: 1px solid #EAE5FA;
+    }
+
+    .hero-copy {
+      max-width: 520px;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title .t1 { color: var(--purple); }
+    .hero-title .t2 { color: var(--orange); }
+
+    .hero-sub {
+      font-size: 16px;
+      color: #4D4764;
+      margin-bottom: 22px;
+    }
+
+    .play-now-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--purple);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(124, 77, 255, 0.32);
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .play-now-btn:hover {
+      background: var(--purple-dark);
+      transform: translateY(-1px);
+    }
+
+    .hero-art {
+      width: 310px;
+      height: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* Game Grids */
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .game-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #D5CCF8;
+    }
+
+    .card-thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #EEF5FF;
+      overflow: hidden;
+    }
+
+    .card-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hot-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 3px 8px rgba(255, 138, 61, 0.35);
+    }
+
+    .card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .card-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--mint);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, filter 0.16s ease;
+    }
+
+    .card-play:hover {
+      transform: scale(1.06);
+      filter: brightness(0.95);
+    }
+
+    /* Genre Tabs */
+    .genre-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .genre-tab {
+      min-width: 94px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid transparent;
+      background: #F4F2FA;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .genre-tab:hover {
+      background: #EAE5FA;
+    }
+
+    .genre-tab.active {
+      background: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 5px 14px rgba(124, 77, 255, 0.25);
+    }
+
+    /* Avatar Screen */
+    .avatar-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 28px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .avatar-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #F8F6FF 0%, #FFFFFF 70%);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-panel {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .avatar-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid #ECE9F7;
+      background: #F7F6FC;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .avatar-tab.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(124, 77, 255, 0.25);
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .item-tile {
+      position: relative;
+      aspect-ratio: 1 / 0.92;
+      border-radius: 14px;
+      border: 2px solid #EFEDF7;
+      background: #FAF9FD;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .item-tile:hover {
+      border-color: #CBB9FF;
+      transform: translateY(-2px);
+    }
+
+    .item-tile.selected {
+      border-color: var(--purple);
+      background: #F6F2FF;
+      box-shadow: 0 4px 12px rgba(124, 77, 255, 0.14);
+    }
+
+    .item-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-tile.selected .item-check {
+      display: flex;
+    }
+
+    .item-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .save-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .save-btn {
+      min-width: 220px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(124, 77, 255, 0.28);
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .save-btn:hover {
+      background: var(--purple-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #241F38;
+      color: #FFFFFF;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .avatar-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { flex-wrap: wrap; height: auto; padding: 12px 0; }
+      .hero { flex-direction: column; padding: 28px 24px; text-align: center; }
+      .grid-5, .grid-4 { grid-template-columns: 1fr 1fr; }
+      .search-box { width: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <button class="brand" data-nav="home" aria-label="PlayHub Home">
+        <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+          <rect x="2" y="4" width="32" height="18" rx="9" fill="#7C4DFF"/>
+          <path d="M9 13h6M12 10v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="23" cy="11" r="1.7" fill="#fff"/>
+          <circle cx="26.5" cy="14" r="1.7" fill="#fff"/>
+        </svg>
+        <span class="brand-text"><span class="play">Play</span><span class="hub">Hub</span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-nav="home">Home</button>
+        <button class="nav-btn" data-nav="games">Games</button>
+        <button class="nav-btn" data-nav="avatar">Avatar</button>
+      </nav>
+
+      <div class="topbar-right">
+        <label class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7996" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search games..." />
+        </label>
+        <button class="profile-btn" data-nav="avatar" aria-label="My Avatar">
+          <span class="profile-avatar">
+            <svg width="30" height="30" viewBox="0 0 60 60">
+              <circle cx="30" cy="34" r="17" fill="#FFF2F0"/>
+              <path d="M13 28c0-9 8-15 17-15s17 6 17 15z" fill="#3DDCB4"/>
+              <circle cx="24" cy="34" r="2.2" fill="#2A1F2D"/>
+              <circle cx="36" cy="34" r="2.2" fill="#2A1F2D"/>
+              <path d="M27 39c1.5 2 4.5 2 6 0" stroke="#E04E5A" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Screen 1: Home -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            <span class="t1">Play</span>
+            <span class="t2">Together</span>
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <path d="M4 12L12 5M6 19L19 15M8 26L18 26" stroke="#FF8A3D" stroke-width="3.6" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hero-sub">Discover, play, and share games with friends!</p>
+          <button class="play-now-btn" data-nav="games">
+            <span>▶</span>
+            <span>Play Now</span>
+          </button>
+        </div>
+        <div class="hero-art" id="heroMascot"></div>
+      </div>
+
+      <div class="section-row">
+        <h2 class="section-title"><span class="title-bar"></span>Popular Games</h2>
+        <button class="view-more-btn" data-nav="games">View More →</button>
+      </div>
+      <div class="grid-5" id="popularGrid"></div>
+    </section>
+
+    <!-- Screen 2: Games -->
+    <section id="screen-games" class="screen">
+      <div class="section-row">
+        <h2 class="section-title"><span class="title-bar"></span>All Games</h2>
+      </div>
+      <div class="genre-tabs" id="genreTabs"></div>
+      <div class="grid-4" id="allGamesGrid"></div>
+    </section>
+
+    <!-- Screen 3: Avatar -->
+    <section id="screen-avatar" class="screen">
+      <div class="section-row">
+        <h2 class="section-title"><span class="title-bar"></span>My Avatar</h2>
+      </div>
+      <div class="avatar-layout">
+        <div class="avatar-stage" id="avatarPreview"></div>
+        <div class="custom-panel">
+          <div class="avatar-tabs" id="avatarTabs"></div>
+          <div class="item-grid" id="avatarItemGrid"></div>
+          <div class="save-row">
+            <button class="save-btn" id="saveAvatarBtn">✓ Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Embedded JSON Data -->
+  <script id="playhub-data" type="application/json">
+  {
+    "genres": ["All", "Action", "Puzzle", "Racing", "Roleplay"],
+    "games": [
+      { "id": "sky-explorer", "title": "Sky Explorer", "plays": "1.2M plays", "genre": "Action", "hot": true, "bg": "#CFE8FF", "accent": "#3DDCB4" },
+      { "id": "my-room", "title": "My Room", "plays": "980K plays", "genre": "Roleplay", "hot": true, "bg": "#E7DCFF", "accent": "#FF8A3D" },
+      { "id": "speed-run", "title": "Speed Run", "plays": "875K plays", "genre": "Action", "hot": false, "bg": "#D4F1FF", "accent": "#7C4DFF" },
+      { "id": "co-op-quest", "title": "Co-op Quest", "plays": "742K plays", "genre": "Action", "hot": true, "bg": "#DCEBFF", "accent": "#7C4DFF" },
+      { "id": "puzzle-match", "title": "Puzzle Match", "plays": "691K plays", "genre": "Puzzle", "hot": false, "bg": "#E5D9FF", "accent": "#FF8A3D" },
+      { "id": "mini-racing", "title": "Mini Racing", "plays": "603K plays", "genre": "Racing", "hot": false, "bg": "#E0F2FF", "accent": "#7C4DFF" },
+      { "id": "island-life", "title": "Island Life", "plays": "480K plays", "genre": "Roleplay", "hot": false, "bg": "#DFF8F1", "accent": "#FF8A3D" },
+      { "id": "tower-build", "title": "Tower Build", "plays": "422K plays", "genre": "Puzzle", "hot": false, "bg": "#ECE7FF", "accent": "#3DDCB4" }
+    ],
+    "avatarTabs": [
+      { "id": "hat", "label": "Hat", "icon": "🧢" },
+      { "id": "outfit", "label": "Outfit", "icon": "👕" },
+      { "id": "shoes", "label": "Shoes", "icon": "👟" },
+      { "id": "color", "label": "Color", "icon": "🎨" }
+    ],
+    "avatarItems": {
+      "hat": [
+        { "id": "mint-cap", "label": "Mint Cap", "type": "cap", "color": "#3DDCB4" },
+        { "id": "cat-phones", "label": "Cat Phones", "type": "headphones", "color": "#7C4DFF" },
+        { "id": "orange-beanie", "label": "Orange Beanie", "type": "beanie", "color": "#FF8A3D" },
+        { "id": "mint-bucket", "label": "Mint Bucket", "type": "bucket", "color": "#3DDCB4" },
+        { "id": "purple-beanie", "label": "Purple Beanie", "type": "beanie", "color": "#7C4DFF" },
+        { "id": "mint-beanie", "label": "Mint Beanie", "type": "beanie", "color": "#3DDCB4" },
+        { "id": "sand-bucket", "label": "Orange Bucket", "type": "bucket", "color": "#FF8A3D" },
+        { "id": "purple-bucket", "label": "Purple Bucket", "type": "bucket", "color": "#9B7BFF" }
+      ],
+      "outfit": [
+        { "id": "purple-hoodie", "label": "Purple Hoodie", "color": "#7C4DFF" },
+        { "id": "mint-hoodie", "label": "Mint Hoodie", "color": "#3DDCB4" },
+        { "id": "orange-hoodie", "label": "Orange Hoodie", "color": "#FF8A3D" },
+        { "id": "violet-jacket", "label": "Violet Jacket", "color": "#6334EA" }
+      ],
+      "shoes": [
+        { "id": "purple-kicks", "label": "Purple Kicks", "color": "#7C4DFF" },
+        { "id": "mint-kicks", "label": "Mint Kicks", "color": "#3DDCB4" },
+        { "id": "orange-kicks", "label": "Orange Kicks", "color": "#FF8A3D" },
+        { "id": "cloud-kicks", "label": "White Kicks", "color": "#D9D6E8" }
+      ],
+      "color": [
+        { "id": "theme-purple", "label": "Royal Purple", "color": "#7C4DFF" },
+        { "id": "theme-mint", "label": "Fresh Mint", "color": "#3DDCB4" },
+        { "id": "theme-orange", "label": "Sunny Orange", "color": "#FF8A3D" },
+        { "id": "theme-soft", "label": "Pastel Lilac", "color": "#B39DFF" }
+      ]
+    }
+  }
+  </script>
+
+  <script>
+    const DATA = JSON.parse(document.getElementById("playhub-data").textContent);
+
+    const state = {
+      screen: "home",
+      genre: "All",
+      search: "",
+      avatarTab: "hat",
+      avatar: JSON.parse(localStorage.getItem("playhub_avatar") || "null") || {
+        hat: { type: "cap", color: "#3DDCB4", id: "mint-cap" },
+        outfit: { color: "#7C4DFF", id: "purple-hoodie" },
+        shoes: { color: "#7C4DFF", id: "purple-kicks" },
+        bag: "#FF8A3D"
+      }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function thumbSvg(g) {
+      return `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="200" fill="${g.bg}"/>
+          <circle cx="58" cy="48" r="22" fill="#FFFFFF" opacity="0.6"/>
+          <circle cx="270" cy="42" r="28" fill="#FFFFFF" opacity="0.5"/>
+          <ellipse cx="160" cy="170" rx="115" ry="26" fill="${g.accent}" opacity="0.28"/>
+          <rect x="116" y="76" width="88" height="72" rx="22" fill="${g.accent}"/>
+          <circle cx="160" cy="96" r="28" fill="#FFF4F2"/>
+          <circle cx="150" cy="94" r="3.5" fill="#241F38"/>
+          <circle cx="170" cy="94" r="3.5" fill="#241F38"/>
+          <path d="M154 103c3 3 9 3 12 0" stroke="#E04E5A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function mascotSvg(cfg, size = 240) {
+      const hatColor = cfg.hat.color || "#3DDCB4";
+      const outfitColor = cfg.outfit.color || "#7C4DFF";
+      const shoesColor = cfg.shoes.color || "#7C4DFF";
+      const bagColor = cfg.bag || "#FF8A3D";
+
+      let hatMarkup = "";
+      if (cfg.hat.type === "cap") {
+        hatMarkup = `
+          <path d="M88 94c0-26 22-44 52-44s52 18 52 44z" fill="${hatColor}"/>
+          <path d="M112 94c0-22 13-40 28-40s28 18 28 40z" fill="#FFFFFF"/>
+          <path d="M90 92c28-10 72-10 102 2-18 8-82 8-102-2z" fill="${hatColor}"/>`;
+      } else if (cfg.hat.type === "beanie") {
+        hatMarkup = `
+          <path d="M92 92c0-28 21-46 48-46s48 18 48 46z" fill="${hatColor}"/>
+          <rect x="88" y="82" width="104" height="16" rx="8" fill="${hatColor}" filter="brightness(0.92)"/>
+          <rect x="128" y="84" width="24" height="12" rx="4" fill="#FFFFFF"/>`;
+      } else if (cfg.hat.type === "bucket") {
+        hatMarkup = `
+          <path d="M98 84c4-22 18-34 42-34s38 12 42 34z" fill="${hatColor}"/>
+          <ellipse cx="140" cy="88" rx="60" ry="12" fill="${hatColor}"/>
+          <circle cx="140" cy="68" r="8" fill="#FFFFFF"/>`;
+      } else {
+        hatMarkup = `
+          <path d="M86 112c0-34 24-56 54-56s54 22 54 56" stroke="${hatColor}" stroke-width="10" fill="none"/>
+          <polygon points="94,74 108,54 118,74" fill="${hatColor}"/>
+          <polygon points="186,74 172,54 162,74" fill="${hatColor}"/>`;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="140" cy="248" rx="88" ry="18" fill="#D9CCFF"/>
+          <ellipse cx="140" cy="242" rx="80" ry="14" fill="#EFEAFF"/>
+          <!-- Headphones -->
+          <path d="M74 134c0-42 30-72 66-72s66 30 66 72" stroke="#7C4DFF" stroke-width="10" fill="none"/>
+          <!-- Body / Hoodie -->
+          <rect x="92" y="164" width="96" height="62" rx="28" fill="${outfitColor}"/>
+          <!-- Head -->
+          <ellipse cx="140" cy="126" rx="58" ry="52" fill="#FFF3F0"/>
+          <!-- Cheeks & Face -->
+          <circle cx="108" cy="138" r="8" fill="#FFB8C0" opacity="0.7"/>
+          <circle cx="172" cy="138" r="8" fill="#FFB8C0" opacity="0.7"/>
+          <ellipse cx="122" cy="128" rx="5.5" ry="7.5" fill="#2A1F2D"/>
+          <ellipse cx="158" cy="128" rx="5.5" ry="7.5" fill="#2A1F2D"/>
+          <path d="M132 140c4 7 12 7 16 0z" fill="#E64B58"/>
+          <!-- Ear cups -->
+          <rect x="68" y="112" width="18" height="38" rx="9" fill="#7C4DFF"/>
+          <rect x="194" y="112" width="18" height="38" rx="9" fill="#7C4DFF"/>
+          ${hatMarkup}
+          <!-- Bag Strap & Crossbody -->
+          <line x1="176" y1="168" x2="108" y2="210" stroke="${bagColor}" stroke-width="7" stroke-linecap="round"/>
+          <rect x="96" y="196" width="32" height="24" rx="7" fill="${bagColor}"/>
+          <!-- Shoes -->
+          <rect x="100" y="220" width="32" height="18" rx="9" fill="${shoesColor}"/>
+          <rect x="148" y="220" width="32" height="18" rx="9" fill="${shoesColor}"/>
+        </svg>`;
+    }
+
+    function gameCardHtml(g) {
+      return `
+        <article class="game-card">
+          <div class="card-thumb">
+            ${thumbSvg(g)}
+            ${g.hot ? '<span class="hot-badge">HOT</span>' : ''}
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">${g.title}</div>
+              <div class="card-meta">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#7C4DFF"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span>${g.plays}</span>
+              </div>
+            </div>
+            <button class="card-play" data-play="${g.title}" aria-label="Play ${g.title}">▶</button>
+          </div>
+        </article>`;
+    }
+
+    function renderHome() {
+      document.getElementById("heroMascot").innerHTML = mascotSvg(state.avatar, 220);
+      document.getElementById("popularGrid").innerHTML = DATA.games.slice(0, 5).map(gameCardHtml).join("");
+    }
+
+    function renderGames() {
+      document.getElementById("genreTabs").innerHTML = DATA.genres.map(g =>
+        `<button class="genre-tab ${state.genre === g ? 'active' : ''}" data-genre="${g}">${g}</button>`
+      ).join("");
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = DATA.games.filter(g => {
+        const matchGenre = state.genre === "All" || g.genre === state.genre;
+        const matchSearch = !q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q);
+        return matchGenre && matchSearch;
+      });
+
+      document.getElementById("allGamesGrid").innerHTML = filtered.length
+        ? filtered.map(gameCardHtml).join("")
+        : `<p style="grid-column:1/-1; color:#6E6A82; padding:24px 0;">No games match "${state.search}".</p>`;
+    }
+
+    function itemPreviewSvg(tab, item) {
+      if (tab === "hat") {
+        return `<svg width="54" height="40" viewBox="0 0 80 60"><rect x="12" y="16" width="56" height="30" rx="14" fill="${item.color}"/><rect x="28" y="24" width="24" height="12" rx="4" fill="#fff"/></svg>`;
+      }
+      if (tab === "outfit") {
+        return `<svg width="54" height="44" viewBox="0 0 80 64"><path d="M22 14h36l10 14-8 8-6-6v24H26V30l-6 6-8-8z" fill="${item.color}"/></svg>`;
+      }
+      if (tab === "shoes") {
+        return `<svg width="54" height="36" viewBox="0 0 80 50"><rect x="14" y="18" width="52" height="20" rx="10" fill="${item.color}"/><rect x="14" y="32" width="52" height="6" rx="3" fill="#3DDCB4"/></svg>`;
+      }
+      return `<svg width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="${item.color}"/></svg>`;
+    }
+
+    function renderAvatar() {
+      document.getElementById("avatarPreview").innerHTML = mascotSvg(state.avatar, 320);
+
+      document.getElementById("avatarTabs").innerHTML = DATA.avatarTabs.map(t =>
+        `<button class="avatar-tab ${state.avatarTab === t.id ? 'active' : ''}" data-atab="${t.id}">
+          <span>${t.icon}</span><span>${t.label}</span>
+        </button>`
+      ).join("");
+
+      const items = DATA.avatarItems[state.avatarTab] || [];
+      const currentId = state.avatarTab === "color" ? state.avatar.bagId : state.avatar[state.avatarTab]?.id;
+
+      document.getElementById("avatarItemGrid").innerHTML = items.map(item => `
+        <button class="item-tile ${currentId === item.id ? 'selected' : ''}" data-item="${item.id}">
+          <span class="item-check">✓</span>
+          ${itemPreviewSvg(state.avatarTab, item)}
+          <span class="item-label">${item.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function setScreen(name) {
+      state.screen = name;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${name}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === name));
+      if (name === "home") renderHome();
+      if (name === "games") renderGames();
+      if (name === "avatar") renderAvatar();
+    }
+
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) return setScreen(navBtn.dataset.nav);
+
+      const genreBtn = e.target.closest("[data-genre]");
+      if (genreBtn) {
+        state.genre = genreBtn.dataset.genre;
+        return renderGames();
+      }
+
+      const playBtn = e.target.closest("[data-play]");
+      if (playBtn) {
+        return showToast(`Launching ${playBtn.dataset.play}...`);
+      }
+
+      const atab = e.target.closest("[data-atab]");
+      if (atab) {
+        state.avatarTab = atab.dataset.atab;
+        return renderAvatar();
+      }
+
+      const itemBtn = e.target.closest("[data-item]");
+      if (itemBtn) {
+        const items = DATA.avatarItems[state.avatarTab];
+        const picked = items.find(x => x.id === itemBtn.dataset.item);
+        if (!picked) return;
+        if (state.avatarTab === "color") {
+          state.avatar.bag = picked.color;
+          state.avatar.bagId = picked.id;
+        } else {
+          state.avatar[state.avatarTab] = picked;
+        }
+        renderAvatar();
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      if (state.screen !== "games") setScreen("games");
+      else renderGames();
+    });
+
+    document.getElementById("saveAvatarBtn").addEventListener("click", () => {
+      localStorage.setItem("playhub_avatar", JSON.stringify(state.avatar));
+      showToast("Avatar saved!");
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>

@@ -18,7 +18,8 @@
 ├── 기획서.md                서비스 기획서
 ├── 작업로그.md              프롬프트 작업로그 (Markdown)
 ├── 작업로그.pdf             프롬프트 작업로그 (이미지 포함 PDF)
-├── playhub.html             보너스: 단일 HTML/CSS/JSON 코드 변환본
+├── playhub_v1.html          보너스 v1: 순수 HTML/CSS/SVG/JSON 코드 변환본
+├── playhub_v2.html          보너스 v2: 최종 시안 아트워크 결합 HTML/CSS/JSON 변환본
 └── 세미나리포트.md           작업 회고와 조원 작업 비교
 ```
 
@@ -29,10 +30,10 @@
 | 작업로그 및 프롬프트 | [작업로그 (MD)](작업로그.md) · [작업로그 (PDF)](작업로그.pdf) |
 | 수정사항 | [수정사항](수정사항/수정사항.md) · [아바타 수정 전](수정사항/아바타_수정전.png) · [수정 후](수정사항/아바타_수정후.png) · [상단 메뉴 전후 비교](수정사항/메뉴_전후비교.png) |
 | 세미나 리포트 | [세미나 리포트](세미나리포트.md) |
-| 보너스 (코드 변환) | [playhub.html](playhub.html) (CSS·JSON·JS 단일 파일) |
+| 보너스 (코드 변환) | [playhub_v1.html](playhub_v1.html) (순수 SVG/CSS) · [playhub_v2.html](playhub_v2.html) (시안 아트워크 결합) |
 
 ## 사용 도구와 구현 상태
 
 ChatGPT로 16:9 화면 이미지를 만들고, 홈 시안을 게임 목록과 내 아바타 화면의 참고 이미지로 사용했습니다. Claude Code는 기획 질문, 프롬프트 작성, 후가공 코드와 Figma 배치를 보조했습니다. Python의 Pillow로 세 화면의 상단 메뉴 위치와 활성 표시를 맞추고, 아바타 화면의 ‘Hat’ 탭에 섞인 옷과 신발을 모자 이미지로 바꿨습니다.
 
-세 화면을 확대해 글자를 확인했고, Figma에서는 클릭 영역을 연결해 화면 사이를 이동할 수 있도록 구성했습니다. 보너스 과제인 HTML/CSS 변환도 CSS·JSON·JS를 하나로 담은 [playhub.html](playhub.html)로 구현했습니다. [세미나 리포트](세미나리포트.md)
+세 화면을 확대해 글자를 확인했고, Figma에서는 클릭 영역을 연결해 화면 사이를 이동할 수 있도록 구성했습니다. 보너스 과제인 HTML/CSS 변환도 순수 코드 기반 [playhub_v1.html](playhub_v1.html)과 시안 아트워크 결합 기반 [playhub_v2.html](playhub_v2.html) 두 버전으로 구현했습니다. [세미나 리포트](세미나리포트.md)
