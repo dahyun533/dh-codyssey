@@ -22,3 +22,5 @@
 중지는 `docker compose down`입니다. 자동 실행은 PC와 컨테이너가 켜져 있을 때만 동작합니다.
 
 Make blueprint는 뼈대만 담습니다. 가져온 뒤 AI Toolkit 모듈을 추가해 `Answer`를 Parse JSON에 연결하고, Discord URL과 `content` 필드, 두 번째 경로의 `fallback`을 설정합니다.
+
+로컬 워크플로우는 `Remove Duplicates` 블록으로 이미 알린 게임을 다시 보내지 않습니다.

@@ -231,6 +231,24 @@
       "id": "e53c7e16-7c55-459e-a4fe-000000000017",
       "name": "썸네일 조회",
       "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7a1c0000-0000-4000-8000-000000000018",
+      "name": "이미 알린 게임 제외",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        690,
+        -290
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ String($('게임 목록 분리').item.json.id) }}",
+        "options": {
+          "historySize": 10000
+        }
+      }
     }
   ],
   "connections": {
@@ -315,7 +333,7 @@
       "main": [
         [
           {
-            "node": "썸네일 조회",
+            "node": "이미 알린 게임 제외",
             "type": "main",
             "index": 0
           }
@@ -334,6 +352,17 @@
         [
           {
             "node": "Discord 추천 알림",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "이미 알린 게임 제외": {
+      "main": [
+        [
+          {
+            "node": "썸네일 조회",
             "type": "main",
             "index": 0
           }
