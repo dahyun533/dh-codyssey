@@ -11,12 +11,12 @@ const OUTPUT_FIELDS = {
     type: 'array', minItems: 2, maxItems: 4,
     items: {
       type: 'object',
-      properties: { heading: { type: 'string' }, body: { type: 'string' } },
-      required: ['heading', 'body'],
+      properties: { heading: { type: 'string' }, body: { type: 'string' }, imagePrompt: { type: 'string' } },
+      required: ['heading', 'body', 'imagePrompt'],
     },
   },
-  xPost: { type: 'string' },
-  imagePrompt: { type: 'string' },
+  xThread: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 5 },
+  imagePrompts: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 4 },
 };
 
 function installWorkflow() {
@@ -49,8 +49,8 @@ function generateOnSubmit(event) {
   if (folder.getFilesByName(title).hasNext()) return;
 
   const result = generateText(apiKey, answers);
-  const image = generateImage(properties, result.imagePrompt);
-  saveContent(folder, title, topic, result, image);
+  const { images, sectionImages } = generateAllImages(properties, result);
+  saveContent(folder, title, topic, result, images, sectionImages);
 }
 
 function generateText(apiKey, answers) {
@@ -60,9 +60,11 @@ function generateText(apiKey, answers) {
 대상 독자가 비어 있으면 주제에 처음 관심을 가진 사람을 기준으로 한다.
 인스타그램: 관심을 끄는 첫 문장, 공백 포함 200자 안팎의 짧고 친근한 캡션(문장 묶음마다 줄바꿈), 중복 없는 관련 해시태그 9~11개.
 블로그: 제목, 문제 상황을 소개하는 도입, 해결 방법을 설명하는 소제목 2~4개. 도입과 각 본문을 합쳐 공백 포함 700~950자를 목표로 한다.
-가상의 상황을 사례로 쓰면 해당 문장 앞에 '(가상 사례)'를 붙인다.
-X: 핵심부터 시작하는 게시물 한 개. 링크 없이 가중 글자 수 280 이내로 쓰며, 안전하게 입력 글자 130자 이내를 목표로 한다.
-이미지 지시문: 주제를 한 장면으로 전달하도록 피사체, 배경, 구도, 빛을 영어로 100단어 이내에 지정한다.
+A씨·B씨 같은 가상의 인물 사례나 '(가상 사례)' 표기는 쓰지 말고, 특징·활용법·추천 이유를 직접 설명한다.
+X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를 작성한다. 각 트윗은 링크 없이 공백 포함 110~140자(최소 90자 이상)로 충분히 길고 밀도 있게 쓴다.
+- 1번 트윗(훅): 결론이나 핵심 답을 바로 밝히지 말고, 의외의 사실·공감되는 문제·반전 질문을 던져 '다음 내용이 뭐지?' 하고 궁금증을 자아내며 말을 끊는다(마지막에 '타래로 정리함 🧵👇' 등으로 연결).
+- 2번~마지막 트윗(본문): 1번 트윗에서 던진 궁금증을 하나씩 풀어내며 항목/포인트마다 1트윗씩 구체적인 이유·실행 팁을 담는다. '~추천합니다! 지금 바로 즐겨보세요!' 같은 광고·홍보 말투와 과한 감탄사는 금지하고, 실제 X 유저가 정보 정리할 때 쓰는 담백한 구어체·음슴체·단문으로 쓴다.
+이미지 지시문: 각 이미지가 분할 화면이나 콜라주가 아닌 단일 장면이 되도록 피사체, 배경, 구도, 빛을 영어로 100단어 이내에 지정한다. 여러 항목(예: 게임·도구·방법 3가지)을 소개할 때는 한 장에 합치지 말고 항목마다 따로 1개씩(최대 4개), 단일 주제는 1개만 작성한다. 블로그 각 소제목(blogSections)의 imagePrompt에도 해당 문단 내용에 어울리는 단일 장면 이미지를 영어로 100단어 이내에 지정한다.
 입력 데이터: ${JSON.stringify(input)}`;
   const generationConfig = {
     responseMimeType: 'application/json',
@@ -74,15 +76,23 @@ X: 핵심부터 시작하는 게시물 한 개. 링크 없이 가중 글자 수 
       contents: [{ parts: [{ text: prompt + feedback }] }], generationConfig,
     });
     const output = JSON.parse(parts.filter(part => !part.thought && part.text).map(part => part.text).join(''));
-    const blogSize = Array.from([output.blogIntro, ...output.blogSections.map(section => section.body)].join('')).length;
+    const blogText = [output.blogIntro, ...output.blogSections.map(section => section.body)].join('');
+    const blogSize = Array.from(blogText).length;
     const tags = output.instagramHashtags;
-    const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro, output.xPost, output.imagePrompt,
-      ...output.blogSections.flatMap(section => [section.heading, section.body])];
-    if (blogSize >= 500 && requiredText.every(value => value.trim()) &&
-        Array.from(output.xPost.normalize('NFC')).length <= 140 &&
-        !/https?:\/\/|[\p{L}\p{N}-]+\.[\p{L}]{2,}/iu.test(output.xPost) && tags.length >= 9 && tags.length <= 11 &&
+    const prompts = Array.isArray(output.imagePrompts) ? output.imagePrompts : [];
+    const thread = Array.isArray(output.xThread) ? output.xThread : [];
+    const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro,
+      ...thread, ...prompts, ...output.blogSections.flatMap(section => [section.heading, section.body, section.imagePrompt])];
+    if (blogSize >= 500 && !blogText.includes('(가상 사례)') && prompts.length >= 1 && prompts.length <= 4 &&
+        thread.length >= 3 && thread.length <= 5 &&
+        requiredText.every(value => typeof value === 'string' && value.trim()) &&
+        thread.every(tweet => {
+          const len = Array.from(tweet.normalize('NFC')).length;
+          return len >= 70 && len <= 145 && !/https?:\/\/|[\p{L}\p{N}-]+\.[\p{L}]{2,}/iu.test(tweet);
+        }) &&
+        tags.length >= 9 && tags.length <= 11 &&
         new Set(tags).size === tags.length && tags.every(tag => /^#[\p{L}\p{N}_]+$/u.test(tag))) return output;
-    feedback = '\n앞선 출력이 형식 검사를 통과하지 못했다. 블로그 본문 500자 이상, X 130자 이하와 링크 금지, 고유 해시태그 9~11개를 반드시 지킨다.';
+    feedback = '\n앞선 출력이 형식 검사를 통과하지 못했다. 블로그 본문 500자 이상, (가상 사례) 표기 금지, X 스레드 3~5개(각 70~145자·링크 금지), 고유 해시태그 9~11개, 이미지 지시문 1~4개를 반드시 지킨다.';
   }
   throw new Error('두 번의 생성에서 플랫폼별 형식 검사 조건을 충족하지 못했습니다.');
 }
@@ -108,25 +118,44 @@ function callGemini(apiKey, model, payload) {
   return parts;
 }
 
-function generateImage(properties, scene) {
+function generateAllImages(properties, result) {
+  const coverCount = result.imagePrompts.length;
+  const allPrompts = [...result.imagePrompts, ...result.blogSections.map(section => section.imagePrompt)];
+  const blobs = generateImages(properties, allPrompts, index =>
+    index < coverCount
+      ? `대표이미지${coverCount > 1 ? `_${index + 1}` : ''}`
+      : `블로그이미지_${index - coverCount + 1}`);
+  return { images: blobs.slice(0, coverCount), sectionImages: blobs.slice(coverCount) };
+}
+
+function generateImages(properties, prompts, nameAt = index => `대표이미지${prompts.length > 1 ? `_${index + 1}` : ''}`) {
   const account = properties.getProperty('CLOUDFLARE_ACCOUNT_ID')?.trim();
   const token = properties.getProperty('CLOUDFLARE_API_TOKEN')?.trim();
   if (!account || !token) throw new Error('Cloudflare 계정 ID와 Workers AI API 토큰을 설정하세요.');
-  const prompt = `Square editorial image for social media. No legible text, logos or added watermarks. ${scene}`.slice(0, 2048);
-  const response = UrlFetchApp.fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${IMAGE_MODEL}`,
-    {
-      method: 'post', contentType: 'application/json', headers: { Authorization: `Bearer ${token}` },
-      payload: JSON.stringify({ prompt, steps: 4 }), muteHttpExceptions: true,
-    },
-  );
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${IMAGE_MODEL}`;
+  const requests = prompts.map(scene => ({
+    url,
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: `Bearer ${token}` },
+    payload: JSON.stringify({
+      prompt: `Square editorial image for social media. Single cohesive scene, no split screen, no collage, no grid. No legible text, logos or added watermarks. ${scene}`.slice(0, 2048),
+      steps: 4,
+    }),
+    muteHttpExceptions: true,
+  }));
+  const responses = UrlFetchApp.fetchAll(requests);
+  return responses.map((response, index) => parseImageResponse(response, nameAt(index)));
+}
+
+function parseImageResponse(response, baseName) {
   const status = response.getResponseCode();
   if (status !== 200) throw new Error(`Cloudflare Workers AI 오류 (HTTP ${status})`);
 
   const blob = response.getBlob();
   const contentType = (blob.getContentType() || '').split(';')[0].toLowerCase();
   if (contentType === 'image/jpeg' || contentType === 'image/png') {
-    return blob.setName(contentType === 'image/png' ? '대표이미지.png' : '대표이미지.jpg');
+    return blob.setName(`${baseName}.${contentType === 'image/png' ? 'png' : 'jpg'}`);
   }
   const output = JSON.parse(response.getContentText());
   const base64 = output.result?.image;
@@ -135,12 +164,18 @@ function generateImage(properties, scene) {
   }
   const bytes = Utilities.base64Decode(base64);
   const signature = bytes.slice(0, 4).map(byte => byte & 255).join(',');
-  if (signature === '137,80,78,71') return Utilities.newBlob(bytes, 'image/png', '대표이미지.png');
-  if (signature.startsWith('255,216,255,')) return Utilities.newBlob(bytes, 'image/jpeg', '대표이미지.jpg');
+  if (signature === '137,80,78,71') return Utilities.newBlob(bytes, 'image/png', `${baseName}.png`);
+  if (signature.startsWith('255,216,255,')) return Utilities.newBlob(bytes, 'image/jpeg', `${baseName}.jpg`);
   throw new Error('Cloudflare Workers AI에서 지원하는 이미지 형식을 받지 못했습니다.');
 }
 
-function saveContent(folder, title, topic, output, image) {
+function appendResizedImage(body, image) {
+  const inline = body.appendImage(image);
+  const width = Math.min(inline.getWidth(), 420);
+  inline.setHeight(Math.round(inline.getHeight() * width / inline.getWidth())).setWidth(width);
+}
+
+function saveContent(folder, title, topic, output, images, sectionImages = []) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -156,21 +191,22 @@ function saveContent(folder, title, topic, output, image) {
       body.appendParagraph('작업 과정').setHeading(headings.HEADING1);
       body.appendParagraph('Google Forms 제출 → Apps Script 실행 → Gemini 텍스트 생성 및 형식 검사 → Cloudflare Workers AI 이미지 생성 → Google Docs 저장');
       body.appendParagraph('대표 이미지').setHeading(headings.HEADING1);
-      const inline = body.appendImage(image);
-      const width = Math.min(inline.getWidth(), 420);
-      inline.setHeight(Math.round(inline.getHeight() * width / inline.getWidth())).setWidth(width);
+      (Array.isArray(images) ? images : [images]).forEach(image => appendResizedImage(body, image));
       body.appendParagraph('인스타그램').setHeading(headings.HEADING1);
       body.appendParagraph(output.instagramCaption);
       body.appendParagraph(output.instagramHashtags.join(' '));
       body.appendParagraph('블로그').setHeading(headings.HEADING1);
       body.appendParagraph(output.blogTitle).setHeading(headings.HEADING2);
       body.appendParagraph(output.blogIntro);
-      output.blogSections.forEach(section => {
+      output.blogSections.forEach((section, index) => {
         body.appendParagraph(section.heading).setHeading(headings.HEADING3);
+        if (sectionImages[index]) appendResizedImage(body, sectionImages[index]);
         body.appendParagraph(section.body);
       });
-      body.appendParagraph('X(트위터)').setHeading(headings.HEADING1);
-      body.appendParagraph(output.xPost);
+      body.appendParagraph('X(트위터) 스레드').setHeading(headings.HEADING1);
+      output.xThread.forEach((tweet, index) => {
+        body.appendParagraph(`[${index + 1}/${output.xThread.length}] ${tweet}`);
+      });
       doc.saveAndClose();
       file.moveTo(folder);
       console.log(file.getUrl());

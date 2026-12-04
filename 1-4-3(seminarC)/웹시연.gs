@@ -70,8 +70,10 @@ function runDemo(request) {
     result.instagramCaption += '\n\n출처: GeekNews';
     result.blogSections.push({ heading: '출처', body: `GeekNews · ${news.title}\n${news.id}` });
   }
-  const image = generateImage(properties, result.imagePrompt);
-  const imageUrl = `data:${image.getContentType()};base64,${Utilities.base64Encode(image.getBytes())}`;
-  const docUrl = saveContent(folder, `SNS 콘텐츠 · ${topic} · ${Utilities.getUuid().slice(-12)}`, topic, result, image);
-  return { result, imageUrl, docUrl };
+  const { images, sectionImages } = generateAllImages(properties, result);
+  const toDataUrl = image => `data:${image.getContentType()};base64,${Utilities.base64Encode(image.getBytes())}`;
+  const imageUrls = images.map(toDataUrl);
+  const sectionImageUrls = sectionImages.map(toDataUrl);
+  const docUrl = saveContent(folder, `SNS 콘텐츠 · ${topic} · ${Utilities.getUuid().slice(-12)}`, topic, result, images, sectionImages);
+  return { result, imageUrl: imageUrls[0], imageUrls, sectionImageUrls, docUrl };
 }

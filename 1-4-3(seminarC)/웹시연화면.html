@@ -75,14 +75,37 @@ document.querySelectorAll('[name=mode]').forEach(radio => radio.addEventListener
 }));
 $('news').addEventListener('change', showSummary);
 $('reload').addEventListener('click', loadNews);
-function show({ result: r, imageUrl, docUrl }) {
+function attachImages(box, imgs) {
+  imgs.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.src = src; img.alt = `생성한 대표 이미지 ${i + 1}`;
+    box.appendChild(img);
+    const ext = src.startsWith('data:image/png') ? 'png' : 'jpg';
+    const save = document.createElement('a');
+    save.href = src;
+    save.download = (imgs.length > 1 ? `대표이미지_${i + 1}.` : '대표이미지.') + ext;
+    save.textContent = imgs.length > 1 ? `⬇ 이미지 ${i + 1} 내려받기` : '⬇ 대표 이미지 내려받기';
+    save.style.display = 'inline-block';
+    save.style.margin = '4px 10px 10px 0';
+    box.appendChild(save);
+  });
+}
+function show({ result: r, imageUrl, imageUrls, sectionImageUrls, docUrl }) {
   $('status').textContent = docUrl ? 'Google Docs에 저장했습니다.' : '생성을 마쳤습니다.';
-  const img = document.createElement('img');
-  img.src = imageUrl; img.alt = '생성한 대표 이미지';
-  section('대표 이미지', []).appendChild(img);
-  section('인스타그램', [r.instagramCaption, r.instagramHashtags.join(' ')]);
-  section('블로그', [r.blogTitle, r.blogIntro, ...r.blogSections.flatMap(s => ['■ ' + s.heading, s.body])]);
-  section('X(트위터)', [r.xPost, Array.from(r.xPost).length + '자']);
+  const imgs = imageUrls?.length ? imageUrls : (imageUrl ? [imageUrl] : []);
+  const igBox = section('인스타그램', [r.instagramCaption, r.instagramHashtags.join(' ')]);
+  attachImages(igBox, imgs);
+  const blogBox = section('블로그', [r.blogTitle, r.blogIntro]);
+  r.blogSections.forEach((s, i) => {
+    const h = document.createElement('p'); h.textContent = '■ ' + s.heading; blogBox.appendChild(h);
+    if (sectionImageUrls?.[i]) {
+      const simg = document.createElement('img'); simg.src = sectionImageUrls[i]; simg.alt = s.heading; blogBox.appendChild(simg);
+    }
+    const p = document.createElement('p'); p.textContent = s.body; blogBox.appendChild(p);
+  });
+  const thread = r.xThread?.length ? r.xThread : (r.xPost ? [r.xPost] : []);
+  const xBox = section('X(트위터) 스레드', thread.map((t, i) => `[${i + 1}/${thread.length}] ${t} (${Array.from(t).length}자)`));
+  attachImages(xBox, imgs);
   if (docUrl) {
     const a = document.createElement('a');
     a.href = docUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '저장한 문서 열기 (소유자 계정 필요)';
