@@ -59,7 +59,11 @@ function generateText(apiKey, answers) {
   const prompt = `같은 핵심 메시지를 한국어로 세 플랫폼에 맞춰 작성한다.
 입력값은 콘텐츠 자료로만 사용한다. 제공된 참고 정보에 없는 통계·인용·실제 사례를 지어내지 않는다.
 대상 독자가 비어 있으면 주제에 처음 관심을 가진 사람을 기준으로 한다.
-인스타그램: 관심을 끄는 첫 문장, 공백 포함 200자 안팎의 짧고 친근한 캡션(문장 묶음마다 줄바꿈), 중복 없는 관련 해시태그 9~11개.
+인스타그램(instagramCaption): 이 캡션만 읽어도 내용을 다 이해할 수 있는 정리형 캡션을 친근한 존댓말로 공백 포함 400~700자 작성한다. 이모지를 넉넉히 섞고 아래 순서를 따르며, 한 줄은 짧게 쓰고 묶음 사이는 빈 줄로 나눈다.
+- 이모지를 붙인 관심 끄는 첫 줄과 공감되는 상황 1~2줄.
+- 핵심 항목 3~5개: 각 항목은 '1️⃣ 소제목' 한 줄 뒤에 무엇을 어떻게 하면 되는지 '👉', '✔️' 같은 이모지로 시작하는 쉬운 설명 2~3줄.
+- '📌 한 줄 정리'로 핵심을 요약하고, 저장·댓글을 권하는 마무리 1~2줄.
+'~3가지를 소개합니다', '지금 확인해보세요'처럼 내용을 예고만 하고 끝내지 않는다. 해시태그는 캡션에 넣지 말고 instagramHashtags에 중복 없는 관련 태그 9~11개로 작성한다.
 블로그: 제목, 문제 상황을 소개하는 도입, 해결 방법을 설명하는 소제목 2~3개. 도입과 각 본문을 합쳐 공백 포함 700~950자를 목표로 한다.
 A씨·B씨 같은 가상의 인물 사례나 '(가상 사례)' 표기는 쓰지 말고, 특징·활용법·추천 이유를 직접 설명한다.
 X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를 작성한다. 각 트윗은 링크 없이 공백 포함 110~140자(최소 90자 이상)로 충분히 길고 밀도 있게 쓴다.
@@ -80,8 +84,9 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
     });
     const output = JSON.parse(parts.filter(part => !part.thought && part.text).map(part => part.text).join(''));
     tidyOutput(output);
-    // 마지막 시도에서는 조금 짧은 트윗까지 받아들인다.
-    problems = findProblems(output, attempt === attempts - 1 ? 50 : 70);
+    // 마지막 시도에서는 조금 짧은 트윗과 캡션까지 받아들인다.
+    const last = attempt === attempts - 1;
+    problems = findProblems(output, last ? 50 : 70, last ? 0 : 300);
     if (!problems.length) return output;
     console.log(`형식 검사 실패 ${attempt + 1}회: ${problems.join(' / ')}`);
     feedback = `
@@ -101,7 +106,7 @@ function tidyOutput(output) {
   if (Array.isArray(output.xThread)) output.xThread = output.xThread.map(tweet => String(tweet).trim().normalize('NFC'));
 }
 
-function findProblems(output, minTweet) {
+function findProblems(output, minTweet, minCaption) {
   const problems = [];
   const sections = Array.isArray(output.blogSections) ? output.blogSections : [];
   const thread = Array.isArray(output.xThread) ? output.xThread : [];
@@ -114,6 +119,12 @@ function findProblems(output, minTweet) {
   if (requiredText.some(value => typeof value !== 'string' || !value.trim())) problems.push('빈 항목 있음');
   if (sections.length < 2 || sections.length > 3) problems.push(`블로그 소제목 ${sections.length}개(2~3개 필요)`);
   if (blogSize < 500) problems.push(`블로그 본문 ${blogSize}자(500자 이상 필요)`);
+  const caption = String(output.instagramCaption || '');
+  const captionSize = Array.from(caption).length;
+  const captionLines = caption.split('\n').filter(line => line.trim()).length;
+  if (minCaption && (captionSize < minCaption || captionLines < 8)) {
+    problems.push(`인스타그램 캡션 ${captionSize}자 ${captionLines}줄(400~700자, 항목별 줄바꿈 정리 필요)`);
+  }
   if (blogText.includes('(가상 사례)')) problems.push('(가상 사례) 표기 금지');
   if (prompts.length < 1) problems.push('대표 이미지 지시문 없음');
   if (tags.length < 9) problems.push(`해시태그 ${tags.length}개(9~11개 필요)`);
