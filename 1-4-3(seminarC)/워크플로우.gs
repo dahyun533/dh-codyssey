@@ -72,31 +72,59 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
     responseJsonSchema: { type: 'object', properties: OUTPUT_FIELDS, required: Object.keys(OUTPUT_FIELDS) },
   };
   let feedback = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let problems = [];
+  const attempts = 3;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const parts = callGemini(apiKey, TEXT_MODEL, {
       contents: [{ parts: [{ text: prompt + feedback }] }], generationConfig,
     });
     const output = JSON.parse(parts.filter(part => !part.thought && part.text).map(part => part.text).join(''));
-    const blogText = [output.blogIntro, ...output.blogSections.map(section => section.body)].join('');
-    const blogSize = Array.from(blogText).length;
-    const tags = output.instagramHashtags;
-    const prompts = Array.isArray(output.imagePrompts) ? output.imagePrompts : [];
-    const thread = Array.isArray(output.xThread) ? output.xThread : [];
-    const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro,
-      ...thread, ...prompts, ...output.blogSections.flatMap(section => [section.heading, section.body, section.imagePrompt])];
-    if (blogSize >= 500 && !blogText.includes('(가상 사례)') && prompts.length >= 1 && prompts.length <= 2 &&
-        output.blogSections.length >= 2 && output.blogSections.length <= 3 &&
-        thread.length >= 3 && thread.length <= 5 &&
-        requiredText.every(value => typeof value === 'string' && value.trim()) &&
-        thread.every(tweet => {
-          const len = Array.from(tweet.normalize('NFC')).length;
-          return len >= 70 && len <= 145 && !/https?:\/\/|[\p{L}\p{N}-]+\.[\p{L}]{2,}/iu.test(tweet);
-        }) &&
-        tags.length >= 9 && tags.length <= 11 &&
-        new Set(tags).size === tags.length && tags.every(tag => /^#[\p{L}\p{N}_]+$/u.test(tag))) return output;
-    feedback = '\n앞선 출력이 형식 검사를 통과하지 못했다. 블로그 본문 500자 이상·소제목 2~3개, (가상 사례) 표기 금지, X 스레드 3~5개(각 70~145자·링크 금지), 고유 해시태그 9~11개, 대표 이미지 지시문 1~2개를 반드시 지킨다.';
+    tidyOutput(output);
+    // 마지막 시도에서는 조금 짧은 트윗까지 받아들인다.
+    problems = findProblems(output, attempt === attempts - 1 ? 50 : 70);
+    if (!problems.length) return output;
+    console.log(`형식 검사 실패 ${attempt + 1}회: ${problems.join(' / ')}`);
+    feedback = `
+앞선 출력이 형식 검사를 통과하지 못했다. 다음 문제를 고쳐 전체를 다시 작성한다: ${problems.join(' / ')}
+앞선 출력: ${JSON.stringify(output)}`;
   }
-  throw new Error('두 번의 생성에서 플랫폼별 형식 검사 조건을 충족하지 못했습니다.');
+  throw new Error(`${attempts}번의 생성에서 형식 검사를 통과하지 못했습니다: ${problems.join(' / ')}`);
+}
+
+// 개수 초과나 해시태그 표기처럼 코드로 바로잡을 수 있는 것은 다시 생성하지 않고 정리한다.
+function tidyOutput(output) {
+  if (Array.isArray(output.instagramHashtags)) {
+    const tags = output.instagramHashtags.map(tag => '#' + String(tag).replace(/[^\p{L}\p{N}_]/gu, ''));
+    output.instagramHashtags = [...new Set(tags)].filter(tag => tag.length > 1).slice(0, 11);
+  }
+  if (Array.isArray(output.imagePrompts)) output.imagePrompts = output.imagePrompts.slice(0, 2);
+  if (Array.isArray(output.xThread)) output.xThread = output.xThread.map(tweet => String(tweet).trim().normalize('NFC'));
+}
+
+function findProblems(output, minTweet) {
+  const problems = [];
+  const sections = Array.isArray(output.blogSections) ? output.blogSections : [];
+  const thread = Array.isArray(output.xThread) ? output.xThread : [];
+  const prompts = Array.isArray(output.imagePrompts) ? output.imagePrompts : [];
+  const tags = Array.isArray(output.instagramHashtags) ? output.instagramHashtags : [];
+  const blogText = [output.blogIntro, ...sections.map(section => section.body)].join('');
+  const blogSize = Array.from(blogText).length;
+  const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro,
+    ...thread, ...prompts, ...sections.flatMap(section => [section.heading, section.body, section.imagePrompt])];
+  if (requiredText.some(value => typeof value !== 'string' || !value.trim())) problems.push('빈 항목 있음');
+  if (sections.length < 2 || sections.length > 3) problems.push(`블로그 소제목 ${sections.length}개(2~3개 필요)`);
+  if (blogSize < 500) problems.push(`블로그 본문 ${blogSize}자(500자 이상 필요)`);
+  if (blogText.includes('(가상 사례)')) problems.push('(가상 사례) 표기 금지');
+  if (prompts.length < 1) problems.push('대표 이미지 지시문 없음');
+  if (tags.length < 9) problems.push(`해시태그 ${tags.length}개(9~11개 필요)`);
+  if (thread.length < 3 || thread.length > 5) problems.push(`X 스레드 ${thread.length}개(3~5개 필요)`);
+  thread.forEach((tweet, index) => {
+    const length = Array.from(tweet).length;
+    if (length < minTweet || length > 145) problems.push(`${index + 1}번 트윗 ${length}자(110~140자로 작성)`);
+    // 'Node.js' 같은 이름은 링크로 보지 않는다.
+    if (/https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|kr|ai|me|ly)(?![a-z])/i.test(tweet)) problems.push(`${index + 1}번 트윗의 링크 제거`);
+  });
+  return problems;
 }
 
 function callGemini(apiKey, model, payload) {

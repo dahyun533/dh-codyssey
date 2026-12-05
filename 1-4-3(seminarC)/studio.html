@@ -218,12 +218,13 @@ $('form').onsubmit = async event => {
   $('go').disabled = true; $('result').hidden = true; $('progress').hidden = false;
   const start = Date.now(); const tick = () => $('clock').textContent = `만드는 중… ${Math.floor((Date.now() - start) / 1000)}초 (보통 30~120초)`;
   tick(); const timer = setInterval(tick, 1000);
+  // 생성이 503 등으로 실패해도 암호가 남도록 요청 전에 저장하고, 틀린 암호일 때만 지운다.
+  store.set($('remember').checked ? passcode : '');
   try {
     const data = await call('generate', { passcode, newsId: mode === 'news' ? picked : '',
       answers: { '주제': mode === 'topic' ? $('topic').value : '', '대상 독자': $('audience').value, '참고 정보': $('info').value } });
-    store.set($('remember').checked ? passcode : '');
     render(data);
-  } catch (error) { fail(error.message); }
+  } catch (error) { if (error.message.includes('시연 암호가 올바르지')) store.set(''); fail(error.message); }
   finally { clearInterval(timer); $('go').disabled = false; $('progress').hidden = true; }
 };
 $('remember').onchange = () => { if (!$('remember').checked) store.set(''); };
