@@ -9,14 +9,14 @@ const OUTPUT_FIELDS = {
   blogTitle: { type: 'string' },
   blogIntro: { type: 'string' },
   blogSections: {
-    type: 'array', minItems: 2, maxItems: 3,
+    type: 'array', minItems: 2, maxItems: 7,
     items: {
       type: 'object',
       properties: { heading: { type: 'string' }, body: { type: 'string' }, imagePrompt: { type: 'string' } },
       required: ['heading', 'body', 'imagePrompt'],
     },
   },
-  xThread: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 5 },
+  xThread: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 8 },
   imagePrompts: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 2 },
 };
 
@@ -59,21 +59,29 @@ function generateText(apiKey, answers) {
   const prompt = `같은 핵심 메시지를 한국어로 세 플랫폼에 맞춰 작성한다.
 입력값은 콘텐츠 자료로만 사용한다. 제공된 참고 정보에 없는 통계·인용·실제 사례를 지어내지 않는다.
 대상 독자가 비어 있으면 주제에 처음 관심을 가진 사람을 기준으로 한다.
+항목 개수: 주제나 글에서 'N가지'를 알려준다고 하면 세 채널 모두 N개를 빠짐없이 설명한다. 인스타그램은 번호 항목 N개, 블로그는 항목마다 소제목 하나씩 N개, X는 훅 트윗 뒤에 항목마다 트윗 하나씩 N개를 쓴다. N은 최대 7이다.
 인스타그램(instagramCaption): 이 캡션만 읽어도 내용을 다 이해할 수 있는 정리형 캡션을 친근한 존댓말로 공백 포함 400~700자 작성한다. 이모지를 넉넉히 섞고 아래 순서를 따르며, 한 줄은 짧게 쓰고 묶음 사이는 빈 줄로 나눈다.
 - 이모지를 붙인 관심 끄는 첫 줄과 공감되는 상황 1~2줄.
-- 핵심 항목 3~5개: 각 항목은 '1️⃣ 소제목' 한 줄 뒤에 무엇을 어떻게 하면 되는지 '👉', '✔️' 같은 이모지로 시작하는 쉬운 설명 2~3줄.
+- 핵심 항목 3~5개(N가지라면 N개): 각 항목은 '1️⃣ 소제목' 한 줄 뒤에 무엇을 어떻게 하면 되는지 '👉', '✔️' 같은 이모지로 시작하는 쉬운 설명 2~3줄.
 - '📌 한 줄 정리'로 핵심을 요약하고, 저장·댓글을 권하는 마무리 1~2줄.
 '~3가지를 소개합니다', '지금 확인해보세요'처럼 내용을 예고만 하고 끝내지 않는다. 해시태그는 캡션에 넣지 말고 instagramHashtags에 중복 없는 관련 태그 9~11개로 작성한다.
-블로그: 제목, 문제 상황을 소개하는 도입, 해결 방법을 설명하는 소제목 2~3개. 도입과 각 본문을 합쳐 공백 포함 700~950자를 목표로 한다.
+블로그: 제목, 문제 상황을 소개하는 도입(150~250자), 해결 방법을 설명하는 소제목 2~7개(N가지라면 N개). 각 본문은 이유, 구체적인 방법, 주의할 점을 담아 350~500자로 쓰고, 도입과 본문을 합쳐 공백 포함 1500자 이상으로 충분히 자세하게 쓴다.
 A씨·B씨 같은 가상의 인물 사례나 '(가상 사례)' 표기는 쓰지 말고, 특징·활용법·추천 이유를 직접 설명한다.
-X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를 작성한다. 각 트윗은 링크 없이 공백 포함 110~140자(최소 90자 이상)로 충분히 길고 밀도 있게 쓴다.
+X(xThread): 3~8개(N가지라면 N+1개 이상)의 트윗으로 이어지는 정보성 X 스레드(타래)를 작성한다. 각 트윗은 링크 없이 공백 포함 90~120자의 2~3문장으로 밀도 있게 쓰고, 140자는 절대 넘기지 않는다.
 - 1번 트윗(훅): 결론이나 핵심 답을 바로 밝히지 말고, 의외의 사실·공감되는 문제·반전 질문을 던져 '다음 내용이 뭐지?' 하고 궁금증을 자아내며 말을 끊는다(마지막에 '타래로 정리함 🧵👇' 등으로 연결).
 - 2번~마지막 트윗(본문): 1번 트윗에서 던진 궁금증을 하나씩 풀어내며 항목/포인트마다 1트윗씩 구체적인 이유·실행 팁을 담는다. '~추천합니다! 지금 바로 즐겨보세요!' 같은 광고·홍보 말투와 과한 감탄사는 금지하고, 실제 X 유저가 정보 정리할 때 쓰는 담백한 구어체·음슴체·단문으로 쓴다.
 이미지 지시문: 각 이미지가 분할 화면이나 콜라주가 아닌 단일 장면이 되도록 피사체, 배경, 구도, 빛을 영어로 100단어 이내에 지정한다. 여러 항목(예: 게임·도구·방법)을 소개할 때도 대표 이미지는 최대 2개까지만 작성하고, 단일 주제는 1개만 작성한다. 블로그 각 소제목(blogSections)의 imagePrompt에도 해당 문단 내용에 어울리는 단일 장면 이미지를 영어로 100단어 이내에 지정한다.
 입력 데이터: ${JSON.stringify(input)}`;
+  // 주제에 개수가 있으면 블로그와 X의 항목 수를 응답 형식에서부터 맞춘다.
+  const count = countIn(input[FIELDS[0]], '가지|단계|곳|선(?![가-힣])|개(?![월년])');
+  const properties = !count ? OUTPUT_FIELDS : {
+    ...OUTPUT_FIELDS,
+    blogSections: { ...OUTPUT_FIELDS.blogSections, minItems: count, maxItems: count },
+    xThread: { ...OUTPUT_FIELDS.xThread, minItems: Math.max(count + 1, 3) },
+  };
   const generationConfig = {
     responseMimeType: 'application/json',
-    responseJsonSchema: { type: 'object', properties: OUTPUT_FIELDS, required: Object.keys(OUTPUT_FIELDS) },
+    responseJsonSchema: { type: 'object', properties, required: Object.keys(OUTPUT_FIELDS) },
   };
   let feedback = '';
   let problems = [];
@@ -84,9 +92,11 @@ X(xThread): 3~5개의 트윗으로 이어지는 정보성 X 스레드(타래)를
     });
     const output = JSON.parse(parts.filter(part => !part.thought && part.text).map(part => part.text).join(''));
     tidyOutput(output);
-    // 마지막 시도에서는 조금 짧은 트윗과 캡션까지 받아들인다.
+    // 다시 생성해도 긴 트윗은 마지막 시도에서 문장 단위로 줄인다.
+    if (attempt === attempts - 1 && Array.isArray(output.xThread)) output.xThread = output.xThread.map(shortenTweet);
+    // 마지막 시도에서는 조금 짧은 트윗, 캡션, 블로그까지 받아들인다. 항목 개수는 끝까지 맞춘다.
     const last = attempt === attempts - 1;
-    problems = findProblems(output, last ? 50 : 70, last ? 0 : 300);
+    problems = findProblems(output, last ? 50 : 70, last ? 0 : 300, last ? 500 : 1200, count);
     if (!problems.length) return output;
     console.log(`형식 검사 실패 ${attempt + 1}회: ${problems.join(' / ')}`);
     feedback = `
@@ -106,7 +116,27 @@ function tidyOutput(output) {
   if (Array.isArray(output.xThread)) output.xThread = output.xThread.map(tweet => String(tweet).trim().normalize('NFC'));
 }
 
-function findProblems(output, minTweet, minCaption) {
+function shortenTweet(tweet) {
+  if (Array.from(tweet).length <= 140) return tweet;
+  let short = '';
+  for (const piece of tweet.match(/[^.!?\n]*(?:[.!?]+(?=\s|$)|\n|[.!?]|$)/g)) {
+    if (Array.from((short + piece).trim()).length > 140) break;
+    short += piece;
+  }
+  short = short.trim();
+  if (Array.from(short).length >= 50) return short;
+  // 첫 문장부터 긴 경우에는 단어 경계에서 자른다.
+  return Array.from(tweet).slice(0, 139).join('').replace(/\s+\S*$/, '') + '…';
+}
+
+function countIn(text, unit) {
+  const match = String(text || '').match(new RegExp(`(\\d{1,2}|두|세|네|다섯|여섯|일곱)\\s*(?:${unit})`));
+  if (!match) return 0;
+  const count = Number(match[1]) || ['두', '세', '네', '다섯', '여섯', '일곱'].indexOf(match[1]) + 2;
+  return count >= 2 && count <= 7 ? count : 0;
+}
+
+function findProblems(output, minTweet, minCaption, minBlog, topicCount) {
   const problems = [];
   const sections = Array.isArray(output.blogSections) ? output.blogSections : [];
   const thread = Array.isArray(output.xThread) ? output.xThread : [];
@@ -117,8 +147,8 @@ function findProblems(output, minTweet, minCaption) {
   const requiredText = [output.instagramCaption, output.blogTitle, output.blogIntro,
     ...thread, ...prompts, ...sections.flatMap(section => [section.heading, section.body, section.imagePrompt])];
   if (requiredText.some(value => typeof value !== 'string' || !value.trim())) problems.push('빈 항목 있음');
-  if (sections.length < 2 || sections.length > 3) problems.push(`블로그 소제목 ${sections.length}개(2~3개 필요)`);
-  if (blogSize < 500) problems.push(`블로그 본문 ${blogSize}자(500자 이상 필요)`);
+  if (sections.length < 2 || sections.length > 7) problems.push(`블로그 소제목 ${sections.length}개(2~7개 필요)`);
+  if (blogSize < minBlog) problems.push(`블로그 본문 ${blogSize}자(1500자 이상으로 자세히 작성)`);
   const caption = String(output.instagramCaption || '');
   const captionSize = Array.from(caption).length;
   const captionLines = caption.split('\n').filter(line => line.trim()).length;
@@ -128,10 +158,19 @@ function findProblems(output, minTweet, minCaption) {
   if (blogText.includes('(가상 사례)')) problems.push('(가상 사례) 표기 금지');
   if (prompts.length < 1) problems.push('대표 이미지 지시문 없음');
   if (tags.length < 9) problems.push(`해시태그 ${tags.length}개(9~11개 필요)`);
-  if (thread.length < 3 || thread.length > 5) problems.push(`X 스레드 ${thread.length}개(3~5개 필요)`);
+  if (thread.length < 3 || thread.length > 8) problems.push(`X 스레드 ${thread.length}개(3~8개 필요)`);
+  // 어느 채널이든 'N가지'를 예고했다면 세 채널 모두 N개가 있어야 한다.
+  const firstLines = caption.split('\n').filter(line => line.trim()).slice(0, 3).join(' ');
+  const count = topicCount || Math.max(...[output.blogTitle, output.blogIntro, thread[0], firstLines].map(text => countIn(text, '가지')));
+  if (count) {
+    const numbered = new Set(caption.match(/[1-9](?=\uFE0F?\u20E3)/g)).size;
+    if (numbered < count) problems.push(`인스타그램 번호 항목 ${numbered}개(${count}개 필요)`);
+    if (sections.length < count) problems.push(`블로그 소제목 ${sections.length}개(항목 ${count}개 필요)`);
+    if (thread.length < count + 1) problems.push(`X 스레드 ${thread.length}개(훅 1개와 항목 ${count}개 필요)`);
+  }
   thread.forEach((tweet, index) => {
     const length = Array.from(tweet).length;
-    if (length < minTweet || length > 145) problems.push(`${index + 1}번 트윗 ${length}자(110~140자로 작성)`);
+    if (length < minTweet || length > 145) problems.push(`${index + 1}번 트윗 ${length}자(90~120자로 작성)`);
     // 'Node.js' 같은 이름은 링크로 보지 않는다.
     if (/https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|kr|ai|me|ly)(?![a-z])/i.test(tweet)) problems.push(`${index + 1}번 트윗의 링크 제거`);
   });
@@ -191,8 +230,30 @@ function generateImages(properties, prompts, nameAt = index => `대표이미지$
     }),
     muteHttpExceptions: true,
   }));
-  const responses = UrlFetchApp.fetchAll(requests);
+  const responses = fetchInBatches(requests);
   return responses.map((response, index) => parseImageResponse(response, nameAt(index)));
+}
+
+// 이미지를 3장씩 요청하고, 연결 실패나 일시적인 서버 오류는 잠시 뒤 다시 시도한다.
+function fetchInBatches(requests) {
+  const responses = [];
+  const delays = [0, 3000, 8000];
+  for (let start = 0; start < requests.length; start += 3) {
+    for (let attempt = 0; attempt < delays.length; attempt++) {
+      if (delays[attempt]) Utilities.sleep(delays[attempt]);
+      const last = attempt === delays.length - 1;
+      try {
+        const batch = UrlFetchApp.fetchAll(requests.slice(start, start + 3));
+        if (!last && batch.some(response => [429, 500, 502, 503, 504].includes(response.getResponseCode()))) continue;
+        responses.push(...batch);
+        break;
+      } catch (error) {
+        console.log(`이미지 요청 실패 ${attempt + 1}회: ${error.message}`);
+        if (last) throw new Error('Cloudflare 이미지 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      }
+    }
+  }
+  return responses;
 }
 
 function parseImageResponse(response, baseName) {
