@@ -6,9 +6,9 @@
 
 | 버전 | Blueprint 파일 | 흐름 |
 | --- | --- | --- |
-| **통합 (전체 연결)** | [Make_통합워크플로우.blueprint.json](Make_통합워크플로우.blueprint.json) ([노드 캔버스 보기](Make_노드캔버스.html)) | HTML Webhook + Google Forms → Gemini → JSON Parse → Cloudflare FLUX.1 schnell → Router → Google Docs + Notion + Webhook Response |
-| **v1** | [Make_워크플로우(v1).blueprint.json](Make_워크플로우%28v1%29.blueprint.json) | Google Forms → HTTP(Gemini) → JSON Parse → HTTP(Cloudflare FLUX.1 schnell) → Google Docs |
-| **v2** | [Make_워크플로우(v2).blueprint.json](Make_워크플로우%28v2%29.blueprint.json) | Custom Webhook(HTML 스튜디오) → HTTP(Gemini) → JSON Parse → HTTP(Cloudflare FLUX.1 schnell) → Google Docs → Notion → Webhook Response |
+| **통합 (전체 연결)** | [Make_통합워크플로우.blueprint.json](Make_통합워크플로우.blueprint.json) ([노드 캔버스 보기](Make_노드캔버스.html)) | HTML Webhook → Router(시연 암호 검증) → GeekNews RSS → Gemini → JSON Parse → Cloudflare(대표 이미지) → Iterator(소제목) → Cloudflare(문단 이미지) → Aggregator → Google Docs → Notion → Webhook Response |
+| **v1** | [Make_워크플로우(v1).blueprint.json](Make_워크플로우%28v1%29.blueprint.json) | Google Forms → Gemini → JSON Parse → Cloudflare(대표 이미지) → Iterator → Cloudflare(문단 이미지) → Aggregator → Google Docs |
+| **v2** | [Make_워크플로우(v2).blueprint.json](Make_워크플로우%28v2%29.blueprint.json) | Custom Webhook(HTML) → Router(암호 검증) → GeekNews RSS → Gemini → JSON Parse → Cloudflare(대표+문단 이미지) → Google Docs → Notion → Webhook Response |
 
 ## 2. Make.com에서 가져오기 (Import)
 
