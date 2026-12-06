@@ -6,6 +6,7 @@
 
 | 버전 | Blueprint 파일 | 흐름 |
 | --- | --- | --- |
+| **통합 (전체 연결)** | [Make_통합워크플로우.blueprint.json](Make_통합워크플로우.blueprint.json) ([노드 캔버스 보기](Make_노드캔버스.html)) | HTML Webhook + Google Forms → Gemini → JSON Parse → Cloudflare FLUX.1 schnell → Router → Google Docs + Notion + Webhook Response |
 | **v.코랩 전** | [Make_워크플로우(v.코랩 전).blueprint.json](Make_워크플로우%28v.코랩%20전%29.blueprint.json) | Google Forms → HTTP(Gemini) → JSON Parse → HTTP(Cloudflare FLUX.1 schnell) → Google Docs |
 | **v.코랩 후** | [Make_워크플로우(v.코랩 후).blueprint.json](Make_워크플로우%28v.코랩%20후%29.blueprint.json) | Custom Webhook(HTML 스튜디오) → HTTP(Gemini) → JSON Parse → HTTP(Cloudflare FLUX.1 schnell) → Google Docs → Notion → Webhook Response |
 

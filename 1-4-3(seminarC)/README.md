@@ -57,7 +57,7 @@ Google Forms에 주제를 제출하면 Apps Script가 Gemini의 글 세 편과 C
 | --- | --- |
 | 자동화 워크플로우 (v.코랩 전) | [설명(MD)](워크플로우설명%28v.코랩%20전%29.md) ([PDF](워크플로우설명%28v.코랩%20전%29.pdf)) · [구조도(PNG)](워크플로우%20구조/워크플로우구조%28v.코랩%20전%29.png) · [구조도(HTML)](워크플로우%20구조/워크플로우구조%28v.코랩%20전%29.html) · [실행 화면](워크플로우실행%28v.코랩%20전%29.png) · [Apps Script](워크플로우%28v.코랩%20전%29.gs) |
 | 자동화 워크플로우 (v.코랩 후) | [설명(MD)](워크플로우설명%28v.코랩%20후%29.md) · [구조도(HTML)](워크플로우%20구조/워크플로우구조%28v.코랩%20후%29.html) · [Apps Script](워크플로우%28v.코랩%20후%29.gs) · [스튜디오](studio%28v.코랩%20후%29.html) |
-| Make.com 블루프린트 | [연결 가이드](make/Make_연결가이드.md) · [v.코랩 전 Blueprint](make/Make_워크플로우(v.코랩%20전).blueprint.json) · [v.코랩 후 Blueprint](make/Make_워크플로우(v.코랩%20후).blueprint.json) |
+| Make.com 블루프린트 | [노드 캔버스(HTML)](make/Make_노드캔버스.html) · [통합 Blueprint](make/Make_통합워크플로우.blueprint.json) · [연결 가이드](make/Make_연결가이드.md) · [v.코랩 전 Blueprint](make/Make_워크플로우(v.코랩%20전).blueprint.json) · [v.코랩 후 Blueprint](make/Make_워크플로우(v.코랩%20후).blueprint.json) |
 | 플랫폼별 콘텐츠 | [인스타그램](결과물/인스타그램.md) ([HTML](결과물/인스타그램.html)) · [블로그](결과물/블로그.md) ([HTML](결과물/블로그.html)) · [X](결과물/X_트위터.md) ([HTML](결과물/X_트위터.html)) · [대표 이미지](결과물/대표이미지.png) |
 | 협업 도구 | [Google Docs 보기](https://docs.google.com/document/d/17HxyX8WYCViOM6MifYgwlGeda-TDyoBOa0-aR393CeQ/preview) · [협업 페이지 캡처](결과물/협업도구페이지.png) |
 | 프롬프트 설계 | [템플릿과 초안·수정·최종 기록](프롬프트템플릿.md) ([PDF](프롬프트템플릿.pdf)) |

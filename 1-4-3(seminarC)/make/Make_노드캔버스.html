@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make.com 스타일 · 세미나 C 통합 자동화 노드 페이지</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --grid: #dde2ee;
+    --panel: #ffffff;
+    --border: #dce1ec;
+    --ink: #162038;
+    --sub: #5b6884;
+    --purple: #6d28d9;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --orange: #ea580c;
+    --dark: #111827;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow: hidden; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); z-index: 10;
+  }
+  .title-wrap h1 { margin: 0; font-size: 18px; }
+  .title-wrap p { margin: 2px 0 0; font-size: 12.5px; color: var(--sub); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg { display: inline-flex; background: #eef1f7; padding: 3px; border-radius: 10px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font: inherit;
+    font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer;
+  }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--ink); padding: 7px 13px;
+    border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  .btn.primary { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .workspace { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 260px; } }
+  .canvas-wrap {
+    position: relative; overflow: auto;
+    background-image: radial-gradient(var(--grid) 1.4px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+  .canvas { position: relative; width: 1420px; height: 620px; margin: 20px; }
+  svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  path.wire { fill: none; stroke: #94a3b8; stroke-width: 3; stroke-linecap: round; transition: stroke .25s, stroke-width .25s; }
+  path.wire.active { stroke: var(--purple); stroke-width: 4.5; stroke-dasharray: 8 6; animation: dash .7s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -14; } }
+  .node {
+    position: absolute; width: 120px; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; user-select: none;
+  }
+  .circle {
+    width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #fff; background: var(--c, var(--blue));
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .14), 0 0 0 4px #fff;
+    transition: transform .18s, box-shadow .18s; position: relative;
+  }
+  .node:hover .circle { transform: scale(1.06); }
+  .node.selected .circle { box-shadow: 0 10px 24px rgba(109, 40, 217, .28), 0 0 0 4px #fff, 0 0 0 7px var(--purple); }
+  .node.running .circle { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #10b981; transform: scale(1.08); }
+  .badge-num {
+    position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%;
+    background: #111827; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #fff;
+  }
+  .n-title { margin-top: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+  .n-sub { margin-top: 2px; font-size: 11px; color: var(--sub); }
+  aside {
+    background: var(--panel); border-left: 1px solid var(--border); padding: 18px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  aside h2 { margin: 0; font-size: 16px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #ede9fe; color: var(--purple); width: fit-content; }
+  .box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55; }
+  .box b { display: block; font-size: 11.5px; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #1e293b; }
+  .status-bar { font-size: 12.5px; color: var(--teal); font-weight: 700; min-height: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <h1>Make.com 스타일 통합 자동화 노드 페이지</h1>
+    <p>구글 폼 · HTML 스튜디오 · Gemini · 이미지 생성 API · 구글 독스 · 노션 연결 구조</p>
+  </div>
+  <div class="toolbar">
+    <div class="seg" role="tablist" aria-label="버전 선택">
+      <button type="button" class="active" data-mode="all">통합 (전체)</button>
+      <button type="button" data-mode="before">v.코랩 전</button>
+      <button type="button" data-mode="after">v.코랩 후</button>
+    </div>
+    <button type="button" class="btn primary" id="runSim">▶ 흐름 시연 실행</button>
+    <a class="btn" id="dlBlueprint" href="Make_통합워크플로우.blueprint.json" download>⬇ Blueprint JSON</a>
+    <a class="btn" href="../index.html">← 허브로</a>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="canvas-wrap">
+    <div class="canvas" id="canvas">
+      <svg class="wires" id="wires"></svg>
+    </div>
+  </div>
+  <aside id="inspector">
+    <span class="pill" id="iModule">모듈 선택</span>
+    <h2 id="iTitle">노드를 클릭하세요</h2>
+    <div class="status-bar" id="simStatus"></div>
+    <div class="box"><b>역할</b><span id="iDesc">캔버스의 원형 노드를 클릭하면 연결 정보와 Make.com 모듈 설정을 확인할 수 있습니다.</span></div>
+    <div class="box"><b>입력 / 전달 데이터</b><pre id="iIO">-</pre></div>
+    <div class="box"><b>API / Make 설정</b><pre id="iConfig">-</pre></div>
+  </aside>
+</div>
+
+<script>
+const NODES = [
+  { id: 1, modes: ['all', 'after'], x: 110, y: 170, color: '#0d9488', icon: '🌐', title: 'HTML 스튜디오', sub: 'Custom Webhook',
+    module: 'gateway:CustomWebHook', desc: 'studio(v.코랩 후).html에서 주제·대상독자·참고정보(또는 GeekNews 기사)와 시연 암호를 JSON으로 전송합니다.',
+    io: '입력: { passcode, newsId, answers: { 주제, 대상 독자, 참고 정보 } }',
+    config: 'Make 모듈: Webhooks → Custom webhook\n또는 Apps Script doPost() / Docker /api' },
+  { id: 2, modes: ['all', 'before'], x: 110, y: 390, color: '#7c3aed', icon: '📝', title: 'Google Forms', sub: 'Watch Responses',
+    module: 'google-forms:watchResponses', desc: 'v.코랩 전 기본 입력 경로입니다. 구글 폼에 주제를 제출하면 트리거가 실행됩니다.',
+    io: '출력: answers["주제"], answers["대상 독자"], answers["참고 정보"]',
+    config: 'Make 모듈: Google Forms → Watch Responses\nApps Script: generateOnSubmit(event)' },
+  { id: 3, modes: ['all', 'before', 'after'], x: 350, y: 280, color: '#2563eb', icon: '✨', title: 'Gemini API', sub: '글 · 프롬프트 생성',
+    module: 'http:ActionSendData', desc: '인스타그램 캡션/해시태그, 블로그 제목·본문, X 스레드, 이미지 영어 프롬프트를 JSON 스키마로 생성합니다.',
+    io: '출력: candidates[0].content.parts[0].text (JSON)',
+    config: 'POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent\n헤더: Content-Type: application/json' },
+  { id: 4, modes: ['all', 'before', 'after'], x: 580, y: 280, color: '#475569', icon: '{ }', title: 'JSON Parse', sub: '형식 파싱 · 검증',
+    module: 'json:ParseJSON', desc: 'Gemini가 반환한 JSON 문자열을 인스타그램·블로그·X·imagePrompts 필드로 분리합니다.',
+    io: '출력: instagramCaption, instagramHashtags, blogTitle, blogSections, xThread, imagePrompts',
+    config: 'Make 모듈: JSON → Parse JSON\n입력 매핑: {{3.data.candidates[1].content.parts[1].text}}' },
+  { id: 5, modes: ['all', 'before', 'after'], x: 810, y: 280, color: '#ea580c', icon: '🎨', title: 'Cloudflare AI', sub: 'FLUX.1 schnell',
+    module: 'http:ActionSendData', desc: 'imagePrompts를 받아 1024×1024 대표 이미지(및 블로그 문단별 이미지)를 생성합니다.',
+    io: '입력: prompt, steps: 4 → 출력: PNG/JPEG 바이너리',
+    config: 'POST https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell\nAuthorization: Bearer {CLOUDFLARE_API_TOKEN}' },
+  { id: 6, modes: ['all', 'after'], x: 1030, y: 280, color: '#0f172a', icon: '⑂', title: 'Router', sub: '병렬 분기 저장',
+    module: 'builtin:BasicRouter', desc: '생성된 글과 이미지를 Google Docs 저장, Notion 페이지 저장, HTML 결과 응답으로 동시에 분기합니다.',
+    io: '분기 1: Google Docs / 분기 2: Notion / 분기 3: HTML 응답',
+    config: 'Make 모듈: Flow Control → Router' },
+  { id: 7, modes: ['all', 'before', 'after'], x: 1270, y: 130, color: '#1d4ed8', icon: '📄', title: 'Google Docs', sub: '문서 생성 · 저장',
+    module: 'google-docs:createDocument', desc: '프로젝트 개요, 작업 과정, 대표 이미지, 채널별 글을 Google Drive 지정 폴더의 Docs 문서로 저장합니다.',
+    io: '출력: docUrl (https://docs.google.com/document/d/...)',
+    config: 'Make 모듈: Google Docs → Create a Document\nApps Script: OUTPUT_FOLDER_ID' },
+  { id: 8, modes: ['all', 'after'], x: 1270, y: 280, color: '#111827', icon: '📓', title: 'Notion', sub: '페이지 · DB 저장',
+    module: 'notion:CreateAPage', desc: 'Notion 데이터베이스 또는 페이지에 플랫폼별 텍스트와 Google Docs 원본 링크를 새 페이지로 저장합니다.',
+    io: '출력: notionUrl (https://www.notion.so/...)',
+    config: 'Make 모듈: Notion → Create a Database Item / Page\nApps Script: NOTION_TOKEN, NOTION_PARENT_ID' },
+  { id: 9, modes: ['all', 'after'], x: 1270, y: 430, color: '#0d9488', icon: '↩', title: 'HTML 응답', sub: 'Webhook Response',
+    module: 'gateway:WebhookRespond', desc: '생성 결과와 이미지, Google Docs·Notion 바로가기 링크를 studio(v.코랩 후).html 화면에 반환합니다.',
+    io: '출력: { result, imageUrls, docUrl, notionUrl }',
+    config: 'Make 모듈: Webhooks → Webhook response (HTTP 200 JSON)' }
+];
+
+const EDGES = [
+  { from: 1, to: 3, modes: ['all', 'after'] },
+  { from: 2, to: 3, modes: ['all', 'before'] },
+  { from: 3, to: 4, modes: ['all', 'before', 'after'] },
+  { from: 4, to: 5, modes: ['all', 'before', 'after'] },
+  { from: 5, to: 6, modes: ['all', 'after'] },
+  { from: 5, to: 7, modes: ['before'] },
+  { from: 6, to: 7, modes: ['all', 'after'] },
+  { from: 6, to: 8, modes: ['all', 'after'] },
+  { from: 6, to: 9, modes: ['all', 'after'] }
+];
+
+let mode = 'all';
+let selectedId = 1;
+const $ = id => document.getElementById(id);
+
+function selectNode(id) {
+  selectedId = id;
+  const n = NODES.find(x => x.id === id);
+  if (!n) return;
+  $('iModule').textContent = n.module;
+  $('iTitle').textContent = `${n.id}. ${n.title} (${n.sub})`;
+  $('iDesc').textContent = n.desc;
+  $('iIO').textContent = n.io;
+  $('iConfig').textContent = n.config;
+  document.querySelectorAll('.node').forEach(el => el.classList.toggle('selected', Number(el.dataset.id) === id));
+}
+
+function render() {
+  const canvas = $('canvas');
+  const wires = $('wires');
+  canvas.querySelectorAll('.node').forEach(n => n.remove());
+  wires.replaceChildren();
+
+  const visibleNodes = NODES.filter(n => n.modes.includes(mode));
+  const visibleEdges = EDGES.filter(e => e.modes.includes(mode));
+
+  visibleEdges.forEach(e => {
+    const a = visibleNodes.find(n => n.id === e.from);
+    const b = visibleNodes.find(n => n.id === e.to);
+    if (!a || !b) return;
+    const dx = (b.x - a.x) * 0.5;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`);
+    path.setAttribute('class', 'wire');
+    path.dataset.from = e.from;
+    path.dataset.to = e.to;
+    wires.appendChild(path);
+  });
+
+  visibleNodes.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node' + (n.id === selectedId ? ' selected' : '');
+    el.dataset.id = n.id;
+    el.style.left = `${n.x}px`;
+    el.style.top = `${n.y}px`;
+    el.innerHTML = `<div class="circle" style="--c:${n.color}">${n.icon}<span class="badge-num">${n.id}</span></div><div class="n-title">${n.title}</div><div class="n-sub">${n.sub}</div>`;
+    el.onclick = () => selectNode(n.id);
+    canvas.appendChild(el);
+  });
+
+  const dl = $('dlBlueprint');
+  dl.href = mode === 'before' ? 'Make_워크플로우(v.코랩 전).blueprint.json' : (mode === 'after' ? 'Make_워크플로우(v.코랩 후).blueprint.json' : 'Make_통합워크플로우.blueprint.json');
+  if (!visibleNodes.some(n => n.id === selectedId) && visibleNodes[0]) selectNode(visibleNodes[0].id);
+}
+
+document.querySelectorAll('.seg button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    render();
+  };
+});
+
+$('runSim').onclick = async () => {
+  const order = mode === 'before' ? [2, 3, 4, 5, 7] : (mode === 'after' ? [1, 3, 4, 5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  $('runSim').disabled = true;
+  document.querySelectorAll('.wire').forEach(w => w.classList.add('active'));
+  for (const id of order) {
+    const el = document.querySelector(`.node[data-id="${id}"]`);
+    if (!el) continue;
+    selectNode(id);
+    el.classList.add('running');
+    $('simStatus').textContent = `실행 중: ${NODES.find(n => n.id === id).title}…`;
+    await new Promise(r => setTimeout(r, 550));
+    el.classList.remove('running');
+  }
+  document.querySelectorAll('.wire').forEach(w => w.classList.remove('active'));
+  $('simStatus').textContent = '완료: Google Docs · Notion · HTML 응답까지 연결 확인';
+  $('runSim').disabled = false;
+};
+
+render();
+selectNode(1);
+</script>
+</body>
+</html>
