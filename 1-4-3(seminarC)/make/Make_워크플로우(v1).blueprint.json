@@ -7,22 +7,26 @@
       "version": 1,
       "parameters": {},
       "mapper": { "limit": 1 },
-      "metadata": { "designer": { "x": 0, "y": 0 } }
+      "metadata": { "designer": { "x": 0, "y": 0, "name": "Google Forms 제출" } }
     },
     {
       "id": 2,
-      "module": "http:ActionSendData",
-      "version": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
       "parameters": { "handleErrors": true },
       "mapper": {
         "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={{YOUR_GEMINI_API_KEY}}",
         "method": "post",
-        "headers": [{ "name": "Content-Type", "value": "application/json" }],
-        "bodyType": "raw",
-        "contentType": "application/json",
-        "data": "{\"contents\":[{\"parts\":[{\"text\":\"같은 핵심 메시지를 한국어로 세 플랫폼에 맞춰 작성한다. 제공된 참고 정보에 없는 통계·인용·가상 사례를 지어내지 않는다.\\n주제: {{1.answers.`주제`}}\\n대상 독자: {{1.answers.`대상 독자`}}\\n참고 정보: {{1.answers.`참고 정보`}}\\n출력 JSON 키: instagramCaption, instagramHashtags(9~11개), blogTitle, blogIntro, blogSections([{heading, body, imagePrompt}], 2~7개), xThread(3~8트윗), imagePrompts(1~2개).\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"temperature\":0.6}}"
+        "timeout": "60",
+        "contentType": "json",
+        "inputMethod": "raw",
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "bodyContent": "{\"contents\":[{\"parts\":[{\"text\":\"같은 핵심 메시지를 한국어로 세 플랫폼에 맞춰 작성한다. 제공된 참고 정보에 없는 통계·인용·가상 사례를 지어내지 않는다.\\n주제: {{1.answers.`주제`}}\\n대상 독자: {{1.answers.`대상 독자`}}\\n참고 정보: {{1.answers.`참고 정보`}}\\n출력 JSON 키: instagramCaption, instagramHashtags(9~11개), blogTitle, blogIntro, blogSections([{heading, body, imagePrompt}], 2~7개), xThread(3~8트윗), imagePrompts(1~2개).\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"temperature\":0.6}}"
       },
-      "metadata": { "designer": { "x": 280, "y": 0 } }
+      "metadata": { "designer": { "x": 260, "y": 0, "name": "Gemini 글·프롬프트 생성" } }
     },
     {
       "id": 3,
@@ -32,25 +36,29 @@
       "mapper": {
         "json": "{{2.data.candidates[1].content.parts[1].text}}"
       },
-      "metadata": { "designer": { "x": 560, "y": 0 } }
+      "metadata": { "designer": { "x": 520, "y": 0, "name": "생성 결과 JSON 파싱" } }
     },
     {
       "id": 4,
-      "module": "http:ActionSendData",
-      "version": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
       "parameters": { "handleErrors": true },
       "mapper": {
         "url": "https://api.cloudflare.com/client/v4/accounts/{{YOUR_CLOUDFLARE_ACCOUNT_ID}}/ai/run/@cf/black-forest-labs/flux-1-schnell",
         "method": "post",
+        "timeout": "40",
         "headers": [
-          { "name": "Authorization", "value": "Bearer {{YOUR_CLOUDFLARE_API_TOKEN}}" },
-          { "name": "Content-Type", "value": "application/json" }
+          { "name": "Authorization", "value": "Bearer {{YOUR_CLOUDFLARE_API_TOKEN}}" }
         ],
-        "bodyType": "raw",
-        "contentType": "application/json",
-        "data": "{\"prompt\":\"{{3.imagePrompts[1]}}, Single cohesive scene, no split screen, no collage, no text, no watermark.\",\"steps\":4}"
+        "contentType": "json",
+        "inputMethod": "raw",
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "bodyContent": "{\"prompt\":\"{{3.imagePrompts[1]}}, Single cohesive scene, no split screen, no collage, no text, no watermark.\",\"steps\":4}"
       },
-      "metadata": { "designer": { "x": 840, "y": 0 } }
+      "metadata": { "designer": { "x": 520, "y": 220, "name": "Cloudflare 대표 이미지" } }
     },
     {
       "id": 5,
@@ -60,25 +68,29 @@
       "mapper": {
         "array": "{{3.blogSections}}"
       },
-      "metadata": { "designer": { "x": 1120, "y": 0 } }
+      "metadata": { "designer": { "x": 780, "y": 220, "name": "블로그 소제목 반복" } }
     },
     {
       "id": 6,
-      "module": "http:ActionSendData",
-      "version": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
       "parameters": { "handleErrors": true },
       "mapper": {
         "url": "https://api.cloudflare.com/client/v4/accounts/{{YOUR_CLOUDFLARE_ACCOUNT_ID}}/ai/run/@cf/black-forest-labs/flux-1-schnell",
         "method": "post",
+        "timeout": "40",
         "headers": [
-          { "name": "Authorization", "value": "Bearer {{YOUR_CLOUDFLARE_API_TOKEN}}" },
-          { "name": "Content-Type", "value": "application/json" }
+          { "name": "Authorization", "value": "Bearer {{YOUR_CLOUDFLARE_API_TOKEN}}" }
         ],
-        "bodyType": "raw",
-        "contentType": "application/json",
-        "data": "{\"prompt\":\"{{5.imagePrompt}}, Single cohesive scene, no split screen, no collage, no text, no watermark.\",\"steps\":4}"
+        "contentType": "json",
+        "inputMethod": "raw",
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "bodyContent": "{\"prompt\":\"{{5.imagePrompt}}, Single cohesive scene, no split screen, no collage, no text, no watermark.\",\"steps\":4}"
       },
-      "metadata": { "designer": { "x": 1400, "y": 0 } }
+      "metadata": { "designer": { "x": 1040, "y": 220, "name": "Cloudflare 문단 이미지" } }
     },
     {
       "id": 7,
@@ -89,7 +101,7 @@
         "heading": "{{5.heading}}",
         "body": "{{5.body}}"
       },
-      "metadata": { "designer": { "x": 1680, "y": 0 } }
+      "metadata": { "designer": { "x": 1300, "y": 220, "name": "문단 이미지 취합" } }
     },
     {
       "id": 8,
@@ -100,7 +112,7 @@
         "name": "SNS 콘텐츠 · {{1.answers.`주제`}}",
         "content": "<h1>AI 기반 소셜 미디어 콘텐츠 자동 생성</h1><h2>인스타그램</h2><p>{{3.instagramCaption}}</p><p>{{join(3.instagramHashtags; \" \")}}</p><h2>블로그 · {{3.blogTitle}}</h2><p>{{3.blogIntro}}</p><h2>X 스레드</h2><p>{{join(3.xThread; \"<br>\")}}</p>"
       },
-      "metadata": { "designer": { "x": 1960, "y": 0 } }
+      "metadata": { "designer": { "x": 1300, "y": 0, "name": "Google Docs 저장" } }
     }
   ],
   "metadata": {
