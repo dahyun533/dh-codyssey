@@ -1,5 +1,5 @@
 {
-  "name": "세미나 C · SNS 콘텐츠 자동 생성 (v.코랩 후 · HTML Webhook → Docs + Notion)",
+  "name": "세미나 C · SNS 콘텐츠 자동 생성 (v2 · HTML Webhook → Docs + Notion)",
   "flow": [
     {
       "id": 1,

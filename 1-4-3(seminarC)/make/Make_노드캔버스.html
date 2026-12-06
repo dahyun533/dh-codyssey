@@ -91,8 +91,8 @@
   <div class="toolbar">
     <div class="seg" role="tablist" aria-label="버전 선택">
       <button type="button" class="active" data-mode="all">통합 (전체)</button>
-      <button type="button" data-mode="before">v.코랩 전</button>
-      <button type="button" data-mode="after">v.코랩 후</button>
+      <button type="button" data-mode="before">v1</button>
+      <button type="button" data-mode="after">v2</button>
     </div>
     <button type="button" class="btn primary" id="runSim">▶ 흐름 시연 실행</button>
     <a class="btn" id="dlBlueprint" href="Make_통합워크플로우.blueprint.json" download>⬇ Blueprint JSON</a>
@@ -119,11 +119,11 @@
 <script>
 const NODES = [
   { id: 1, modes: ['all', 'after'], x: 110, y: 170, color: '#0d9488', icon: '🌐', title: 'HTML 스튜디오', sub: 'Custom Webhook',
-    module: 'gateway:CustomWebHook', desc: 'studio(v.코랩 후).html에서 주제·대상독자·참고정보(또는 GeekNews 기사)와 시연 암호를 JSON으로 전송합니다.',
+    module: 'gateway:CustomWebHook', desc: 'studio(v2).html에서 주제·대상독자·참고정보(또는 GeekNews 기사)와 시연 암호를 JSON으로 전송합니다.',
     io: '입력: { passcode, newsId, answers: { 주제, 대상 독자, 참고 정보 } }',
     config: 'Make 모듈: Webhooks → Custom webhook\n또는 Apps Script doPost() / Docker /api' },
   { id: 2, modes: ['all', 'before'], x: 110, y: 390, color: '#7c3aed', icon: '📝', title: 'Google Forms', sub: 'Watch Responses',
-    module: 'google-forms:watchResponses', desc: 'v.코랩 전 기본 입력 경로입니다. 구글 폼에 주제를 제출하면 트리거가 실행됩니다.',
+    module: 'google-forms:watchResponses', desc: 'v1 기본 입력 경로입니다. 구글 폼에 주제를 제출하면 트리거가 실행됩니다.',
     io: '출력: answers["주제"], answers["대상 독자"], answers["참고 정보"]',
     config: 'Make 모듈: Google Forms → Watch Responses\nApps Script: generateOnSubmit(event)' },
   { id: 3, modes: ['all', 'before', 'after'], x: 350, y: 280, color: '#2563eb', icon: '✨', title: 'Gemini API', sub: '글 · 프롬프트 생성',
@@ -151,7 +151,7 @@ const NODES = [
     io: '출력: notionUrl (https://www.notion.so/...)',
     config: 'Make 모듈: Notion → Create a Database Item / Page\nApps Script: NOTION_TOKEN, NOTION_PARENT_ID' },
   { id: 9, modes: ['all', 'after'], x: 1270, y: 430, color: '#0d9488', icon: '↩', title: 'HTML 응답', sub: 'Webhook Response',
-    module: 'gateway:WebhookRespond', desc: '생성 결과와 이미지, Google Docs·Notion 바로가기 링크를 studio(v.코랩 후).html 화면에 반환합니다.',
+    module: 'gateway:WebhookRespond', desc: '생성 결과와 이미지, Google Docs·Notion 바로가기 링크를 studio(v2).html 화면에 반환합니다.',
     io: '출력: { result, imageUrls, docUrl, notionUrl }',
     config: 'Make 모듈: Webhooks → Webhook response (HTTP 200 JSON)' }
 ];
@@ -218,7 +218,7 @@ function render() {
   });
 
   const dl = $('dlBlueprint');
-  dl.href = mode === 'before' ? 'Make_워크플로우(v.코랩 전).blueprint.json' : (mode === 'after' ? 'Make_워크플로우(v.코랩 후).blueprint.json' : 'Make_통합워크플로우.blueprint.json');
+  dl.href = mode === 'before' ? 'Make_워크플로우(v1).blueprint.json' : (mode === 'after' ? 'Make_워크플로우(v2).blueprint.json' : 'Make_통합워크플로우.blueprint.json');
   if (!visibleNodes.some(n => n.id === selectedId) && visibleNodes[0]) selectNode(visibleNodes[0].id);
 }
 
