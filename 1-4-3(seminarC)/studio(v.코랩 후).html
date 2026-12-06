@@ -180,10 +180,13 @@ function attachImages(parent, imgs) {
     const save = el('a', label, dl); save.href = src; save.download = (imgs.length > 1 ? `대표이미지_${i + 1}.` : '대표이미지.') + ext;
   });
 }
-function render({ result: r, imageUrl, imageUrls, sectionImageUrls, docUrl }) {
+function render({ result: r, imageUrl, imageUrls, sectionImageUrls, docUrl, notionUrl, notionError }) {
   const out = $('result'); out.replaceChildren();
   const bar = el('div', '', out, 'bar'); el('h2', '완성됐어요 🎉', bar);
-  if (docUrl) { const a = el('a', 'Google Docs 열기 (소유자 계정) ↗', bar); a.href = docUrl; a.target = '_blank'; a.rel = 'noopener'; }
+  const links = el('div', '', bar); links.style.display = 'flex'; links.style.gap = '12px'; links.style.flexWrap = 'wrap';
+  if (docUrl) { const a = el('a', 'Google Docs 열기 (소유자 계정) ↗', links); a.href = docUrl; a.target = '_blank'; a.rel = 'noopener'; }
+  if (notionUrl) { const n = el('a', 'Notion 열기 ↗', links); n.href = notionUrl; n.target = '_blank'; n.rel = 'noopener'; }
+  if (notionError) { const w = el('small', `Notion 저장 실패: ${notionError}`, out); w.style.display = 'block'; w.style.color = '#b91c1c'; w.style.marginBottom = '10px'; }
   el('div', '', out, 'cols').id = 'cols';
   const tags = r.instagramHashtags.join(' ');
   const imgs = imageUrls?.length ? imageUrls : (imageUrl ? [imageUrl] : []);

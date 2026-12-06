@@ -1,0 +1,115 @@
+{
+  "name": "세미나 C · SNS 콘텐츠 자동 생성 (v.코랩 후 · HTML Webhook → Docs + Notion)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": { "maxResults": 1 },
+      "mapper": {},
+      "metadata": {
+        "designer": { "x": 0, "y": 0 }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": { "handleErrors": true },
+      "mapper": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={{YOUR_GEMINI_API_KEY}}",
+        "method": "post",
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"contents\":[{\"parts\":[{\"text\":\"주제: {{1.answers.`주제`}}\\n대상 독자: {{1.answers.`대상 독자`}}\\n참고 정보: {{1.answers.`참고 정보`}}\\n위 내용으로 인스타그램 캡션/해시태그, 블로그 제목/도입/소제목 본문, X 스레드, 대표 이미지 영어 프롬프트를 JSON으로 작성하세요.\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"temperature\":0.6}}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0 }
+      }
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{2.data.candidates[1].content.parts[1].text}}"
+      },
+      "metadata": {
+        "designer": { "x": 600, "y": 0 }
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": { "handleErrors": true },
+      "mapper": {
+        "url": "https://api.cloudflare.com/client/v4/accounts/{{YOUR_CLOUDFLARE_ACCOUNT_ID}}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        "method": "post",
+        "headers": [
+          { "name": "Authorization", "value": "Bearer {{YOUR_CLOUDFLARE_API_TOKEN}}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"prompt\":\"{{3.imagePrompts[1]}}, Single cohesive scene, no split screen, no collage, no text, no watermark.\",\"steps\":4}"
+      },
+      "metadata": {
+        "designer": { "x": 900, "y": 0 }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-docs:createDocument",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "SNS 콘텐츠 · {{1.answers.`주제`}}",
+        "content": "<h1>AI 기반 소셜 미디어 콘텐츠 자동 생성</h1><h2>인스타그램</h2><p>{{3.instagramCaption}}</p><h2>블로그 · {{3.blogTitle}}</h2><p>{{3.blogIntro}}</p><h2>X 스레드</h2><p>{{join(3.xThread; \"<br>\")}}</p>"
+      },
+      "metadata": {
+        "designer": { "x": 1200, "y": 0 }
+      }
+    },
+    {
+      "id": 6,
+      "module": "notion:CreateAPage",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "databaseId": "{{YOUR_NOTION_DATABASE_ID}}",
+        "title": "SNS 콘텐츠 · {{1.answers.`주제`}}",
+        "content": "Google Docs: https://docs.google.com/document/d/{{5.id}}/edit\n\n[인스타그램]\n{{3.instagramCaption}}\n\n[블로그] {{3.blogTitle}}\n{{3.blogIntro}}\n\n[X 스레드]\n{{join(3.xThread; \"\\n\")}}"
+      },
+      "metadata": {
+        "designer": { "x": 1500, "y": 0 }
+      }
+    },
+    {
+      "id": 7,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "status": 200,
+        "headers": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": "{\"result\":{{2.data.candidates[1].content.parts[1].text}},\"docUrl\":\"https://docs.google.com/document/d/{{5.id}}/edit\",\"notionUrl\":\"{{6.url}}\"}"
+      },
+      "metadata": {
+        "designer": { "x": 1800, "y": 0 }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}
