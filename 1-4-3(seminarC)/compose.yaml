@@ -1,9 +1,0 @@
-services:
-  sns-content:
-    build: .
-    image: sns-content-demo
-    ports:
-      - "8080:8080"
-    environment:
-      APPS_SCRIPT_URL: ${APPS_SCRIPT_URL:-https://script.google.com/macros/s/AKfycbzsHfV_a0glWVzjzPcNZxJdJn83V7BJJQAte2B5r_AZvhX6VfbZ74KCTILCpu8BpsqE7g/exec}
-    restart: unless-stopped
