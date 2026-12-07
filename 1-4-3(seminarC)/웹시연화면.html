@@ -13,6 +13,8 @@
   select{width:100%;padding:9px;border:1px solid #c5d0e0;border-radius:8px;font:inherit}
   .modes label{display:inline-block;margin-right:16px;cursor:pointer}.modes input{width:auto;margin-right:6px}
   [hidden]{display:none}
+  #suggestions button{margin:6px 6px 0 0;padding:8px 12px;background:#e8eefb;color:#14213d;font-weight:400;text-align:left}
+  #suggestions small{display:block;color:#5a6b8c}
 </style>
 </head>
 <body>
@@ -22,6 +24,12 @@
     <label><input type="radio" name="mode" value="topic" checked>주제 직접 입력</label>
     <label><input type="radio" name="mode" value="news">AI 뉴스에서 선택</label>
   </div>
+  <label for="category">카테고리 (노션에 이 이름으로 묶여 저장)</label>
+  <input id="category" maxlength="30" list="categoryList" placeholder="예: AI 활용, 학습, 게임">
+  <datalist id="categoryList"></datalist>
+  <small id="catState"></small>
+  <button type="button" id="suggest">💡 이 카테고리 주제 추천받기</button>
+  <div id="suggestions"></div>
   <div id="topicBox"><label for="topic">주제 (필수)</label><input id="topic" maxlength="100" required></div>
   <div id="newsBox" hidden>
     <label for="news">GeekNews 최신 AI 기사 (세미나 B와 같은 출처·필터)</label><select id="news"></select>
@@ -47,7 +55,7 @@ function section(title, texts) {
 function call(action, payload) {
   if (window.google && google.script) {
     return new Promise((resolve, reject) => google.script.run
-      .withSuccessHandler(resolve).withFailureHandler(reject)[action === 'news' ? 'listNews' : 'runDemo'](payload));
+      .withSuccessHandler(resolve).withFailureHandler(reject)[{ news: 'listNews', categories: 'listCategories', suggest: 'suggestTopics' }[action] || 'runDemo'](payload));
   }
   return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, payload }) })
     .then(response => response.json())
@@ -126,6 +134,32 @@ function show({ result: r, imageUrl, imageUrls, sectionImageUrls, docUrl, notion
     }
   }
 }
+function loadCategories() {
+  const passcode = $('passcode').value.trim();
+  if (!passcode) return;
+  call('categories', { passcode }).then(items => {
+    $('categoryList').replaceChildren();
+    items.forEach(item => { const option = document.createElement('option'); option.value = item.name; option.label = `${item.name} (${item.count})`; $('categoryList').appendChild(option); });
+    $('catState').textContent = items.length ? `기존 카테고리 ${items.length}개 · 입력칸에서 고르거나 새 이름을 쓰세요` : '';
+  }).catch(error => $('catState').textContent = '카테고리 불러오기 실패: ' + error.message);
+}
+$('passcode').addEventListener('change', loadCategories);
+$('suggest').addEventListener('click', () => {
+  const category = $('category').value.trim();
+  if (!category || !$('passcode').value) { $('catState').textContent = '카테고리와 시연 암호를 먼저 입력하세요.'; return; }
+  $('suggest').disabled = true; $('catState').textContent = '주제를 추천하는 중입니다.';
+  call('suggest', { passcode: $('passcode').value.trim(), category, hint: $('topic').value.trim() }).then(items => {
+    $('suggestions').replaceChildren();
+    items.forEach(item => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = item.topic;
+      const note = document.createElement('small'); note.textContent = `${item.kind} · ${item.reason}`; button.appendChild(note);
+      button.addEventListener('click', () => { document.querySelector('[name=mode][value=topic]').click(); $('topic').value = item.topic; });
+      $('suggestions').appendChild(button);
+    });
+    $('catState').textContent = items.length ? '추천 주제를 누르면 주제 칸에 들어갑니다.' : '새로 추천할 주제가 없습니다.';
+  }).catch(error => $('catState').textContent = '추천 실패: ' + error.message)
+    .finally(() => $('suggest').disabled = false);
+});
 $('form').addEventListener('submit', event => {
   event.preventDefault();
   if (isNews() && !$('news').value) { $('status').textContent = '뉴스를 선택하세요.'; return; }
@@ -135,6 +169,7 @@ $('form').addEventListener('submit', event => {
   call('generate', {
     passcode: $('passcode').value,
     newsId: isNews() ? $('news').value : '',
+    category: $('category').value.trim(),
     answers: { '주제': isNews() ? '' : $('topic').value, '대상 독자': $('audience').value, '참고 정보': $('info').value },
   }).then(show)
     .catch(error => $('status').textContent = '실패: ' + error.message)

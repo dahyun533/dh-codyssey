@@ -52,7 +52,7 @@ function generateOnSubmit(event) {
   const result = generateText(apiKey, answers);
   const { images, sectionImages } = generateAllImages(properties, result);
   const docUrl = saveContent(folder, title, topic, result, images, sectionImages);
-  saveToNotion(properties, title, topic, result, docUrl);
+  saveToNotion(properties, title, topic, result, docUrl, images, sectionImages);
 }
 
 function generateText(apiKey, answers) {
@@ -378,60 +378,511 @@ function resolveNotionParent(token, parentId) {
   if (response.getResponseCode() === 200) {
     const db = JSON.parse(response.getContentText() || '{}');
     const titleProp = Object.entries(db.properties || {}).find(([, v]) => v.type === 'title')?.[0] || 'Name';
-    return { parent: { database_id: parentId }, titleKey: titleProp };
+    ensureNotionColumns(token, parentId, db.properties || {});
+    return { parent: { database_id: parentId }, titleKey: titleProp, isDatabase: true };
   }
-  return { parent: { page_id: parentId }, titleKey: 'title' };
+  return { parent: { page_id: parentId }, titleKey: 'title', isDatabase: false };
 }
 
-function saveToNotion(properties, title, topic, output, docUrl) {
+function notionDocLink(docUrl) {
+  return {
+    object: 'block',
+    type: 'paragraph',
+    paragraph: {
+      rich_text: [
+        { type: 'text', text: { content: 'Google Docs (이미지 포함 원본): ' } },
+        { type: 'text', text: { content: docUrl, link: { url: docUrl } } },
+      ],
+    },
+  };
+}
+
+function notionColumn(children, ratio) {
+  const column = { children };
+  if (ratio) column.width_ratio = ratio;
+  return { object: 'block', type: 'column', column };
+}
+
+// 이미지는 왼쪽 35%, 글은 오른쪽 65%로 나란히 놓는다. 이미지나 글이 없으면 한 칸으로 둔다.
+function notionSideBySide(image, children, withRatio) {
+  if (!image) return children;
+  if (!children.length) return [image];
+  return [{
+    object: 'block',
+    type: 'column_list',
+    column_list: { children: [notionColumn([image], withRatio && 0.35), notionColumn(children, withRatio && 0.65)] },
+  }];
+}
+
+function uploadImageBlock(token, blob, label) {
+  return blob ? notionImageBlocks(token, [blob], label)[0] || null : null;
+}
+
+// content: { instagram: [글], blogTitle, blogIntro, sections: [{ heading, body, image }], x: [글], heroes: [대표 이미지] }
+function prepareNotionContent(token, content, label) {
+  const hero = index => content.heroes[index] || content.heroes[0] || null;
+  return {
+    instagram: content.instagram,
+    instagramImage: uploadImageBlock(token, hero(0), label),
+    blogTitle: content.blogTitle,
+    blogIntro: content.blogIntro,
+    blogImage: uploadImageBlock(token, hero(1), label),
+    sections: content.sections.map(section => ({ heading: section.heading, body: section.body, image: uploadImageBlock(token, section.image, label) })),
+    x: content.x,
+  };
+}
+
+function notionBodyBlocks(prepared, docUrl, withRatio) {
+  const text = lines => lines.filter(Boolean).map(line => notionBlock('paragraph', line));
+  const blocks = [];
+  if (docUrl) blocks.push(notionDocLink(docUrl));
+  blocks.push(notionBlock('heading_1', '인스타그램'), ...notionSideBySide(prepared.instagramImage, text(prepared.instagram), withRatio));
+  blocks.push(notionBlock('heading_1', '블로그'));
+  if (prepared.blogTitle) blocks.push(notionBlock('heading_2', prepared.blogTitle));
+  blocks.push(...notionSideBySide(prepared.blogImage, text([notionBreaks(prepared.blogIntro)]), withRatio));
+  prepared.sections.forEach(section => {
+    blocks.push(notionBlock('heading_3', section.heading), ...notionSideBySide(section.image, text([notionBreaks(section.body)]), withRatio));
+  });
+  blocks.push(notionBlock('heading_1', 'X(트위터) 스레드'), ...text(prepared.x));
+  return blocks;
+}
+
+// 칸 너비 지정이 거부되면 같은 이미지로 너비 지정 없이 다시 시도한다.
+function withRatioFallback(build) {
+  try {
+    return build(true);
+  } catch (error) {
+    return build(false);
+  }
+}
+
+function appendNotionBlocks(token, pageId, blocks, start) {
+  for (let i = start; i < blocks.length; i += 100) {
+    notionRequest(token, 'patch', `/blocks/${pageId}/children`, { children: blocks.slice(i, i + 100) });
+  }
+}
+
+function createNotionPage(token, parent, pageProperties, prepared, docUrl) {
+  return withRatioFallback(withRatio => {
+    const blocks = notionBodyBlocks(prepared, docUrl, withRatio);
+    const page = notionRequest(token, 'post', '/pages', { parent, properties: pageProperties, children: blocks.slice(0, 100) });
+    appendNotionBlocks(token, page.id, blocks, 100);
+    return page;
+  });
+}
+
+function saveToNotion(properties, title, topic, output, docUrl, images = [], sectionImages = [], category = '') {
   const token = (properties.getProperty('NOTION_TOKEN') || '').trim();
   const rawParentId = (properties.getProperty('NOTION_PARENT_ID') || '').trim();
   if (!token || !rawParentId) return '';
 
-  const parentId = extractNotionId(rawParentId);
-  const { parent, titleKey } = resolveNotionParent(token, parentId);
-  const blocks = [
-    notionBlock('heading_1', '프로젝트 개요'),
-    notionBlock('paragraph', `주제: ${topic}\n한 가지 주제로 인스타그램, 블로그, X에 맞춘 글과 대표 이미지를 생성했습니다.`),
-    notionBlock('heading_1', '작업 과정'),
-    notionBlock('paragraph', '입력 → Apps Script 실행 → Gemini 텍스트 생성 및 형식 검사 → Cloudflare Workers AI 이미지 생성 → Google Docs · Notion 저장'),
-  ];
-  if (docUrl) {
-    blocks.push({
-      object: 'block',
-      type: 'paragraph',
-      paragraph: {
-        rich_text: [
-          { type: 'text', text: { content: 'Google Docs (이미지 포함 원본): ' } },
-          { type: 'text', text: { content: docUrl, link: { url: docUrl } } },
-        ],
-      },
-    });
-  }
-  blocks.push(
-    notionBlock('heading_1', '인스타그램'),
-    notionBlock('paragraph', output.instagramCaption),
-    notionBlock('paragraph', output.instagramHashtags.join(' ')),
-    notionBlock('heading_1', '블로그'),
-    notionBlock('heading_2', output.blogTitle),
-    notionBlock('paragraph', output.blogIntro),
-  );
-  output.blogSections.forEach(section => {
-    blocks.push(notionBlock('heading_3', section.heading), notionBlock('paragraph', section.body));
-  });
-  blocks.push(notionBlock('heading_1', 'X(트위터) 스레드'));
-  output.xThread.forEach((tweet, index) => {
-    blocks.push(notionBlock('paragraph', `[${index + 1}/${output.xThread.length}] ${tweet}`));
-  });
-
-  const page = notionRequest(token, 'post', '/pages', {
-    parent,
-    properties: { [titleKey]: { title: [{ type: 'text', text: { content: title.slice(0, 200) } }] } },
-    children: blocks.slice(0, 100),
-  });
-  for (let i = 100; i < blocks.length; i += 100) {
-    notionRequest(token, 'patch', `/blocks/${page.id}/children`, { children: blocks.slice(i, i + 100) });
-  }
+  const { parent, titleKey, isDatabase } = resolveNotionParent(token, extractNotionId(rawParentId));
+  const content = {
+    instagram: [output.instagramCaption, output.instagramHashtags.join(' ')],
+    blogTitle: output.blogTitle,
+    blogIntro: output.blogIntro,
+    sections: output.blogSections.map((section, index) => ({ heading: section.heading, body: section.body, image: sectionImages[index] || null })),
+    x: output.xThread.map((tweet, index) => `[${index + 1}/${output.xThread.length}] ${tweet}`),
+    heroes: [].concat(images),
+  };
+  const page = createNotionPage(token, parent, {
+    [titleKey]: { title: [{ type: 'text', text: { content: notionHeadline(title).slice(0, 200) } }] },
+    ...(isDatabase ? { ...notionColumnProperties(notionColumnValues(output)), ...notionImageProperty(token, [].concat(images, sectionImages), title), ...notionCategoryProperty(category), ...notionIdProperty(title) } : {}),
+  }, prepareNotionContent(token, content, title), docUrl);
   console.log(page.url);
   return page.url;
+}
+
+// 이미 만들어 둔 Google Docs를 Notion에 한 번 옮긴다. Apps Script 편집기에서 backfillNotion을 직접 실행한다.
+// 옮긴 문서 ID는 NOTION_BACKFILLED 속성에 기록하므로 다시 실행해도 중복되지 않는다. 시간이 모자라면 남은 것만 이어서 옮긴다.
+function backfillNotion() {
+  const properties = PropertiesService.getScriptProperties();
+  const token = (properties.getProperty('NOTION_TOKEN') || '').trim();
+  const rawParentId = (properties.getProperty('NOTION_PARENT_ID') || '').trim();
+  if (!token || !rawParentId) throw new Error('NOTION_TOKEN, NOTION_PARENT_ID 속성을 먼저 설정하세요.');
+  const { parent, titleKey, isDatabase } = resolveNotionParent(token, extractNotionId(rawParentId));
+  const done = new Set(JSON.parse(properties.getProperty('NOTION_BACKFILLED') || '[]'));
+  const started = Date.now();
+  const files = DriveApp.getFolderById(properties.getProperty('OUTPUT_FOLDER_ID')).getFilesByType(MimeType.GOOGLE_DOCS);
+  const pending = [];
+  while (files.hasNext()) {
+    const file = files.next();
+    if (!done.has(file.getId()) && file.getName().startsWith('SNS 콘텐츠')) pending.push(file);
+  }
+  pending.sort((a, b) => a.getDateCreated() - b.getDateCreated());
+  let moved = 0;
+  for (const file of pending) {
+    if (Date.now() - started > 3.5 * 60 * 1000) break;
+    const content = readDocContent(file.getId());
+    const images = content.heroes.concat(content.sections.map(section => section.image).filter(Boolean));
+    createNotionPage(token, parent, {
+      [titleKey]: { title: [{ type: 'text', text: { content: notionHeadline(file.getName()).slice(0, 200) } }] },
+      ...(isDatabase ? { ...notionColumnProperties(readDocSections(file.getId())), ...notionImageProperty(token, images, file.getName()), ...notionIdProperty(file.getName()) } : {}),
+    }, prepareNotionContent(token, content, file.getName()), file.getUrl());
+    done.add(file.getId());
+    properties.setProperty('NOTION_BACKFILLED', JSON.stringify([...done]));
+    moved++;
+    Utilities.sleep(400);
+  }
+  console.log(`Notion으로 옮김 ${moved}건, 남음 ${pending.length - moved}건`);
+}
+
+// 표(데이터베이스)에 Instagram, Blog, X, Image 열을 두고 각 채널 글과 이미지를 보여 준다.
+const NOTION_COLUMNS = ['Instagram', 'Blog', 'X'];
+const NOTION_IMAGE_COLUMN = 'Image';
+const NOTION_CATEGORY_COLUMN = 'Category';
+
+// Notion 제목에서는 'SNS 콘텐츠 · ' 머리말을 뺀다. Google Docs 파일 이름은 그대로 둔다.
+function notionTitle(name) {
+  return String(name || '').replace(/^SNS 콘텐츠 · /, '');
+}
+
+function notionColumnValues(output) {
+  const cut = text => String(text || '').slice(0, 1900);
+  return {
+    Instagram: cut(`${output.instagramCaption}\n${output.instagramHashtags.join(' ')}`),
+    Blog: cut(`${output.blogTitle}\n${notionBreaks(output.blogIntro)}`),
+    X: cut(output.xThread.map((tweet, index) => `[${index + 1}/${output.xThread.length}] ${tweet}`).join('\n')),
+  };
+}
+
+function notionColumnProperties(values) {
+  return Object.fromEntries(NOTION_COLUMNS.map(name => [name, { rich_text: [{ type: 'text', text: { content: values[name] || '' } }] }]));
+}
+
+function ensureNotionColumns(token, databaseId, existing) {
+  const missing = {};
+  NOTION_COLUMNS.filter(name => !existing[name]).forEach(name => { missing[name] = { rich_text: {} }; });
+  if (!existing[NOTION_IMAGE_COLUMN]) missing[NOTION_IMAGE_COLUMN] = { files: {} };
+  if (!existing[NOTION_ID_COLUMN]) missing[NOTION_ID_COLUMN] = { rich_text: {} };
+  if (!existing[NOTION_CATEGORY_COLUMN]) missing[NOTION_CATEGORY_COLUMN] = { select: {} };
+  if (!Object.keys(missing).length) return;
+  notionRequest(token, 'patch', `/databases/${databaseId}`, { properties: missing });
+}
+
+// 이미지를 Notion에 직접 올려 Image 열에 붙인다. 공개 링크를 만들지 않고 Notion 안에 보관한다.
+function uploadNotionImage(token, blob, name) {
+  const created = notionRequest(token, 'post', '/file_uploads', { filename: name, content_type: blob.getContentType() || 'image/png' });
+  const response = UrlFetchApp.fetch(created.upload_url, {
+    method: 'post',
+    headers: { Authorization: `Bearer ${token}`, 'Notion-Version': '2022-06-28' },
+    payload: { file: blob.copyBlob().setName(name) },
+    muteHttpExceptions: true,
+  });
+  const code = response.getResponseCode();
+  if (code < 200 || code >= 300) throw new Error(`Notion 이미지 업로드 오류 (${code}): ${response.getContentText().slice(0, 200)}`);
+  return created.id;
+}
+
+function notionImageProperty(token, blobs, label) {
+  const files = [];
+  blobs.forEach((blob, index) => {
+    const name = `${index + 1}.png`;
+    try {
+      files.push({ name, type: 'file_upload', file_upload: { id: uploadNotionImage(token, blob, name) } });
+    } catch (error) {
+      console.error(`${label} ${name} 업로드 실패: ${error.message}`);
+    }
+  });
+  return { [NOTION_IMAGE_COLUMN]: { files } };
+}
+
+function readDocImages(docId) {
+  return DocumentApp.openById(docId).getBody().getImages().map(image => image.getBlob());
+}
+
+function readDocSections(docId) {
+  const sections = { Instagram: [], Blog: [], X: [] };
+  const names = { '인스타그램': 'Instagram', '블로그': 'Blog', 'X(트위터) 스레드': 'X', 'X(트위터)': 'X' };
+  let current = null;
+  let introTaken = false;
+  DocumentApp.openById(docId).getBody().getParagraphs().forEach(paragraph => {
+    const text = docParagraphText(paragraph);
+    const heading = paragraph.getHeading();
+    if (!text) return;
+    if (heading === DocumentApp.ParagraphHeading.HEADING1) {
+      current = names[text] || null;
+      introTaken = false;
+      return;
+    }
+    if (!current) return;
+    if (current !== 'Blog') sections[current].push(text);
+    else if (heading === DocumentApp.ParagraphHeading.HEADING2) sections.Blog.push(text);
+    else if (heading === DocumentApp.ParagraphHeading.NORMAL && !introTaken) {
+      sections.Blog.push(notionBreaks(text));
+      introTaken = true;
+    }
+  });
+  return Object.fromEntries(Object.entries(sections).map(([name, lines]) => [name, lines.join('\n').slice(0, 1900)]));
+}
+
+// 표의 모든 줄을 읽어 'SNS 콘텐츠 · '를 뺀 제목으로 찾을 수 있게 정리한다.
+function listNotionPages(token, databaseId, titleKey) {
+  const pages = {};
+  let cursor;
+  do {
+    const result = notionRequest(token, 'post', `/databases/${databaseId}/query`, cursor ? { page_size: 100, start_cursor: cursor } : { page_size: 100 });
+    result.results.forEach(page => {
+      const title = ((page.properties[titleKey] || {}).title || []).map(part => part.plain_text).join('');
+      pages[notionPageKey(page, titleKey)] = page;
+    });
+    cursor = result.has_more ? result.next_cursor : undefined;
+  } while (cursor);
+  return pages;
+}
+
+function openNotionTable() {
+  const properties = PropertiesService.getScriptProperties();
+  const token = (properties.getProperty('NOTION_TOKEN') || '').trim();
+  const databaseId = extractNotionId(properties.getProperty('NOTION_PARENT_ID'));
+  const { titleKey, isDatabase } = resolveNotionParent(token, databaseId);
+  if (!isDatabase) throw new Error('NOTION_PARENT_ID가 표(데이터베이스)가 아닙니다.');
+  return { properties, token, titleKey, pages: listNotionPages(token, databaseId, titleKey) };
+}
+
+// 이미 옮긴 줄의 제목과 Instagram, Blog, X 열을 다시 채운다. 편집기에서 fillNotionColumns를 직접 실행한다.
+function fillNotionColumns() {
+  const { properties, token, titleKey, pages } = openNotionTable();
+  const started = Date.now();
+  const files = DriveApp.getFolderById(properties.getProperty('OUTPUT_FOLDER_ID')).getFilesByType(MimeType.GOOGLE_DOCS);
+  let filled = 0;
+  while (files.hasNext() && Date.now() - started < 4.5 * 60 * 1000) {
+    const file = files.next();
+    const page = pages[notionTitle(file.getName())];
+    if (!page) continue;
+    notionRequest(token, 'patch', `/pages/${page.id}`, {
+      properties: {
+        [titleKey]: { title: [{ type: 'text', text: { content: notionHeadline(file.getName()).slice(0, 200) } }] },
+        ...notionColumnProperties(readDocSections(file.getId())),
+        ...notionIdProperty(file.getName()),
+      },
+    });
+    filled++;
+    Utilities.sleep(400);
+  }
+  console.log(`제목·열 채움 ${filled}건`);
+}
+
+// 이미 옮긴 줄에 문서 속 이미지를 Image 열로 올린다. 이미 이미지가 있는 줄은 건너뛰므로 시간이 모자라면 다시 실행한다.
+function fillNotionImages() {
+  const { properties, token, pages } = openNotionTable();
+  const started = Date.now();
+  const files = DriveApp.getFolderById(properties.getProperty('OUTPUT_FOLDER_ID')).getFilesByType(MimeType.GOOGLE_DOCS);
+  let filled = 0;
+  let left = 0;
+  while (files.hasNext()) {
+    const file = files.next();
+    const page = pages[notionTitle(file.getName())];
+    if (!page || ((page.properties[NOTION_IMAGE_COLUMN] || {}).files || []).length) continue;
+    if (Date.now() - started > 4 * 60 * 1000) { left++; continue; }
+    const blobs = readDocImages(file.getId());
+    if (!blobs.length) continue;
+    notionRequest(token, 'patch', `/pages/${page.id}`, { properties: notionImageProperty(token, blobs, file.getName()) });
+    filled++;
+    Utilities.sleep(400);
+  }
+  console.log(`이미지 올림 ${filled}건, 남음 ${left}건`);
+}
+
+// 이미지를 본문에 진짜 이미지 블록으로 넣어, 줄을 열면 파일 이름이 아니라 그림이 보이게 한다.
+function notionImageBlocks(token, blobs, label) {
+  const blocks = [];
+  blobs.forEach((blob, index) => {
+    const name = `${index + 1}.png`;
+    try {
+      blocks.push({ object: 'block', type: 'image', image: { type: 'file_upload', file_upload: { id: uploadNotionImage(token, blob, name) } } });
+    } catch (error) {
+      console.error(`${label} ${name} 본문 업로드 실패: ${error.message}`);
+    }
+  });
+  return blocks;
+}
+
+// Google Docs 한 개를 글 순서와 이미지 위치까지 읽어 온다.
+// Docs 문단 안의 줄바꿈을 줄바꿈 문자 하나로 통일해 Notion에서도 줄이 나뉘게 한다.
+function docParagraphText(paragraph) {
+  return paragraph.getText().replace(/\r\n?|[\u000b\u2028\u2029]/g, '\n').trim();
+}
+
+function readDocContent(docId) {
+  const content = { instagram: [], blogTitle: '', blogIntro: '', sections: [], x: [], heroes: [] };
+  const headings = DocumentApp.ParagraphHeading;
+  let current = '';
+  let section = null;
+  DocumentApp.openById(docId).getBody().getParagraphs().forEach(paragraph => {
+    for (let i = 0; i < paragraph.getNumChildren(); i++) {
+      const child = paragraph.getChild(i);
+      if (child.getType() === DocumentApp.ElementType.INLINE_IMAGE) {
+        const blob = child.asInlineImage().getBlob();
+        if (section) section.image = blob;
+        else content.heroes.push(blob);
+      }
+    }
+    const text = docParagraphText(paragraph);
+    const heading = paragraph.getHeading();
+    if (!text || heading === headings.TITLE) return;
+    if (heading === headings.HEADING1) {
+      current = text;
+      section = null;
+    } else if (current === '인스타그램') {
+      content.instagram.push(text);
+    } else if (current === '블로그') {
+      if (heading === headings.HEADING2) content.blogTitle = text;
+      else if (heading === headings.HEADING3) {
+        section = { heading: text, body: '', image: null };
+        content.sections.push(section);
+      } else if (section) section.body += (section.body ? '\n' : '') + text;
+      else content.blogIntro += (content.blogIntro ? '\n' : '') + text;
+    } else if (current.startsWith('X(트위터)')) {
+      content.x.push(text);
+    }
+  });
+  return content;
+}
+
+function listNotionChildren(token, blockId) {
+  const blocks = [];
+  let cursor;
+  do {
+    const result = notionRequest(token, 'get', `/blocks/${blockId}/children?page_size=100${cursor ? `&start_cursor=${cursor}` : ''}`);
+    blocks.push(...result.results);
+    cursor = result.has_more ? result.next_cursor : undefined;
+  } while (cursor);
+  return blocks;
+}
+
+// 이미 옮긴 줄의 본문을 '글 옆에 이미지가 나란히 있는' 형태로 다시 만든다. 새 본문을 먼저 붙인 뒤 예전 본문을 지운다.
+// 예전 형태(프로젝트 개요 제목이 있는 줄)만 바꾸므로 시간이 모자라면 다시 실행한다.
+function rebuildNotionBodies() {
+  const { properties, token, pages } = openNotionTable();
+  const started = Date.now();
+  const files = DriveApp.getFolderById(properties.getProperty('OUTPUT_FOLDER_ID')).getFilesByType(MimeType.GOOGLE_DOCS);
+  let rebuilt = 0;
+  let left = 0;
+  const doneIds = JSON.parse(properties.getProperty('NOTION_REBUILT3') || '[]');
+  while (files.hasNext()) {
+    const file = files.next();
+    const page = pages[notionTitle(file.getName())];
+    if (!page || doneIds.includes(page.id)) continue;
+    const old = listNotionChildren(token, page.id);
+    if (Date.now() - started > 3.5 * 60 * 1000) { left++; continue; }
+    const prepared = prepareNotionContent(token, readDocContent(file.getId()), file.getName());
+    withRatioFallback(withRatio => appendNotionBlocks(token, page.id, notionBodyBlocks(prepared, file.getUrl(), withRatio), 0));
+    old.forEach(block => notionRequest(token, 'delete', `/blocks/${block.id}`));
+    doneIds.push(page.id);
+    properties.setProperty('NOTION_REBUILT3', JSON.stringify(doneIds));
+    rebuilt++;
+    Utilities.sleep(400);
+  }
+  console.log(`본문 다시 만듦 ${rebuilt}건, 남음 ${left}건`);
+}
+
+// ---- 카테고리: 표의 Category 열에 저장하고, 카테고리별 주제를 읽어 온다.
+// Notion 선택 항목 이름에는 쉼표를 쓸 수 없으므로 공백으로 바꾼다.
+function notionCategory(name) {
+  return String(name || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+}
+
+function notionCategoryProperty(category) {
+  const name = notionCategory(category);
+  return name ? { [NOTION_CATEGORY_COLUMN]: { select: { name } } } : {};
+}
+
+// 제목 뒤에 붙는 중복 방지용 12자리 값을 뺀 주제 문장.
+function notionTopic(name) {
+  return notionTitle(name).replace(/ · [A-Za-z0-9_-]{12}$/, '').trim();
+}
+
+function pageTitle(page, titleKey) {
+  return ((page.properties[titleKey] || {}).title || []).map(part => part.plain_text).join('');
+}
+
+// NOTION_TOKEN, NOTION_PARENT_ID가 없거나 표가 아니면 null.
+function notionTable(properties) {
+  const token = (properties.getProperty('NOTION_TOKEN') || '').trim();
+  const rawParentId = (properties.getProperty('NOTION_PARENT_ID') || '').trim();
+  if (!token || !rawParentId) return null;
+  const databaseId = extractNotionId(rawParentId);
+  const { titleKey, isDatabase } = resolveNotionParent(token, databaseId);
+  return isDatabase ? { token, databaseId, titleKey } : null;
+}
+
+function queryNotionDatabase(token, databaseId, body, limit) {
+  const pages = [];
+  let cursor;
+  do {
+    const result = notionRequest(token, 'post', `/databases/${databaseId}/query`, { ...body, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) });
+    pages.push(...result.results);
+    cursor = result.has_more && pages.length < limit ? result.next_cursor : undefined;
+  } while (cursor);
+  return pages.slice(0, limit);
+}
+
+// 카테고리가 비어 있는 줄을 Gemini가 한 번에 분류한다. 편집기에서 categorizeNotionRows를 직접 실행한다.
+function categorizeNotionRows() {
+  const properties = PropertiesService.getScriptProperties();
+  const table = notionTable(properties);
+  if (!table) throw new Error('NOTION_TOKEN과 표 형태의 NOTION_PARENT_ID가 필요합니다.');
+  const known = [...new Set(queryNotionDatabase(table.token, table.databaseId, {}, 500)
+    .map(page => ((page.properties[NOTION_CATEGORY_COLUMN] || {}).select || {}).name).filter(Boolean))];
+  const pages = queryNotionDatabase(table.token, table.databaseId, { filter: { property: NOTION_CATEGORY_COLUMN, select: { is_empty: true } } }, 200);
+  if (!pages.length) { console.log('분류할 줄이 없습니다.'); return; }
+  const topics = pages.map(page => notionTopic(pageTitle(page, table.titleKey)));
+  const prompt = `SNS 콘텐츠 주제 목록을 비슷한 주제끼리 묶어 카테고리를 붙인다.
+카테고리 이름은 2~8자의 짧은 한글로 쓰고 쉼표는 쓰지 않는다. 전체 카테고리는 3~6개로 제한한다.
+이미 있는 카테고리가 맞으면 새로 만들지 말고 그대로 쓴다. 이미 있는 카테고리: ${known.join(', ') || '없음'}
+주제 목록:
+${topics.map((topic, index) => `${index}. ${topic}`).join('\n')}`;
+  const parts = callGemini(properties.getProperty('GEMINI_API_KEY'), TEXT_MODEL, {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseJsonSchema: {
+        type: 'object',
+        properties: { assignments: { type: 'array', items: { type: 'object', properties: { index: { type: 'integer' }, category: { type: 'string' } }, required: ['index', 'category'] } } },
+        required: ['assignments'],
+      },
+    },
+  });
+  const assignments = JSON.parse(parts.filter(part => !part.thought && part.text).map(part => part.text).join('')).assignments;
+  let done = 0;
+  assignments.forEach(({ index, category }) => {
+    const page = pages[index];
+    const name = notionCategory(category);
+    if (!page || !name) return;
+    notionRequest(table.token, 'patch', `/pages/${page.id}`, { properties: { [NOTION_CATEGORY_COLUMN]: { select: { name } } } });
+    done++;
+    Utilities.sleep(400);
+  });
+  console.log(`카테고리 지정 ${done}건`);
+}
+
+// 제목 끝의 12자리 중복 방지 코드는 제목에서 빼고 ID 열에 둔다.
+const NOTION_ID_COLUMN = 'ID';
+const NOTION_CODE_PATTERN = / · ([A-Za-z0-9_-]{12})$/;
+
+function notionHeadline(name) {
+  return notionTitle(name).replace(NOTION_CODE_PATTERN, '').trim();
+}
+
+function notionIdProperty(name) {
+  const match = notionTitle(name).match(NOTION_CODE_PATTERN);
+  return { [NOTION_ID_COLUMN]: { rich_text: [{ type: 'text', text: { content: match ? match[1] : '' } }] } };
+}
+
+// 제목이 코드를 가졌든(예전 방식) 코드가 ID 열에 있든 같은 키(문서 이름)로 찾을 수 있게 한다.
+function notionPageKey(page, titleKey) {
+  const title = notionTitle(pageTitle(page, titleKey));
+  const code = (((page.properties[NOTION_ID_COLUMN] || {}).rich_text) || []).map(part => part.plain_text).join('').trim();
+  return NOTION_CODE_PATTERN.test(title) || !code ? title : `${title} · ${code}`;
+}
+
+// 길게 이어진 문단을 두 문장씩 줄을 바꿔 읽기 쉽게 한다. 이미 줄바꿈이 있으면 그대로 둔다.
+function notionBreaks(text) {
+  const value = String(text || '');
+  if (value.includes('\n')) return value;
+  const sentences = value.split(/(?<=[.!?])\s+/);
+  const lines = [];
+  for (let i = 0; i < sentences.length; i += 2) lines.push(sentences.slice(i, i + 2).join(' '));
+  return lines.join('\n');
 }

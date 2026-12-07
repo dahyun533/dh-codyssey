@@ -85,6 +85,13 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:56px}
     <button type="button" role="tab" id="tabTopic" aria-selected="true">✍️ 주제 직접 입력</button>
     <button type="button" role="tab" id="tabNews" aria-selected="false">📰 오늘의 AI 뉴스</button>
   </div>
+  <div id="categoryBox">
+    <label for="category">카테고리 (노션에 이 이름으로 묶여 저장돼요)</label>
+    <input type="text" id="category" maxlength="30" list="categoryList" placeholder="예: AI 활용, 학습, 게임">
+    <datalist id="categoryList"></datalist>
+    <div class="bar" style="margin:8px 0 0"><small id="catState" style="color:var(--sub)"></small><button type="button" class="ghost" id="suggest">💡 이 카테고리 주제 추천받기</button></div>
+    <div class="chips" id="suggestions"></div>
+  </div>
   <div id="topicBox">
     <label for="topic">주제</label>
     <input type="text" id="topic" maxlength="100" placeholder="예: 시험 기간 집중력을 높이는 방법 3가지">
@@ -162,6 +169,34 @@ $('tabTopic').onclick = () => setMode('topic'); $('tabNews').onclick = () => set
   const chip = el('button', text, $('chips')); chip.type = 'button'; chip.onclick = () => $('topic').value = text;
 });
 $('passcode').value = store.get();
+async function loadCategories() {
+  const passcode = $('passcode').value.trim();
+  if (!passcode) return;
+  try {
+    const items = await call('categories', { passcode });
+    $('categoryList').replaceChildren();
+    items.forEach(item => { const option = el('option', '', $('categoryList')); option.value = item.name; option.label = `${item.name} (${item.count})`; });
+    $('catState').textContent = items.length ? `기존 카테고리 ${items.length}개 · 입력칸에서 고르거나 새 이름을 쓰세요` : '';
+  } catch (error) { $('catState').textContent = '카테고리 불러오기 실패: ' + error.message; }
+}
+$('passcode').addEventListener('change', loadCategories);
+loadCategories();
+$('suggest').onclick = async () => {
+  const category = $('category').value.trim();
+  if (!category || !$('passcode').value.trim()) { $('catState').textContent = '카테고리와 시연 암호를 먼저 입력하세요.'; return; }
+  $('suggest').disabled = true; $('catState').textContent = '주제를 추천하는 중…';
+  try {
+    const items = await call('suggest', { passcode: $('passcode').value.trim(), category, hint: $('topic').value.trim() });
+    $('suggestions').replaceChildren();
+    items.forEach(item => {
+      const chip = el('button', item.topic, $('suggestions')); chip.type = 'button'; chip.title = item.reason;
+      el('small', ` ${item.kind}`, chip).style.color = 'var(--c)';
+      chip.onclick = () => { setMode('topic'); $('topic').value = item.topic; };
+    });
+    $('catState').textContent = items.length ? '추천 주제를 누르면 주제 칸에 들어갑니다. (파생·관련·새 관점)' : '새로 추천할 주제가 없습니다.';
+  } catch (error) { $('catState').textContent = '추천 실패: ' + error.message; }
+  finally { $('suggest').disabled = false; }
+};
 function fail(message) { $('error').textContent = '⚠️ ' + message; $('error').hidden = false; }
 function card(title, text, cls) {
   const box = el('article', '', $('cols'), 'glass card ' + (cls || ''));
@@ -224,7 +259,7 @@ $('form').onsubmit = async event => {
   // 생성이 503 등으로 실패해도 암호가 남도록 요청 전에 저장하고, 틀린 암호일 때만 지운다.
   store.set($('remember').checked ? passcode : '');
   try {
-    const data = await call('generate', { passcode, newsId: mode === 'news' ? picked : '',
+    const data = await call('generate', { passcode, category: $('category').value.trim(), newsId: mode === 'news' ? picked : '',
       answers: { '주제': mode === 'topic' ? $('topic').value : '', '대상 독자': $('audience').value, '참고 정보': $('info').value } });
     render(data);
   } catch (error) { if (error.message.includes('시연 암호가 올바르지')) store.set(''); fail(error.message); }
