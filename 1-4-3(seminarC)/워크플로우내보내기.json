@@ -1,0 +1,997 @@
+{
+  "name": "1-4-3 전체 자동화 (16시 ① AI 뉴스 · ② 로블록스 / ③ 릴스는 버튼으로)",
+  "nodes": [
+    {
+      "id": "2d643f00-ec69-5ba3-8381-8744f584238a",
+      "name": "매일 16시",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 16
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d800c4f0-770e-51e1-81cc-00b46eb4611f",
+      "name": "GeekNews AI 기사",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'news', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, {}) }) }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "5789fd11-5f73-563e-8939-dc66fbdb7066",
+      "name": "새 기사 고르기",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const seen = $getWorkflowStaticData('global');\nseen.done = seen.done || [];\nconst fresh = $input.all().map(i => i.json).find(n => n.id && !seen.done.includes(n.id));\nreturn fresh ? [{ json: fresh }] : [];"
+      }
+    },
+    {
+      "id": "733f0404-8dd8-5e24-b95d-2aeac56ea198",
+      "name": "글·이미지·Notion 저장",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ['claude','codex','antigravity'].includes($env.WRITER_ENGINE) ? $env.WRITER_URL + '/write' : $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ ['claude','codex','antigravity'].includes($env.WRITER_ENGINE) ? JSON.stringify({ passcode: $env.DEMO_PASSCODE, newsId: $json.id, category: 'AI 뉴스', engine: $env.WRITER_ENGINE, model: $env.WRITER_MODEL || '', image: 'cloudflare' }) : JSON.stringify({ action: 'generate', payload: { passcode: $env.DEMO_PASSCODE, newsId: $json.id, category: 'AI 뉴스' } }) }}",
+        "options": {
+          "timeout": 1800000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e2d605b8-9d3b-5cd9-b8f5-d0d1d3259e46",
+      "name": "처리한 기사 기록",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const seen = $getWorkflowStaticData('global');\nconst item = $('새 기사 고르기').first().json;\nconst out = $input.first().json;\nif (out.error) throw new Error(out.error);\nseen.done = [...(seen.done || []), item.id].slice(-300);\nreturn [{ json: { title: item.title, notionUrl: out.notionUrl, review: out.review?.status, writer: out.writer?.engine || 'gemini',\n  caption: out.result?.instagramCaption || '', hashtags: Array.isArray(out.result?.instagramHashtags) ? out.result.instagramHashtags.join(' ') : '', imageUrl: out.imageUrl || '' } }];"
+      }
+    },
+    {
+      "id": "05e89a7c-7913-5f45-b3b5-9f296dc1a990",
+      "name": "Discord 설정?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bf7e4a2a-ae05-5f09-ac01-273c220a4ce3",
+              "leftValue": "={{ !!($env.DISCORD_WEBHOOK_NEWS || $env.DISCORD_WEBHOOK_URL) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9c05cc00-f8c4-5856-a1af-a3cbb8ca19d1",
+      "name": "Discord 카드 만들기",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 뉴스 카드: 제목·인스타 원문 전체·채점·작성 AI + 노션 링크 + 대표 이미지(생성 이미지는 주소가 없어 파일로 첨부한다)\nconst j = $input.first().json;\nconst instaFull = [String(j.caption || '').trim(), String(j.hashtags || '').trim()].filter(Boolean).join('\\n\\n');\nconst embed = {\n  author: { name: '📰 오늘의 AI 뉴스 콘텐츠' },\n  title: String(j.title || '').slice(0, 250),\n  url: j.notionUrl || undefined,\n  description: instaFull.slice(0, 4000),\n  color: 3447003,\n  fields: [\n    { name: '채점', value: j.review || '-', inline: true },\n    { name: '작성', value: j.writer || 'gemini', inline: true },\n    { name: '바로 가기', value: j.notionUrl ? '[노션 글](' + j.notionUrl + ')' : '-', inline: true },\n  ],\n  footer: { text: '1-4-3 자동화 · 매일 16시' },\n};\nconst m = /^data:(image\\/[a-z+]+);base64,(.+)$/.exec(j.imageUrl || '');\nif (!m) return [{ json: { hasImage: false, payload: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) } }];\nconst ext = m[1].split('/')[1].replace('jpeg', 'jpg');\nembed.image = { url: 'attachment://cover.' + ext };\nconst cover = await this.helpers.prepareBinaryData(Buffer.from(m[2], 'base64'), 'cover.' + ext, m[1]);\nreturn [{ json: { hasImage: true, payload: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed], attachments: [{ id: 0, filename: 'cover.' + ext }] }) }, binary: { cover } }];"
+      }
+    },
+    {
+      "id": "de37cf62-f4a1-5b11-9e1e-4a95de8c7588",
+      "name": "표지 이미지 있나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d3aa70f0-ed35-5b66-88d9-dcdcd12f243d",
+              "leftValue": "={{ $json.hasImage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2e686090-df9a-57ea-bf45-d946dfebf674",
+      "name": "Discord 알림 (이미지 첨부)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        -60
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_NEWS || $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formData",
+              "name": "payload_json",
+              "value": "={{ $json.payload }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files[0]",
+              "inputDataFieldName": "cover"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "c2dd188a-0077-5943-8922-f1ab80ebd47a",
+      "name": "Discord 알림",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_NEWS || $env.DISCORD_WEBHOOK_URL }}",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(JSON.parse($json.payload)) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "104350c5-d492-5254-be49-c35a0145e8dc",
+      "name": "설명 ①",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ],
+      "parameters": {
+        "content": "## ① 매일 16시 AI 뉴스 (2·3·5단계)\nGeekNews AI 기사 중 아직 안 쓴 것 하나 → 글(퓨샷+채점) → 이미지 → Notion 저장(릴스 대기) → Discord 뉴스 채널 카드. 작성 엔진 기본 Gemini, WRITER_ENGINE=claude|codex|antigravity면 내 PC 구독 CLI.",
+        "height": 170,
+        "width": 900
+      }
+    },
+    {
+      "id": "aa0e0e4e-23d4-5f49-ae38-bab352b37396",
+      "name": "로블록스 [신규 상승]",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'roblox', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { source: 'new' }) }) }}",
+        "options": {
+          "timeout": 360000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "68cf1edc-ecbe-5334-bdb4-12ea16a77b90",
+      "name": "신규 추천했나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fa9711db-2ef0-5468-a1f3-93b23c4fedbb",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "추천",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4098aaa4-628c-5069-8f99-b0d953520503",
+      "name": "Discord 설정? (신규)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0e906109-c5fb-5cf6-8f21-a04145eabd4d",
+              "leftValue": "={{ !!($env.DISCORD_WEBHOOK_ROBLOX || $env.DISCORD_WEBHOOK_URL) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f725713a-a42f-5967-9047-4ebf195039df",
+      "name": "Discord 알림 (신규)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_ROBLOX || $env.DISCORD_WEBHOOK_URL }}",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => { const r = $('로블록스 [신규 상승]').item.json; const g = r.game || {}; const v = (g.upVotes || 0) + (g.downVotes || 0); return { allowed_mentions: { parse: [] }, embeds: [{ author: { name: '🎮 오늘의 로블록스 추천 · [' + r.source + ']' }, title: String(g.name || '').slice(0, 250), url: g.link, description: String(g.summary || '').slice(0, 300), color: r.source === '기존' ? 9337855 : 3066993, fields: [ { name: '카테고리', value: g.category || '-', inline: true }, { name: '좋아요', value: v >= 100 ? Math.round(g.upVotes / v * 100) + '%' : '-', inline: true }, { name: '지금 플레이', value: Number(g.playing || 0).toLocaleString('ko-KR') + '명', inline: true }, { name: '바로 가기', value: '[로블록스에서 보기](' + g.link + ')' + (r.notionUrl ? ' · [노션 글](' + r.notionUrl + ')' : ''), inline: false } ], image: g.thumbnail ? { url: g.thumbnail } : undefined, footer: { text: '1-4-3 자동화 · 매일 16시' } }] }; })()) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "173a8d34-709c-52d5-8df3-839a16f38101",
+      "name": "로블록스 [기존]",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        720
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'roblox', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { source: 'old' }) }) }}",
+        "options": {
+          "timeout": 360000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "ebcc3956-b986-57d2-9e16-4c9b6633df13",
+      "name": "기존 추천했나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        720
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "65e2dafd-cb77-5698-9e26-431208230612",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "추천",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1a4d47f0-b51d-54e8-95ee-3691d444d5e3",
+      "name": "Discord 설정? (기존)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "41ee05c0-c047-57dd-adaf-c1d8df18ef4d",
+              "leftValue": "={{ !!($env.DISCORD_WEBHOOK_ROBLOX || $env.DISCORD_WEBHOOK_URL) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "212efee2-44b3-5c02-a8d8-268aab6d4050",
+      "name": "Discord 알림 (기존)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        680
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_ROBLOX || $env.DISCORD_WEBHOOK_URL }}",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => { const r = $('로블록스 [기존]').item.json; const g = r.game || {}; const v = (g.upVotes || 0) + (g.downVotes || 0); return { allowed_mentions: { parse: [] }, embeds: [{ author: { name: '🎮 오늘의 로블록스 추천 · [' + r.source + ']' }, title: String(g.name || '').slice(0, 250), url: g.link, description: String(g.summary || '').slice(0, 300), color: r.source === '기존' ? 9337855 : 3066993, fields: [ { name: '카테고리', value: g.category || '-', inline: true }, { name: '좋아요', value: v >= 100 ? Math.round(g.upVotes / v * 100) + '%' : '-', inline: true }, { name: '지금 플레이', value: Number(g.playing || 0).toLocaleString('ko-KR') + '명', inline: true }, { name: '바로 가기', value: '[로블록스에서 보기](' + g.link + ')' + (r.notionUrl ? ' · [노션 글](' + r.notionUrl + ')' : ''), inline: false } ], image: g.thumbnail ? { url: g.thumbnail } : undefined, footer: { text: '1-4-3 자동화 · 매일 16시' } }] }; })()) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7879dca1-9842-5be2-9f8b-375278df645d",
+      "name": "설명 ②",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        320
+      ],
+      "parameters": {
+        "content": "## ② 매일 16시 로블록스 추천 2개 (6단계) — ①이 끝나면 이어서 실행\n[신규 상승]에서 1개, [기존](출시 180일+·평가 좋은 숨은 명작)에서 1개. 가게 운영·꾸미기 / 탐색·수집 / 힐링만, 무기·전투·뽑기·공포는 엄격 제외. 이미 소개한 게임은 건너뜀. 결과는 Discord 로블록스 채널에 썸네일 카드로.",
+        "height": 170,
+        "width": 900
+      }
+    },
+    {
+      "id": "130d89d4-949c-54da-b0a8-d9365073ef0a",
+      "name": "릴스 만들기 요청",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        300,
+        1040
+      ],
+      "webhookId": "444f0211-40b0-55c7-9729-a935091ecb9f",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "143-reels",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "0e1d5b5a-d276-5881-91cb-b9eedc623c3e",
+      "name": "시연 암호 확인",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        1040
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "67d033a5-5be5-55b6-8bcb-87ee1a08cd63",
+              "leftValue": "={{ $json.body.passcode === $env.DEMO_PASSCODE && /^[0-9a-f-]{32,36}$/i.test($json.body.pageId || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5887522b-dac2-5085-9426-4cc89d8ad0c1",
+      "name": "만들 글",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        1040
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { pageId: $input.first().json.body.pageId } }];"
+      }
+    },
+    {
+      "id": "3f1ddbe7-8812-578d-8a8e-14c213fa4e90",
+      "name": "스킬 지침 읽기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        1040
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.RENDERER_URL }}/skill",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "83a100de-8aa2-5a09-9c32-25dafbfc1660",
+      "name": "스토리보드 만들기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        1040
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'storyboard', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('만들 글').first().json.pageId, guide: $json.guide }) }) }}",
+        "options": {
+          "timeout": 360000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "982d06da-5533-568b-8544-110ae7f34170",
+      "name": "영상 렌더링",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        1040
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RENDERER_URL }}/render",
+        "options": {
+          "timeout": 1500000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storyboard: $json.storyboard, name: 'reels_' + $json.pageId.replace(/-/g, '').slice(-12) }) }}"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a21aa503-4015-5d9f-8555-534dccb5db62",
+      "name": "Notion에 영상 첨부",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        1040
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'attachVideo', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('만들 글').first().json.pageId, video: $json.video, fileName: 'reels.mp4', qa: $json.qa.summary }) }) }}",
+        "options": {
+          "timeout": 360000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "9c9f43ed-666d-5c4d-8810-a1080f5b244d",
+      "name": "실패 기록",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        1260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'reelsStatus', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('만들 글').first().json.pageId, status: '실패', note: ($json.error && ($json.error.message || $json.error)) || '알 수 없는 오류' }) }) }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "f227f3a8-b6a5-589c-b2ef-9ca32a0d229e",
+      "name": "설명 ③",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        840
+      ],
+      "parameters": {
+        "content": "## ③ 릴스 만들기 (7단계) — 누를 때만\nstudio의 '🎬 릴스 만들기' 버튼 → 이 웹훅(시연 암호 확인) → 스토리보드 → 3D 영상 렌더 → Notion에 첨부(완료). 일정 실행은 없습니다.",
+        "height": 170,
+        "width": 900
+      }
+    },
+    {
+      "id": "a267de22-4742-5bca-be06-9fad5ad8fdf0",
+      "name": "수동 실행(①②)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        300,
+        170
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "매일 16시": {
+      "main": [
+        [
+          {
+            "node": "GeekNews AI 기사",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "로블록스 [신규 상승]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GeekNews AI 기사": {
+      "main": [
+        [
+          {
+            "node": "새 기사 고르기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "새 기사 고르기": {
+      "main": [
+        [
+          {
+            "node": "글·이미지·Notion 저장",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "글·이미지·Notion 저장": {
+      "main": [
+        [
+          {
+            "node": "처리한 기사 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "처리한 기사 기록": {
+      "main": [
+        [
+          {
+            "node": "Discord 설정?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord 설정?": {
+      "main": [
+        [
+          {
+            "node": "Discord 카드 만들기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord 카드 만들기": {
+      "main": [
+        [
+          {
+            "node": "표지 이미지 있나?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "표지 이미지 있나?": {
+      "main": [
+        [
+          {
+            "node": "Discord 알림 (이미지 첨부)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Discord 알림",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "로블록스 [신규 상승]": {
+      "main": [
+        [
+          {
+            "node": "신규 추천했나?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "로블록스 [기존]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "신규 추천했나?": {
+      "main": [
+        [
+          {
+            "node": "Discord 설정? (신규)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord 설정? (신규)": {
+      "main": [
+        [
+          {
+            "node": "Discord 알림 (신규)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "로블록스 [기존]": {
+      "main": [
+        [
+          {
+            "node": "기존 추천했나?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "기존 추천했나?": {
+      "main": [
+        [
+          {
+            "node": "Discord 설정? (기존)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord 설정? (기존)": {
+      "main": [
+        [
+          {
+            "node": "Discord 알림 (기존)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 만들기 요청": {
+      "main": [
+        [
+          {
+            "node": "시연 암호 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "시연 암호 확인": {
+      "main": [
+        [
+          {
+            "node": "만들 글",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "만들 글": {
+      "main": [
+        [
+          {
+            "node": "스킬 지침 읽기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "스킬 지침 읽기": {
+      "main": [
+        [
+          {
+            "node": "스토리보드 만들기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "스토리보드 만들기": {
+      "main": [
+        [
+          {
+            "node": "영상 렌더링",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "영상 렌더링": {
+      "main": [
+        [
+          {
+            "node": "Notion에 영상 첨부",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion에 영상 첨부": {
+      "main": [
+        [],
+        [
+          {
+            "node": "실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "수동 실행(①②)": {
+      "main": [
+        [
+          {
+            "node": "GeekNews AI 기사",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "로블록스 [신규 상승]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul"
+  },
+  "pinData": {},
+  "id": "143allinone0001",
+  "tags": []
+}
