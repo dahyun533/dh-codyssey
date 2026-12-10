@@ -1,6 +1,6 @@
 # 세미나 C · AI 기반 소셜 미디어 콘텐츠 자동 생성 (1-4-3)
 
-주제 하나로 **인스타그램·블로그·X** 글과 대표 이미지를 만들어 **Notion**에 채널별로 저장하고, 인스타그램 캡션은 **3D 릴스 영상**과 **카드뉴스(8장)**까지 만든다. 매일 16시 자동 실행은 **n8n(Docker)**이 맡고, 그날의 AI 뉴스 릴스는 **인스타그램에 캡션과 함께 자동 게시**한다.
+주제 하나로 **인스타그램·블로그·X** 글과 대표 이미지를 만들어 **Notion**에 채널별로 저장하고, **카드뉴스(8~10장)**와 **3D 릴스 영상(720p)**까지 한 번에 만든다. **n8n(Docker)**이 매일 새벽 **2시~5시**(Hacker News 자동 선별·밤 예약 대기열)와 **2시 10분**(로블록스 추천)에 자동 실행하며, **Instagram API(Facebook Login)** 게시와 **내 PC 폴더 저장(`/export`)**까지 지원한다.
 
 ## 3개 버전 발전 과정 (v1 → v2 → v3)
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | **v1 · 코랩 전** | Google Forms 제출 → Apps Script + Gemini 글 3편 + Cloudflare FLUX 이미지 → Google Docs 저장 | [1단계_구글폼-구글독스](1단계_구글폼-구글독스) ([실행기록시연.html](1단계_구글폼-구글독스/실행기록시연.html), [워크플로우(1단계).gs](1단계_구글폼-구글독스/워크플로우%281단계%29.gs)) |
 | **v2 · 코랩 직후** | 웹 화면(`studio.html`) + **4-2 AI 뉴스** 연동 + **Notion** 저장 + 카테고리·주제 추천 + **dynamic 퓨샷·별도 모델 채점·A/B 테스트** + 로블록스 추천 | [2단계](2단계_웹화면-뉴스-구글독스) ~ [6단계](6단계_로블록스-추천콘텐츠), [app/studio.html](app/studio.html) |
-| **v3 · 영상·카드뉴스** | **n8n(Docker)** 매일 16시 자동화 + **Three.js 3D 릴스(모아)** + **카드뉴스 8장**(Codex `POST /cardnews` → 렌더러 `POST /cards`) + **Instagram API 게시** | [7단계](7단계_릴스-스토리보드-영상) ~ [8단계](8단계_n8n-도커-자동화), [결과물/카드뉴스_시연/](결과물/카드뉴스_시연) |
+| **v3 · 영상·카드뉴스** | **n8n(Docker)** 새벽 2~5시 자동화 + **Three.js 3D 릴스(모아, 720p)** + **카드뉴스·릴스 동시 생성**(Codex `POST /cardnews` → 렌더러 `POST /cards`) + **Instagram API(Facebook Login)** · **내 PC 저장(`/export`)** | [7단계](7단계_릴스-스토리보드-영상) ~ [8단계](8단계_n8n-도커-자동화), [결과물/카드뉴스_시연/](결과물/카드뉴스_시연) |
 
 ## 제출물 및 링크
 
@@ -34,15 +34,15 @@
 
 | 역할 | 도구 |
 |---|---|
-| 입력 화면 | 직접 만든 웹 화면 `studio.html` (Node 서버, Docker), v1은 Google Forms |
+| 입력 화면 | 직접 만든 웹 화면 `studio.html` (만들기·보관함·상세 미리보기, Node 서버, Docker), v1은 Google Forms |
 | 생성 로직 | Google Apps Script 웹 앱 |
-| 글 생성 / 채점 | Google Gemini API (`gemini-3.1-flash-lite` / `gemini-3.5-flash-lite`) · 선택: Antigravity CLI·Codex CLI·Claude Code CLI |
-| 이미지 생성 | Cloudflare Workers AI · FLUX.1 schnell |
-| 저장(협업 도구) | Notion (데이터베이스 + API), v1은 Google Docs |
-| 자동화 | n8n (Docker), Discord 웹훅 알림 |
-| 게시 | Instagram API with Instagram Login (릴스 재개 가능 업로드 · 캐러셀) |
-| 릴스 · 카드뉴스 | Three.js, Playwright, edge-tts, FFmpeg (`app/renderer`) · Codex CLI (`POST /cardnews`) |
-| 뉴스 출처 | GeekNews RSS (4-2 세미나 B 연계) |
+| 글 생성 / 편집·채점 | Google Gemini API (`gemini-3.1-flash-lite` / `gemini-3.5-flash-lite`) · 구독 CLI(Antigravity 기본 · 편집자 `claude-sonnet-5-5-low` · Codex · Claude Code) |
+| 이미지 생성 | Cloudflare Workers AI · FLUX.1 schnell (선택: Codex · Antigravity · Claude SVG) |
+| 저장(협업 도구) | Notion (데이터베이스 + API) + 내 PC 폴더 저장(`POST /export`), v1은 Google Docs |
+| 자동화 | n8n (Docker, 새벽 2~5시·2시 10분 · 웹훅 2개), Discord 웹훅 알림 |
+| 게시 | Instagram API with Facebook Login (Facebook 페이지 토큰 · 릴스·캐러셀) |
+| 릴스 · 카드뉴스 | Three.js, Playwright, edge-tts, FFmpeg (`app/renderer`, 720p) · Codex CLI (`POST /cardnews`, 카드+릴스 동시 작성) |
+| 뉴스 출처 | **Hacker News** (`app/writer/hn.js` · `news_source.js` · `rankNovel` 생소한 글 우선 선별, 토큰 0원) + GeekNews 참고 링크 |
 
 ## 실행
 
@@ -54,18 +54,18 @@ docker compose -p roblox-n8n -f "../1-3-1(mission3)/compose.yaml" -f n8n-내계�
 node app/writer/writer.js           # (선택) 구독 CLI 작성 서비스 :8095
 ```
 
-- **웹 화면:** http://localhost:8080 — 주제 직접 입력 / 오늘의 AI 뉴스 / 로블록스 추천 탭, 카테고리·주제 추천, **만들 채널 선택(기본 셋 다)**, 작성 엔진·모델·이미지·퓨샷 방식 선택.
+- **웹 화면:** http://localhost:8080 — **만들기 / 보관함 / 상세 미리보기**(인스타 캐러셀·릴스 폰·글 탭), Hacker News 링크 확인(`/news/check`)·지금 수집(`/news/run`)·밤 예약 대기열(`/news/queue`), 카테고리·주제 추천, 작성 엔진·이미지·퓨샷 방식 선택.
 - **인터넷에서:** [GitHub Pages의 studio.html](https://dahyun533.github.io/dh-codyssey/1-4-3%28seminarC%29/app/studio.html) (Gemini 기본 엔진만. 구독 CLI는 내 PC에서만)
-- **n8n:** http://localhost:5678 — 워크플로 **하나**(`1-4-3 전체 자동화`): 매일 16시 ① AI 뉴스(**인스타그램 글만** + **릴스 → 인스타그램 게시**) → ② 로블록스 추천 2개([신규 상승] 1 + [기존] 1). ③ 릴스는 studio 버튼으로만 제작. 자세히: [워크플로우설명.pdf](워크플로우설명.pdf).
+- **n8n:** http://localhost:5678 — 워크플로 **하나**(`1-4-3 전체 자동화`): 새벽 **2시~5시** ① Hacker News 생소한 글 자동 선별 또는 밤 예약 대기열(블로그·인스타·X → 카드뉴스·릴스 동시 생성 → 인스타 게시 + 내 PC 저장 `/export`), **2시 10분** ② 로블록스 추천 2개([신규 상승] 1 + [기존] 1), ③ 웹훅 2개(`143-news-now` 지금 수집 · `143-reels` studio 릴스 버튼). 자세히: [워크플로우설명.pdf](워크플로우설명.pdf).
 
 ## 작성 엔진과 이미지
 
 | 선택 | 기본값 | 고를 수 있는 것 |
 |---|---|---|
-| 글 작성·릴스 대본 | **Antigravity CLI** (`gemini-4-neon-low`, 2026-12-08부터) | Gemini 무료 API(`gemini-3.1-flash-lite`), Claude Code CLI(haiku·sonnet·opus), Codex CLI(`gpt-6-luna` 외) |
-| 카드뉴스 덱 구성 | **Codex CLI** (`gpt-6-luna`, `POST /cardnews`) | — |
-| 로블록스 추천·세미나 B 요약 | **Gemini 무료 API** (Apps Script 안에서 바로) | — |
-| 이미지 | **Cloudflare FLUX.1 schnell** | Codex 이미지 생성, Claude SVG 일러스트 |
+| 글 작성·릴스 대본 | **Antigravity CLI** (`gemini-4-neon-low`, 2026-12-08부터) · 편집자 `claude-sonnet-5-5-low` | Gemini 무료 API(`gemini-3.1-flash-lite`), Claude Code CLI(haiku·sonnet·opus), Codex CLI(`gpt-6-luna` 외) |
+| 카드뉴스·릴스 동시 구성 | **Codex CLI** (`gpt-6-luna`, `POST /cardnews`) | — |
+| 로블록스 추천 | **Gemini 무료 API** (Apps Script 안에서 바로) | — |
+| 이미지 | **Cloudflare FLUX.1 schnell** | Codex CLI, Antigravity CLI, Claude SVG 일러스트 |
 | 퓨샷 | 주제에 맞춰 고르기(`dynamic`) | 고정 3개(`static`), 예시 없음(`zero`) |
 
 **구독 CLI 세 개 비교** (같은 실제 프롬프트·퓨샷, 주제 1개, 2026-12-07, [benchmark.json](app/writer/benchmark.json))
