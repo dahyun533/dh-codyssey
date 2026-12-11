@@ -38,10 +38,10 @@
 | 생성 로직 | Google Apps Script 웹 앱 |
 | 글 생성 / 편집·채점 | Google Gemini API (`gemini-3.1-flash-lite` / `gemini-3.5-flash-lite`) · 구독 CLI(Antigravity 기본 · 편집자 `claude-sonnet-5-5-low` · Codex · Claude Code) |
 | 이미지 생성 | Cloudflare Workers AI · FLUX.1 schnell (선택: Codex · Antigravity · Claude SVG) |
-| 저장(협업 도구) | Notion (데이터베이스 + API) + 내 PC 폴더 저장(`POST /export`), v1은 Google Docs |
+| 저장(협업 도구) | Notion (데이터베이스 + API, HN 글 `해커뉴스` 분류) + 내 PC 폴더 저장(`POST /export`), v1은 Google Docs |
 | 자동화 | n8n (Docker, 새벽 2~5시·2시 10분 · 웹훅 2개), Discord 웹훅 알림 |
-| 게시 | Instagram API with Facebook Login (Facebook 페이지 토큰 · 릴스·캐러셀) |
-| 릴스 · 카드뉴스 | Three.js, Playwright, edge-tts, FFmpeg (`app/renderer`, 720p) · Codex CLI (`POST /cardnews`, 카드+릴스 동시 작성) |
+| 게시 | Instagram API with Facebook Login (Facebook 페이지 토큰 · 릴스·캐러셀, 원문·HN 링크·발행 일시 포함) |
+| 릴스 · 카드뉴스 | Three.js, Playwright, edge-tts(`READ_AS` 발음 보정), FFmpeg (`app/renderer`, 720p) · Codex CLI (`POST /cardnews`, 카드+릴스 동시 작성 · `matchBubbles` · `pairScenes` · `polishReel`) |
 | 뉴스 출처 | **Hacker News** (`app/writer/hn.js` · `news_source.js` · `rankNovel` 생소한 글 우선 선별, 토큰 0원) + GeekNews 참고 링크 |
 
 ## 실행
