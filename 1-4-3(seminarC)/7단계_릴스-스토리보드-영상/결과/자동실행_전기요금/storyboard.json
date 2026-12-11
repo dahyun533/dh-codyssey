@@ -1,0 +1,343 @@
+{
+  "board": {
+    "title": "전기요금 줄이는 5가지 습관",
+    "palette": "mint",
+    "voice": "female",
+    "scenes": [
+      {
+        "id": 1,
+        "beat": "hook",
+        "narration": "첫 전기요금 고지서 보고 깜짝 놀라셨나요?",
+        "caption": "전기요금\n보고 깜짝!",
+        "badge": "절약 팁",
+        "setting": "desk",
+        "props": [
+          "document",
+          "question"
+        ],
+        "character": "surprised",
+        "camera": "push_in",
+        "motion": "burst"
+      },
+      {
+        "id": 2,
+        "beat": "point",
+        "narration": "첫째, 쓰지 않는 가전 플러그를 뽑아 대기전력을 차단하세요.",
+        "caption": "대기전력\n차단하기",
+        "badge": "1번",
+        "setting": "room",
+        "props": [
+          "check"
+        ],
+        "character": "point",
+        "camera": "orbit",
+        "motion": "pop"
+      },
+      {
+        "id": 3,
+        "beat": "point",
+        "narration": "둘째, 가전은 에너지 효율 1등급 제품을 선택하는 게 경제적이에요.",
+        "caption": "효율 1등급\n제품 선택",
+        "badge": "2번",
+        "setting": "lab",
+        "props": [
+          "chart",
+          "lightbulb"
+        ],
+        "character": "nod",
+        "camera": "pan_left",
+        "motion": "stack"
+      },
+      {
+        "id": 4,
+        "beat": "point",
+        "narration": "셋째, 냉장고는 70%만 채워 냉기 순환을 도와주세요.",
+        "caption": "냉장고 70%\n적정 유지",
+        "badge": "3번",
+        "setting": "desk",
+        "props": [
+          "cup"
+        ],
+        "character": "think",
+        "camera": "pan_right",
+        "motion": "pop"
+      },
+      {
+        "id": 5,
+        "beat": "point",
+        "narration": "넷째, 실내 조명을 LED로 바꾸면 전력 소모가 확 줄어요.",
+        "caption": "조명은\nLED로 교체",
+        "badge": "4번",
+        "setting": "room",
+        "props": [
+          "lightbulb"
+        ],
+        "character": "walk",
+        "camera": "orbit",
+        "motion": "spin"
+      },
+      {
+        "id": 6,
+        "beat": "point",
+        "narration": "다섯째, 에어컨과 서큘레이터를 함께 쓰면 온도가 빨리 내려가요.",
+        "caption": "에어컨과\n서큘레이터",
+        "badge": "5번",
+        "setting": "stage",
+        "props": [
+          "clock"
+        ],
+        "character": "nod",
+        "camera": "pan_left",
+        "motion": "pop"
+      },
+      {
+        "id": 7,
+        "beat": "payoff",
+        "narration": "무작정 아끼기보다 가전 관리 습관이 중요해요.",
+        "caption": "습관이\n핵심!",
+        "badge": "정리",
+        "setting": "island",
+        "props": [
+          "check",
+          "star"
+        ],
+        "character": "celebrate",
+        "camera": "pull_out",
+        "motion": "float"
+      },
+      {
+        "id": 8,
+        "beat": "cta",
+        "narration": "다음에 또 확인하게 지금 바로 저장해 두세요.",
+        "caption": "잊기 전에\n저장하기",
+        "badge": "저장",
+        "setting": "island",
+        "props": [
+          "document"
+        ],
+        "character": "wave",
+        "camera": "static_wobble",
+        "motion": "float"
+      }
+    ]
+  },
+  "timings": [
+    {
+      "start": 0,
+      "dur": 4.0920000000000005,
+      "lead": 0.22,
+      "speech": 3.672,
+      "chunks": [
+        {
+          "text": "첫 전기요금 고지서 보고 깜짝",
+          "start": 0.22,
+          "end": 2.890545454545455
+        },
+        {
+          "text": "놀라셨나요?",
+          "start": 2.890545454545455,
+          "end": 3.8920000000000003
+        }
+      ]
+    },
+    {
+      "start": 4.0920000000000005,
+      "dur": 5.327999999999999,
+      "lead": 0.22,
+      "speech": 4.728,
+      "chunks": [
+        {
+          "text": "첫째, 쓰지 않는 가전",
+          "start": 0.22,
+          "end": 2.0501935483870968
+        },
+        {
+          "text": "플러그를 뽑아 대기전력을",
+          "start": 2.0501935483870968,
+          "end": 4.032903225806452
+        },
+        {
+          "text": "차단하세요.",
+          "start": 4.032903225806452,
+          "end": 4.948
+        }
+      ]
+    },
+    {
+      "start": 9.42,
+      "dur": 5.808,
+      "lead": 0.22,
+      "speech": 5.208,
+      "chunks": [
+        {
+          "text": "둘째, 가전은 에너지 효율",
+          "start": 0.22,
+          "end": 2.3032000000000004
+        },
+        {
+          "text": "1등급 제품을 선택하는 게",
+          "start": 2.3032000000000004,
+          "end": 4.3864
+        },
+        {
+          "text": "경제적이에요.",
+          "start": 4.3864,
+          "end": 5.428
+        }
+      ]
+    },
+    {
+      "start": 15.228,
+      "dur": 5.4959999999999996,
+      "lead": 0.22,
+      "speech": 4.896,
+      "chunks": [
+        {
+          "text": "셋째, 냉장고는 70%만 채워",
+          "start": 0.22,
+          "end": 2.921241379310345
+        },
+        {
+          "text": "냉기 순환을 도와주세요.",
+          "start": 2.921241379310345,
+          "end": 5.116
+        }
+      ]
+    },
+    {
+      "start": 20.724,
+      "dur": 5.351999999999999,
+      "lead": 0.22,
+      "speech": 4.752,
+      "chunks": [
+        {
+          "text": "넷째, 실내 조명을 LED로",
+          "start": 0.22,
+          "end": 2.5193548387096776
+        },
+        {
+          "text": "바꾸면 전력 소모가 확",
+          "start": 2.5193548387096776,
+          "end": 4.3588387096774195
+        },
+        {
+          "text": "줄어요.",
+          "start": 4.3588387096774195,
+          "end": 4.972
+        }
+      ]
+    },
+    {
+      "start": 26.076,
+      "dur": 5.616,
+      "lead": 0.22,
+      "speech": 5.016,
+      "chunks": [
+        {
+          "text": "다섯째, 에어컨과 서큘레이터를",
+          "start": 0.22,
+          "end": 2.652
+        },
+        {
+          "text": "함께 쓰면 온도가 빨리",
+          "start": 2.652,
+          "end": 4.476
+        },
+        {
+          "text": "내려가요.",
+          "start": 4.476,
+          "end": 5.236
+        }
+      ]
+    },
+    {
+      "start": 31.692,
+      "dur": 4.272,
+      "lead": 0.22,
+      "speech": 3.672,
+      "chunks": [
+        {
+          "text": "무작정 아끼기보다 가전 관리",
+          "start": 0.22,
+          "end": 2.5150000000000006
+        },
+        {
+          "text": "습관이 중요해요.",
+          "start": 2.5150000000000006,
+          "end": 3.8920000000000003
+        }
+      ]
+    },
+    {
+      "start": 35.964,
+      "dur": 4.368,
+      "lead": 0.22,
+      "speech": 3.768,
+      "chunks": [
+        {
+          "text": "다음에 또 확인하게 지금 바로",
+          "start": 0.22,
+          "end": 2.732
+        },
+        {
+          "text": "저장해 두세요.",
+          "start": 2.732,
+          "end": 3.9880000000000004
+        }
+      ]
+    }
+  ],
+  "qa": {
+    "passed": 8,
+    "total": 9,
+    "ok": false,
+    "checks": [
+      {
+        "name": "길이 15~40초",
+        "ok": false,
+        "detail": "40.3초"
+      },
+      {
+        "name": "파일 5MiB 미만(무료 Notion)",
+        "ok": true,
+        "detail": "4.30MB"
+      },
+      {
+        "name": "첫 장면 4초 이내(훅)",
+        "ok": true,
+        "detail": "4.1초"
+      },
+      {
+        "name": "내레이션 속도 초당 9자 이하",
+        "ok": true,
+        "detail": "4.9, 5.5, 5.6, 4.9, 5.3, 5.6, 5.4, 5.0"
+      },
+      {
+        "name": "큰 자막 2줄 × 14자 이하",
+        "ok": true,
+        "detail": "전기요금/보고 깜짝! | 대기전력/차단하기 | 효율 1등급/제품 선택 | 냉장고 70%/적정 유지 | 조명은/LED로 교체 | 에어컨과/서큘레이터 | 습관이/핵심! | 잊기 전에/저장하기"
+      },
+      {
+        "name": "마지막 장면이 행동 유도(cta/payoff)",
+        "ok": true,
+        "detail": "cta"
+      },
+      {
+        "name": "무대 2종 이상(단조로움 방지)",
+        "ok": true,
+        "detail": "5종"
+      },
+      {
+        "name": "검은 화면 없음",
+        "ok": true,
+        "detail": "0구간"
+      },
+      {
+        "name": "평균 음량 -30~-12dB",
+        "ok": true,
+        "detail": "-21.4 dB"
+      }
+    ],
+    "summary": "8/9 통과 · 길이 15~40초(40.3초)"
+  }
+}

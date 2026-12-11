@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>MOA LAB reels template</title>
+<!-- 7단계 Visual Bible(7단계_릴스-스토리보드-영상/skill/design.md)을 코드로 옮긴 장면 템플릿.
+     renderAt(t)로 시간을 직접 넣어 한 프레임씩 그린다(실시간 시계를 쓰지 않아 매번 같은 결과가 나온다). -->
+<style>
+@font-face{font-family:Pretendard;font-weight:500;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:720px;height:1280px;overflow:hidden;font-family:Pretendard,'Noto Sans CJK KR',sans-serif;-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:0}
+#gl{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+#progress{position:absolute;left:28px;right:28px;top:22px;display:flex;gap:6px}
+#progress i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.45);overflow:hidden;position:relative}
+#progress i b{position:absolute;inset:0;width:0;background:#fff;border-radius:5px}
+#brand{position:absolute;left:30px;top:40px;font-weight:800;font-size:19px;letter-spacing:.14em;color:rgba(45,42,50,.55)}
+#title{position:absolute;right:30px;top:36px;max-width:430px;font-weight:700;font-size:20px;color:rgba(45,42,50,.7);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capwrap{position:absolute;left:0;right:0;top:196px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font-weight:800;font-size:58px;line-height:1.16;letter-spacing:-.025em;color:#2d2a32;background:#fff;padding:10px 26px 14px;border-radius:26px;box-shadow:0 10px 0 var(--accent-dark),0 18px 40px rgba(45,42,50,.18);white-space:nowrap;transform-origin:50% 80%}
+.cap em{font-style:normal;color:var(--accent)}
+#badge{position:absolute;top:150px;left:50%;min-width:74px;height:74px;padding:0 18px;border-radius:40px;background:var(--accent);color:#fff;font-weight:800;font-size:36px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 var(--accent-dark);transform-origin:50% 50%}
+#sub{position:absolute;left:50px;right:50px;top:440px;color:#2d2a32;font-weight:800;font-size:34px;line-height:1.4;text-align:center;word-break:keep-all;
+  text-shadow:0 0 6px #fff,0 0 3px #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff}
+#sub span{display:inline-block;margin:0 .14em;transition:none}
+#wipe{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%) scale(0)}
+#flash{position:absolute;inset:0;opacity:0;background:#fff}
+#cta{position:absolute;left:50%;top:520px;transform:translateX(-50%);padding:14px 30px;border-radius:40px;background:#2d2a32;color:#fff;font-weight:800;font-size:30px;display:none}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl" width="720" height="1280"></canvas>
+<div id="ui">
+  <div id="progress"></div>
+  <div id="brand">MOA LAB</div>
+  <div id="title"></div>
+  <div id="badge"></div>
+  <div id="capwrap"></div>
+  <div id="cta">📌 저장해 두기</div>
+  <div id="sub"></div>
+  <div id="wipe"></div>
+</div>
+<div id="flash"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------- Visual Bible: 팔레트(환경색). 캐릭터 '모아'의 색은 브랜드 고정색이라 팔레트와 무관하다.
+const PALETTES = {
+  peach:    { top: '#FFE7D9', bottom: '#FFC4AA', ground: '#FFF6EF', side: '#F7D9C8', accent: '#FF6F4F', accentDark: '#D9502F', second: '#5FB8A5', third: '#FFD36B' },
+  mint:     { top: '#E2F7EF', bottom: '#AEE3CF', ground: '#F5FFFB', side: '#CDEBDF', accent: '#14A06F', accentDark: '#0B7A53', second: '#FF8F70', third: '#FFD36B' },
+  lavender: { top: '#EEE9FF', bottom: '#C9BCFF', ground: '#FBFAFF', side: '#DED6FA', accent: '#6A57E3', accentDark: '#4B39BF', second: '#FFB547', third: '#7FD6C2' },
+  sky:      { top: '#E2F0FF', bottom: '#AFD3FF', ground: '#F6FAFF', side: '#D2E4F8', accent: '#2A78E4', accentDark: '#1A58B0', second: '#FFAA5C', third: '#FF8FB1' },
+  lemon:    { top: '#FFF8D6', bottom: '#FFE184', ground: '#FFFDF3', side: '#F4E8B8', accent: '#D99500', accentDark: '#A86F00', second: '#4FA3F7', third: '#FF7F7F' },
+};
+const MOA = { body: '#FFF2E2', belly: '#FFE3C6', leaf: '#5CC98B', stem: '#3FA46C', eye: '#2D2A32', cheek: '#FF9DA6', foot: '#F1D9BF' };
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);   // 렌더러가 2배(1440×2560)로 찍으면 3D도 2배 해상도로 그린다
+renderer.setSize(720, 1280);   // 화면 크기(CSS)도 720×1280으로 고정: 빼면 2배로 찍을 때 왼쪽 위 1/4만 보인다
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 720 / 1280, 0.1, 100);
+const hemi = new THREE.HemisphereLight('#ffffff', '#d9c7b8', 1.35);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff4e6', 2.1);
+sun.position.set(4, 8, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top = 5; sun.shadow.camera.bottom = -5;
+sun.shadow.radius = 6; sun.shadow.bias = -0.0015;
+scene.add(sun);
+const rim = new THREE.DirectionalLight('#ffffff', 0.9);
+rim.position.set(-5, 4, -6);
+scene.add(rim);
+
+// ---------- 인디 게임 같은 화면 후처리: 은은한 빛 번짐(bloom) → 틸트시프트(미니어처 초점) → 색 보정·비네트·필름 그레인
+const composer = new EffectComposer(renderer);
+composer.setSize(720, 1280);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(360, 640), 0.18, 0.45, 0.97);
+composer.addPass(bloom);
+const tiltShift = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, focusY: { value: 0.42 }, band: { value: 0.24 }, amount: { value: 1.7 }, texel: { value: new THREE.Vector2(1 / 720, 1 / 1280) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float focusY, band, amount; uniform vec2 texel; varying vec2 vUv;
+    void main(){
+      float dy = vUv.y - focusY; float k = smoothstep(band, band + 0.32, abs(dy)) * amount * (dy < 0.0 ? 0.35 : 1.0);  // 아래(이름표 쪽)는 약하게
+      vec4 c = vec4(0.0); float w = 0.0;
+      for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) {
+        float g = exp(-float(x * x + y * y) / 4.0);
+        c += texture2D(tDiffuse, vUv + vec2(float(x), float(y)) * texel * k) * g; w += g;
+      }
+      gl_FragColor = c / w;
+    }`,
+});
+composer.addPass(tiltShift);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
+    float rand(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + time * 7.13) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(vec3(l), c, 1.22);                       // 채도 살짝 올림
+      c *= vec3(1.03, 1.0, 0.97);                       // 따뜻한 색감
+      vec2 d = vUv - vec2(0.5, 0.45);
+      c *= 1.0 - smoothstep(0.42, 0.95, length(d * vec2(1.0, 0.8))) * 0.35;   // 비네트
+      c += (rand(vUv * 720.0) - 0.5) * 0.025;           // 필름 그레인
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+
+// 배경도 3D 장면 안에서 그린다(후처리가 화면 전체에 고르게 걸리도록)
+function gradientTexture(p) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, p.top); g.addColorStop(1, p.bottom); x.fillStyle = g; x.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// 창으로 들어오는 빛줄기(더하기 합성 반투명 판)와 공중에 떠다니는 먼지
+function lightBeams() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(255,240,200,0.9)'); g.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const tex = new THREE.CanvasTexture(c);
+  const beams = new THREE.Group();
+  [[0, 0.9], [0.35, 0.6], [-0.3, 0.5]].forEach(([dx, o]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 3.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.055 * o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(1.0 + dx, 1.3, -0.6); m.rotation.set(-0.55, 0.25, 0.35);
+    beams.add(m);
+  });
+  return beams;
+}
+function dustMotes() {
+  const n = 40; const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = Math.sin(i * 12.9) * 2; pos[i * 3 + 1] = 0.4 + ((i * 0.37) % 2.6); pos[i * 3 + 2] = Math.cos(i * 7.7) * 1.6; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#FFF6DA', size: 0.05, transparent: true, opacity: 0.8, depthWrite: false }));
+  pts.userData.base = pos.slice();
+  return pts;
+}
+
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...extra });
+const glow = (color, intensity = 0.8) => mat(color, { emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
+function mesh(geometry, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geometry, material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2));
+const group = (...children) => { const g = new THREE.Group(); children.forEach(c => c && g.add(c)); return g; };
+function extruded(shape, depth = 0.16) {
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4, curveSegments: 20 });
+  geometry.center();
+  return geometry;
+}
+
+// ---------- 캐릭터 '모아': 콩 모양 몸, 점 눈, 볼터치, 머리 위 새싹(시그니처).
+function makeMoa() {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const torso = mesh(new THREE.CapsuleGeometry(0.56, 0.42, 8, 24), mat(MOA.body, { roughness: 0.75 }), 0, 0.98, 0);
+  torso.scale.set(1, 1, 0.9);
+  body.add(torso);
+  const belly = mesh(new THREE.SphereGeometry(0.4, 24, 16), mat(MOA.belly, { roughness: 0.8 }), 0, 0.78, 0.33);
+  belly.scale.set(1, 0.9, 0.35); body.add(belly);
+  const eyes = [];
+  [-0.19, 0.19].forEach(x => {
+    const eye = mesh(new THREE.SphereGeometry(0.075, 20, 14), mat(MOA.eye, { roughness: 0.3 }), x, 1.22, 0.47);
+    eye.scale.set(1, 1.3, 0.6);
+    const hi = mesh(new THREE.SphereGeometry(0.024, 10, 8), glow('#ffffff', 1.2), 0.025, 0.035, 0.05);
+    eye.add(hi); body.add(eye); eyes.push(eye);
+    const cheek = mesh(new THREE.SphereGeometry(0.07, 16, 10), mat(MOA.cheek, { roughness: 0.9 }), x * 1.75, 1.08, 0.43);
+    cheek.scale.set(1.3, 0.7, 0.3); body.add(cheek);
+  });
+  const mouth = mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 20, Math.PI), mat(MOA.eye), 0, 1.1, 0.5);
+  mouth.rotation.z = Math.PI; body.add(mouth);
+  const sprout = new THREE.Group(); sprout.position.set(0, 1.72, 0); body.add(sprout);
+  sprout.add(mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.22, 10), mat(MOA.stem), 0, 0.08, 0));
+  [-1, 1].forEach(side => {
+    const leaf = mesh(new THREE.SphereGeometry(0.13, 18, 12), mat(MOA.leaf, { roughness: 0.5 }), side * 0.12, 0.22, 0);
+    leaf.scale.set(1, 0.42, 0.6); leaf.rotation.z = side * -0.5; sprout.add(leaf);
+  });
+  const arms = [-1, 1].map(side => {
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.55, 1.0, 0.05);
+    const arm = mesh(new THREE.CapsuleGeometry(0.09, 0.22, 6, 12), mat(MOA.body, { roughness: 0.75 }), side * 0.08, -0.16, 0);
+    arm.rotation.z = side * 0.35; pivot.add(arm); body.add(pivot); return pivot;
+  });
+  const feet = [-0.22, 0.22].map(x => {
+    const foot = mesh(new THREE.SphereGeometry(0.15, 16, 12), mat(MOA.foot, { roughness: 0.8 }), x, 0.12, 0.08);
+    foot.scale.set(1.1, 0.55, 1.3); root.add(foot); return foot;
+  });
+  return { root, body, eyes, arms, feet, sprout, mouth };
+}
+
+// ---------- 소품 라이브러리(스토리보드 props 값과 1:1)
+function shapeFromPoints(points) { const s = new THREE.Shape(); points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; }
+function starShape(r1 = 0.42, r2 = 0.19) { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? r2 : r1, a = Math.PI / 2 + i * Math.PI / 5; pts.push([Math.cos(a) * r, Math.sin(a) * r]); } return shapeFromPoints(pts); }
+function heartShape() { const s = new THREE.Shape(); s.moveTo(0, -0.38); s.bezierCurveTo(-0.55, 0, -0.42, 0.42, 0, 0.18); s.bezierCurveTo(0.42, 0.42, 0.55, 0, 0, -0.38); return s; }
+function shieldShape() { const s = new THREE.Shape(); s.moveTo(0, 0.42); s.quadraticCurveTo(0.22, 0.34, 0.38, 0.34); s.quadraticCurveTo(0.4, -0.15, 0, -0.45); s.quadraticCurveTo(-0.4, -0.15, -0.38, 0.34); s.quadraticCurveTo(-0.22, 0.34, 0, 0.42); return s; }
+function checkShape() { return shapeFromPoints([[-0.42, 0.02], [-0.26, 0.18], [-0.1, 0.02], [0.3, 0.42], [0.46, 0.26], [-0.1, -0.3]]); }
+
+const PROPS = {
+  phone: p => group(mesh(rbox(0.46, 0.86, 0.07, 0.07), mat('#2D2A32')), mesh(rbox(0.38, 0.72, 0.02, 0.04), glow(p.accent, 0.5), 0, 0, 0.04)),
+  laptop: p => { const g = group(mesh(rbox(0.9, 0.05, 0.6, 0.03), mat('#C9CED6'), 0, 0, 0)); const lid = group(mesh(rbox(0.9, 0.58, 0.04, 0.03), mat('#C9CED6')), mesh(rbox(0.8, 0.48, 0.01, 0.02), glow(p.accent, 0.45), 0, 0, 0.025)); lid.position.set(0, 0.29, -0.29); lid.rotation.x = -0.25; g.add(lid); return g; },
+  book: p => group(mesh(rbox(0.7, 0.14, 0.5, 0.03), mat(p.accent), 0, 0, 0), mesh(rbox(0.64, 0.1, 0.46, 0.02), mat('#FFFDF7'), 0.02, 0.06, 0), mesh(rbox(0.7, 0.04, 0.5, 0.02), mat(p.accent), 0, 0.13, 0)),
+  magnifier: p => { const g = group(mesh(new THREE.TorusGeometry(0.28, 0.06, 14, 32), mat(p.accent)), mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 32), mat('#DFF3FF', { transparent: true, opacity: 0.55, roughness: 0.1 }))); g.children[1].rotation.x = Math.PI / 2; const h = mesh(new THREE.CapsuleGeometry(0.05, 0.3, 6, 10), mat('#2D2A32'), 0.3, -0.3, 0); h.rotation.z = 0.8; g.add(h); return g; },
+  check: p => { const m = mesh(extruded(checkShape()), mat(p.accent)); return group(mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.1, 40), mat('#ffffff'), 0, 0, -0.06), m); },
+  question: p => { const arc = mesh(new THREE.TorusGeometry(0.2, 0.07, 14, 30, Math.PI * 1.35), mat(p.accent), 0, 0.2, 0); arc.rotation.z = -Math.PI * 0.35; return group(arc, mesh(new THREE.CapsuleGeometry(0.07, 0.1, 6, 10), mat(p.accent), 0, -0.07, 0), mesh(new THREE.SphereGeometry(0.08, 16, 12), mat(p.accent), 0, -0.3, 0)); },
+  clock: p => { const face = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 40), mat('#FFFFFF')); face.rotation.x = Math.PI / 2; const rimm = mesh(new THREE.TorusGeometry(0.4, 0.05, 12, 40), mat(p.accent)); const h1 = mesh(rbox(0.05, 0.24, 0.03, 0.01), mat('#2D2A32'), 0, 0.1, 0.07); const h2 = mesh(rbox(0.04, 0.32, 0.03, 0.01), mat('#2D2A32'), 0.1, 0, 0.08); h2.rotation.z = -1.2; return group(face, rimm, h1, h2); },
+  coin: p => { const c = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 40), mat('#F7C548', { metalness: 0.35, roughness: 0.35 })); c.rotation.x = Math.PI / 2; const r = mesh(new THREE.TorusGeometry(0.27, 0.03, 10, 40), mat('#E0A92A', { metalness: 0.35, roughness: 0.35 }), 0, 0, 0.05); return group(c, r); },
+  chart: p => group(...[0.32, 0.55, 0.85].map((h, i) => mesh(rbox(0.2, h, 0.2, 0.05), mat(i === 2 ? p.accent : p.second), (i - 1) * 0.27, h / 2 - 0.4, 0))),
+  lightbulb: p => group(mesh(new THREE.SphereGeometry(0.3, 24, 18), glow('#FFE07A', 0.9), 0, 0.12, 0), mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.2, 18), mat('#B9C0CA', { metalness: 0.3 }), 0, -0.22, 0)),
+  shield: p => mesh(extruded(shieldShape()), mat(p.accent)),
+  gift: p => group(mesh(rbox(0.6, 0.48, 0.6, 0.05), mat(p.accent), 0, 0, 0), mesh(rbox(0.66, 0.12, 0.66, 0.04), mat(p.accent), 0, 0.28, 0), mesh(rbox(0.12, 0.62, 0.68, 0.02), mat('#ffffff'), 0, 0.03, 0), mesh(new THREE.TorusGeometry(0.1, 0.04, 10, 20), mat('#ffffff'), -0.08, 0.42, 0), mesh(new THREE.TorusGeometry(0.1, 0.04, 10, 20), mat('#ffffff'), 0.08, 0.42, 0)),
+  house: p => { const roof = mesh(new THREE.ConeGeometry(0.5, 0.38, 4), mat(p.accent), 0, 0.42, 0); roof.rotation.y = Math.PI / 4; return group(mesh(rbox(0.62, 0.5, 0.62, 0.05), mat('#FFFFFF'), 0, 0, 0), roof, mesh(rbox(0.16, 0.26, 0.02, 0.03), mat(p.second), 0, -0.12, 0.32)); },
+  controller: p => { const b = mesh(new THREE.CapsuleGeometry(0.2, 0.42, 8, 16), mat('#3A3741')); b.rotation.z = Math.PI / 2; return group(b, mesh(new THREE.SphereGeometry(0.05, 12, 8), mat(p.accent), 0.2, 0.05, 0.17), mesh(new THREE.SphereGeometry(0.05, 12, 8), mat(p.second), 0.29, -0.04, 0.17), mesh(rbox(0.16, 0.05, 0.03, 0.01), mat('#ffffff'), -0.22, 0, 0.18), mesh(rbox(0.05, 0.16, 0.03, 0.01), mat('#ffffff'), -0.22, 0, 0.18)); },
+  cup: p => { const c = mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.42, 28, 1), mat('#FFFFFF')); const h = mesh(new THREE.TorusGeometry(0.11, 0.035, 10, 20), mat('#FFFFFF'), 0.25, 0, 0); return group(c, h, mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.02, 28), mat('#8B5A3C'), 0, 0.2, 0)); },
+  plant: p => group(mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.3, 24), mat(p.accent), 0, -0.15, 0), ...[[-0.12, 0.15, 0.3], [0.12, 0.2, -0.3], [0, 0.32, 0]].map(([x, y, r]) => { const l = mesh(new THREE.SphereGeometry(0.14, 16, 12), mat(MOA.leaf), x, y, 0); l.scale.set(0.7, 1.3, 0.5); l.rotation.z = r; return l; })),
+  star: p => mesh(extruded(starShape()), mat(p.third, { metalness: 0.1 })),
+  heart: p => mesh(extruded(heartShape()), mat('#FF7A8A')),
+  rocket: p => group(mesh(new THREE.CapsuleGeometry(0.18, 0.4, 8, 16), mat('#FFFFFF')), mesh(new THREE.ConeGeometry(0.18, 0.24, 20), mat(p.accent), 0, 0.42, 0), mesh(new THREE.SphereGeometry(0.07, 14, 10), glow(p.second, 0.4), 0, 0.08, 0.17), ...[-1, 1].map(s => mesh(rbox(0.16, 0.2, 0.05, 0.02), mat(p.accent), s * 0.2, -0.26, 0))),
+  document: p => group(mesh(rbox(0.56, 0.74, 0.04, 0.04), mat('#FFFFFF')), ...[0.2, 0.06, -0.08, -0.22].map((y, i) => mesh(rbox(i === 0 ? 0.36 : 0.4, 0.04, 0.02, 0.01), mat(i === 0 ? p.accent : '#C9CED6'), 0, y, 0.03))),
+};
+
+// ---------- 무대(setting): 모든 장면은 둥근 미니어처 섬 위에서 벌어진다(시그니처).
+function tree(p, x, z, s = 1) { return group(mesh(new THREE.CylinderGeometry(0.06 * s, 0.08 * s, 0.5 * s, 10), mat('#B98A5E'), x, 0.25 * s, z), mesh(new THREE.SphereGeometry(0.32 * s, 18, 14), mat(p.second), x, 0.66 * s, z), mesh(new THREE.SphereGeometry(0.22 * s, 16, 12), mat(p.second), x + 0.18 * s, 0.86 * s, z)); }
+const SETTINGS = {
+  desk: p => group(mesh(rbox(2.2, 0.12, 1.0, 0.05), mat('#E9D3BC'), -0.2, 0.95, -1.1), ...[-1.1, 0.7].map(x => mesh(rbox(0.1, 0.95, 0.1, 0.03), mat('#D4B89C'), x, 0.47, -1.1)), mesh(new THREE.ConeGeometry(0.22, 0.25, 20, 1, true), mat(p.accent), 0.5, 1.55, -1.2), mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), mat('#2D2A32'), 0.5, 1.25, -1.2)),
+  room: p => group(mesh(rbox(1.2, 0.35, 0.8, 0.12), mat('#FFFFFF'), 1.15, 0.18, -1.3), mesh(rbox(1.2, 0.18, 0.8, 0.08), mat(p.third), 1.15, 0.42, -1.3), mesh(rbox(0.4, 0.14, 0.3, 0.06), mat('#FFFFFF'), 0.8, 0.55, -1.4), mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.03, 40), mat(p.third), 0, 0.03, 0.2)),
+  city: p => group(...[[-1.5, 1.6, -1.3], [-0.6, 2.2, -1.7], [0.4, 1.3, -1.5], [1.4, 1.9, -1.2], [2.0, 1.1, -0.4], [-2.0, 1.0, -0.3]].map(([x, h, z], i) => group(mesh(rbox(0.7, h, 0.7, 0.12), mat(i % 2 ? p.side : '#FFFFFF'), x, h / 2, z), ...[0.35, 0.7, 1.05].filter(y => y < h - 0.2).map(y => mesh(rbox(0.36, 0.14, 0.02, 0.03), glow(p.third, 0.3), x, y, z + 0.36))))),
+  island: p => group(tree(p, -1.4, -0.9, 1.3), tree(p, 1.5, -1.1, 1), (() => { const w = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.03, 40), mat('#8FD3F4', { roughness: 0.15 }), 1.2, 0.02, 0.9); return w; })()),
+  space: p => { const planet = mesh(new THREE.SphereGeometry(0.6, 28, 20), mat(p.second), -1.4, 2.8, -1.6); const ring = mesh(new THREE.TorusGeometry(0.95, 0.05, 8, 48), mat(p.third), -1.4, 2.8, -1.6); ring.rotation.x = 1.2; return group(planet, ring, ...Array.from({ length: 14 }, (_, i) => mesh(new THREE.SphereGeometry(0.04 + (i % 3) * 0.02, 8, 6), glow('#FFFFFF', 1), Math.sin(i * 7.1) * 2.6, 1.5 + (i * 0.37) % 2.4, -1.8 + Math.cos(i * 3.3) * 0.6))); },
+  stage: p => group(mesh(rbox(3.6, 2.8, 0.2, 0.08), mat(p.accent), 0, 1.4, -1.7), mesh(rbox(3.2, 0.2, 1.6, 0.06), mat('#FFFFFF'), 0, 0.1, -0.6), ...[-1, 1].map(s => { const c = mesh(new THREE.ConeGeometry(0.7, 2.8, 24, 1, true), mat('#FFF7D6', { transparent: true, opacity: 0.18, emissive: '#FFF7D6', emissiveIntensity: 0.5, side: THREE.DoubleSide }), s * 1.1, 1.6, -0.4); c.rotation.z = s * 0.3; c.castShadow = false; return c; })),
+  lab: p => group(mesh(rbox(2.4, 0.1, 0.7, 0.04), mat('#FFFFFF'), 0, 1.3, -1.4), mesh(rbox(2.4, 0.1, 0.7, 0.04), mat('#FFFFFF'), 0, 0.6, -1.4), ...[[-0.8, p.accent], [-0.2, p.second], [0.5, p.third]].map(([x, c]) => group(mesh(new THREE.SphereGeometry(0.18, 18, 14), mat(c, { transparent: true, opacity: 0.85, roughness: 0.15 }), x, 1.55, -1.4), mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), mat('#E3F1FF', { transparent: true, opacity: 0.7 }), x, 1.75, -1.4)))),
+  shop: p => group(mesh(rbox(2.6, 0.9, 0.7, 0.08), mat('#FFFFFF'), 0, 0.45, -1.2), ...Array.from({ length: 6 }, (_, i) => mesh(rbox(0.44, 0.14, 0.8, 0.05), mat(i % 2 ? '#FFFFFF' : p.accent), -1.1 + i * 0.44, 2.3, -1.15)), ...[-1.25, 1.25].map(x => mesh(rbox(0.08, 1.9, 0.08, 0.03), mat('#D4B89C'), x, 1.35, -1.15)), mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(p.third), -0.5, 1.05, -1.2), mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(p.second), 0.3, 1.05, -1.2)),
+  park: p => group(tree(p, -1.6, -1.0, 1.2), tree(p, 1.6, -0.9, 1.1), tree(p, 0.2, -1.8, 0.9), mesh(rbox(1.3, 0.08, 0.36, 0.04), mat('#D4A373'), -1.2, 0.5, 0.6), mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.02, 30), mat(p.third), 1.1, 0.02, 0.6)),
+  game: p => group(...[[-1.6, 0.4, -0.8, p.accent], [-0.9, 1.0, -1.4, p.second], [0.1, 1.6, -1.7, p.third], [1.2, 2.2, -1.3, p.accent], [1.8, 0.7, -0.2, p.second]].map(([x, y, z, c]) => mesh(rbox(0.6, 0.6, 0.6, 0.1), mat(c), x, y, z)), mesh(new THREE.TorusGeometry(0.2, 0.06, 10, 24), mat('#F7C548', { metalness: 0.3 }), 0.1, 2.25, -1.7)),
+};
+
+// ---------- 디오라마: 모아가 '사는' 작은 상자 방(실내) 또는 마당(실외). 벽 두 면을 잘라 낸 미니어처 집 구조.
+const INDOOR = ['desk', 'room', 'lab', 'shop', 'stage'];
+const HOME_NAMES = { desk: '모아의 공부방', room: '모아의 방', lab: '모아의 연구실', shop: '모아네 가게', stage: '모아의 무대', city: '모아네 동네', park: '모아의 공원', island: '모아의 섬', space: '모아의 우주기지', game: '모아의 게임월드' };
+const BW = 4.6, BD = 4.0; // 바닥 가로·세로
+function nameplate(text, p) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(4, 4, 504, 88, 40); x.fill();
+  x.fillStyle = p.accent; x.font = '800 50px Pretendard, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(`🌱 ${text}`, 256, 52);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+  m.position.set(0, -0.3, BD / 2 + 0.07);
+  return m;
+}
+function makeIsland(p, settingName) {
+  const g = new THREE.Group();
+  const indoor = INDOOR.includes(settingName);
+  const outdoorGround = settingName === 'space' ? '#3B3552' : '#BDE7A8';
+  // 바닥 판(두꺼운 받침 + 아래 테두리)
+  g.add(mesh(rbox(BW, 0.5, BD, 0.1), mat(indoor ? '#F3E2CC' : outdoorGround), 0, -0.25, 0));
+  g.add(mesh(rbox(BW + 0.24, 0.32, BD + 0.24, 0.1), mat(p.side), 0, -0.62, 0));
+  if (indoor) {
+    // 마루 줄무늬
+    for (let i = -3; i <= 3; i++) g.add(mesh(rbox(0.03, 0.01, BD - 0.1, 0.005), mat('#E3CBAE'), i * 0.62, 0.005, 0));
+    const wallH = 3.1;
+    const wallMat = mat(p.top);
+    g.add(mesh(rbox(BW, wallH, 0.16, 0.05), wallMat, 0, wallH / 2, -BD / 2 + 0.08));            // 뒷벽
+    g.add(mesh(rbox(0.16, wallH, BD, 0.05), wallMat, -BW / 2 + 0.08, wallH / 2, 0));            // 왼쪽 벽
+    g.add(mesh(rbox(BW, 0.12, 0.2, 0.04), mat(p.accent), 0, wallH, -BD / 2 + 0.08));             // 벽 위 몰딩
+    g.add(mesh(rbox(0.2, 0.12, BD, 0.04), mat(p.accent), -BW / 2 + 0.08, wallH, 0));
+    g.add(mesh(rbox(BW, 0.16, 0.2, 0.03), mat('#FFFFFF'), 0, 0.08, -BD / 2 + 0.17));             // 걸레받이
+    // 창문(햇빛) + 창틀 십자
+    const win = group(mesh(rbox(1.1, 0.9, 0.06, 0.05), glow('#FFF6DA', 0.55)), mesh(rbox(1.2, 0.08, 0.08, 0.02), mat('#FFFFFF'), 0, 0, 0.03), mesh(rbox(0.08, 1.0, 0.08, 0.02), mat('#FFFFFF'), 0, 0, 0.03));
+    win.position.set(1.25, 2.25, -BD / 2 + 0.18); g.add(win);
+    // 왼쪽 벽 액자(새싹 그림) + 선반과 책
+    const frame = group(mesh(rbox(0.7, 0.55, 0.05, 0.03), mat(p.accentDark)), mesh(rbox(0.58, 0.43, 0.02, 0.02), mat('#FFFFFF'), 0, 0, 0.03), mesh(new THREE.SphereGeometry(0.08, 12, 8), mat(MOA.leaf), -0.06, 0.02, 0.05), mesh(new THREE.SphereGeometry(0.08, 12, 8), mat(MOA.leaf), 0.06, 0.02, 0.05));
+    frame.position.set(-BW / 2 + 0.2, 2.2, -0.5); frame.rotation.y = Math.PI / 2; g.add(frame);
+    g.add(mesh(rbox(0.32, 0.06, 1.1, 0.02), mat('#D4B89C'), -BW / 2 + 0.32, 1.55, 0.6));
+    [[p.accent, 0.2], [p.second, 0.36], [p.third, 0.52]].forEach(([c, z], k) => g.add(mesh(rbox(0.22, 0.32 - k * 0.04, 0.12, 0.02), mat(c), -BW / 2 + 0.3, 1.74 - k * 0.02, z + 0.2)));
+    // 따뜻한 방 조명
+    const lamp = new THREE.PointLight('#FFD9A8', 2.2, 7, 1.6); lamp.position.set(0.4, 2.7, 0.3); g.add(lamp);
+    g.add(lightBeams());
+  } else if (settingName !== 'space') {
+    // 마당 울타리(뒤·왼쪽) + 꽃
+    for (let i = 0; i < 9; i++) g.add(mesh(rbox(0.1, 0.55, 0.1, 0.03), mat('#FFFFFF'), -BW / 2 + 0.2 + i * 0.52, 0.27, -BD / 2 + 0.15));
+    for (let i = 0; i < 8; i++) g.add(mesh(rbox(0.1, 0.55, 0.1, 0.03), mat('#FFFFFF'), -BW / 2 + 0.15, 0.27, -BD / 2 + 0.2 + i * 0.52));
+    g.add(mesh(rbox(BW - 0.2, 0.07, 0.06, 0.02), mat('#FFFFFF'), 0, 0.42, -BD / 2 + 0.15), mesh(rbox(0.06, 0.07, BD - 0.2, 0.02), mat('#FFFFFF'), -BW / 2 + 0.15, 0.42, 0));
+    [[1.8, 1.5, '#FF8FB1'], [-1.6, 1.6, '#FFD36B'], [1.9, -0.2, '#FFFFFF'], [-0.9, 1.7, '#FF8FB1']].forEach(([x, z, c]) => g.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(c), x, 0.07, z)));
+  }
+  // 모아의 살림살이: 발밑 러그, 앞 오른쪽 화분, 바닥 판 앞 이름표
+  g.add(mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.02, 40), mat(p.second, { roughness: 0.95 }), -0.25, 0.02, 0.55));
+  const pot = PROPS.plant(p); pot.position.set(1.85, 0.3, 1.45); pot.scale.setScalar(0.8); g.add(pot);
+  g.add(nameplate(HOME_NAMES[settingName] || '모아의 집', p));
+  // 디오라마 아래 강조색 그림자 원판
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(3.6, 64), new THREE.MeshBasicMaterial({ color: p.accent, transparent: true, opacity: 0.14, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = -0.8;
+  g.add(halo, (SETTINGS[settingName] || SETTINGS.desk)(p));
+  const dust = dustMotes(); g.add(dust); g.userData.dust = dust;
+  return g;
+}
+
+// 장면 시작마다 한 번 퍼지는 반짝임 입자(강조색 + 흰색)
+function makeSparkles(p) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 22; i++) {
+    const big = i % 4 === 0;
+    const m = new THREE.Mesh(big ? new THREE.OctahedronGeometry(0.07, 0) : new THREE.SphereGeometry(0.035, 8, 6),
+      new THREE.MeshBasicMaterial({ color: i % 3 ? '#FFFFFF' : p.accent, transparent: true, opacity: 1, depthWrite: false }));
+    const a = i * 2.399; const r = 1.6 + (i % 5) * 0.45;
+    m.userData.dir = new THREE.Vector3(Math.cos(a) * r, 1.2 + ((i * 37) % 10) * 0.18, Math.sin(a) * r * 0.6);
+    g.add(m);
+  }
+  g.position.set(0, 1.0, 0.2);
+  return g;
+}
+
+// ---------- 타임라인
+// 렌더러 server.js의 transitionInto와 같은 규칙(효과음 시각을 맞추기 위해)
+const TRANSITIONS = ['wipe', 'whip', 'zoom', 'fade'];
+const transitionInto = s => (TRANSITIONS.includes(s.transition) ? s.transition
+  : ({ hook: 'wipe', setup: 'wipe', point: 'whip', twist: 'zoom', payoff: 'fade', cta: 'fade' })[s.beat] || 'wipe');
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const backOut = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const SLOTS = [[1.25, 1.1, 0.6], [-1.3, 1.3, 0.45], [0.2, 2.45, -0.6]];
+
+let board, timeline, moa, palette, built = [];
+const $ = id => document.getElementById(id);
+
+function css(p) {
+  document.documentElement.style.setProperty('--accent', p.accent);
+  document.documentElement.style.setProperty('--accent-dark', p.accentDark);
+  $('bg').style.background = `radial-gradient(120% 70% at 50% 38%, ${p.top} 0%, ${p.bottom} 100%)`;
+}
+
+window.setup = async (storyboard, timings) => {
+  board = storyboard; timeline = timings;
+  await document.fonts.load('800 50px Pretendard');  // 디오라마 이름표(캔버스 글씨)에 글꼴이 필요하다
+  palette = PALETTES[board.palette] || PALETTES.peach;
+  css(palette);
+  scene.background = gradientTexture(palette);
+  $('title').textContent = board.title || '';
+  $('progress').replaceChildren(...timeline.map(() => { const i = document.createElement('i'); i.appendChild(document.createElement('b')); return i; }));
+  moa = makeMoa();
+  scene.add(moa.root);
+  built = board.scenes.map(s => {
+    const island = makeIsland(palette, s.setting);
+    const props = (s.props || []).map((name, k) => {
+      const holder = new THREE.Group();
+      const obj = (PROPS[name] || PROPS.star)(palette);
+      obj.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+      holder.add(obj);
+      const [x, y, z] = SLOTS[k];
+      holder.position.set(x, y, z); holder.userData.home = new THREE.Vector3(x, y, z);
+      holder.scale.setScalar(1.15);
+      island.add(holder);
+      return holder;
+    });
+    const sparkles = makeSparkles(palette);
+    island.add(sparkles);
+    island.visible = false;
+    scene.add(island);
+    return { island, props, sparkles };
+  });
+  await document.fonts.ready;
+  return true;
+};
+
+function sceneAt(t) {
+  for (let i = 0; i < timeline.length; i++) if (t < timeline[i].start + timeline[i].dur || i === timeline.length - 1) return i;
+  return 0;
+}
+
+function animateMoa(action, lt, p) {
+  const { root, body, eyes, arms, feet, sprout } = moa;
+  root.position.set(-0.25, 0, 0.55); root.rotation.set(0, 0.18, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1);
+  arms[0].rotation.set(0, 0, 0); arms[1].rotation.set(0, 0, 0);
+  feet.forEach(f => (f.position.y = 0.12));
+  const bob = Math.sin(lt * 4.2) * 0.035;
+  body.position.y = bob;
+  sprout.rotation.z = Math.sin(lt * 3.1) * 0.18;
+  const blink = (lt % 2.6) > 2.48 ? 0.15 : 1;
+  eyes.forEach(e => (e.scale.y = 1.3 * blink));
+  const jump = (period, height) => { const ph = (lt % period) / period; const h = ph < 0.45 ? Math.sin(ph / 0.45 * Math.PI) * height : 0; const squash = ph > 0.45 && ph < 0.6 ? 1 - Math.sin((ph - 0.45) / 0.15 * Math.PI) * 0.12 : 1; body.position.y += h; body.scale.set(2 - squash, squash, 2 - squash); };
+  switch (action) {
+    case 'wave': arms[1].rotation.z = 2.3 + Math.sin(lt * 9) * 0.45; break;
+    case 'think': body.rotation.z = 0.12 + Math.sin(lt * 1.5) * 0.04; arms[1].rotation.z = 1.9; arms[1].rotation.x = -0.6; break;
+    case 'surprised': { const k = clamp(lt / 0.5); body.position.y += Math.sin(k * Math.PI) * 0.28; eyes.forEach(e => e.scale.set(1.35, 1.75 * blink, 0.6)); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 1.2)); break; }
+    case 'point': arms[1].rotation.z = 1.35 + Math.sin(lt * 5) * 0.08; root.rotation.y = 0.45; break;
+    case 'jump': jump(1.1, 0.42); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.8)); break;
+    case 'nod': body.rotation.x = Math.max(0, Math.sin(lt * 6)) * 0.18; break;
+    case 'walk': root.position.x = -1.3 + ease(clamp(p)) * 1.2; feet[0].position.y = 0.12 + Math.max(0, Math.sin(lt * 10)) * 0.08; feet[1].position.y = 0.12 + Math.max(0, -Math.sin(lt * 10)) * 0.08; body.rotation.z = Math.sin(lt * 10) * 0.05; break;
+    case 'celebrate': jump(0.9, 0.35); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (2.5 + Math.sin(lt * 10 + i) * 0.3))); break;
+    default: break;
+  }
+}
+
+function animateProps(sc, motion, lt) {
+  sc.props.forEach((h, k) => {
+    const home = h.userData.home; const delay = k * 0.18; const a = clamp((lt - 0.15 - delay) / 0.55);
+    h.position.copy(home); h.rotation.set(0, 0, 0); h.scale.setScalar(1.15);
+    const float = Math.sin(lt * 2.4 + k) * 0.08;
+    switch (motion) {
+      case 'pop': h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); h.position.y += float; h.rotation.y = Math.sin(lt * 1.6 + k) * 0.35; break;
+      case 'float': h.position.y += float * 1.6; h.rotation.y = lt * 0.6 + k; h.scale.setScalar(1.15 * Math.max(0.001, ease(a))); break;
+      case 'spin': h.rotation.y = lt * 2.4 + k; h.position.y += float; h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); break;
+      case 'stack': { const fall = 1 - backOut(a); h.position.y += fall * 3; h.rotation.z = fall * 0.8; h.scale.setScalar(a > 0 ? 1.15 : 0.001); break; }
+      case 'burst': { const b = backOut(a); h.position.set(home.x * b, 1.1 + (home.y - 1.1) * b, home.z * b); h.scale.setScalar(1.15 * Math.max(0.001, b)); h.rotation.y = (1 - a) * 3; break; }
+      default: h.position.y += float; break;
+    }
+  });
+}
+
+function placeCamera(kind, p, lt) {
+  const e = ease(clamp(p));
+  // 기본 시점은 오른쪽 앞에서 비스듬히(디오라마의 뒷벽과 왼쪽 벽 안쪽이 함께 보이게)
+  let dist = 11.6, ang = 0.32, x = 0, y = 3.3, ly = 1.85;
+  if (kind === 'push_in') dist = 12.8 - 2.4 * e;
+  if (kind === 'pull_out') dist = 10.2 + 2.6 * e;
+  if (kind === 'orbit') ang = 0.1 + 0.5 * e;
+  if (kind === 'pan_left') x = 1.0 - 2.0 * e;
+  if (kind === 'pan_right') x = -1.0 + 2.0 * e;
+  if (kind === 'rise') { y = 1.8 + 2.6 * e; ly = 1.8 + 0.5 * e; }
+  if (kind === 'static_wobble') { ang = 0.32 + Math.sin(lt * 0.9) * 0.06; y += Math.sin(lt * 1.3) * 0.08; }
+  camera.position.set(x + Math.sin(ang) * dist, y, Math.cos(ang) * dist);
+  camera.lookAt(x * 0.6, ly, 0);
+}
+
+function splitCaption(text) {
+  return String(text || '').split('\n').filter(Boolean).slice(0, 2);
+}
+
+window.renderAt = t => {
+  const i = sceneAt(t);
+  const tm = timeline[i]; const s = board.scenes[i]; const sc = built[i];
+  const lt = Math.max(0, t - tm.start); const p = lt / tm.dur;
+  built.forEach((b, k) => (b.island.visible = k === i));
+  // 섬이 장면 시작에 살짝 튀어 오른다
+  const enter = clamp(lt / 0.45);
+  sc.island.position.y = (1 - backOut(enter)) * -0.6;
+  sc.island.rotation.y = Math.sin(lt * 0.35) * 0.05;
+  const sp = clamp(lt / 0.9);
+  sc.sparkles.children.forEach((m, k) => {
+    const e = 1 - Math.pow(1 - sp, 3);
+    m.position.copy(m.userData.dir).multiplyScalar(e);
+    m.rotation.set(lt * 3 + k, lt * 2, 0);
+    m.material.opacity = sp >= 1 ? 0 : 1 - sp * sp;
+    m.visible = sp < 1;
+  });
+  animateMoa(s.character, lt, p);
+  animateProps(sc, s.motion, lt);
+  placeCamera(s.camera, p, lt);
+  const dust = sc.island.userData.dust;
+  if (dust) {
+    const a = dust.geometry.attributes.position; const b = dust.userData.base;
+    for (let k = 0; k < a.count; k++) { a.array[k * 3] = b[k * 3] + Math.sin(t * 0.4 + k) * 0.15; a.array[k * 3 + 1] = b[k * 3 + 1] + ((t * 0.12 + k * 0.05) % 0.6); a.array[k * 3 + 2] = b[k * 3 + 2] + Math.cos(t * 0.3 + k) * 0.1; }
+    a.needsUpdate = true;
+  }
+  grade.uniforms.time.value = t;
+  composer.render();
+
+  // 진행 막대
+  [...$('progress').children].forEach((bar, k) => (bar.firstChild.style.width = `${k < i ? 100 : k > i ? 0 : clamp(p) * 100}%`));
+  // 큰 자막(캡션): 줄마다 순서대로 튀어나온다
+  const lines = splitCaption(s.caption);
+  const wrap = $('capwrap');
+  if (wrap.dataset.scene !== String(i)) {
+    wrap.dataset.scene = String(i);
+    wrap.replaceChildren(...lines.map(line => { const d = document.createElement('div'); d.className = 'cap'; d.textContent = line; return d; }));
+  }
+  [...wrap.children].forEach((el, k) => { const a = clamp((lt - 0.12 - k * 0.12) / 0.38); el.style.opacity = a > 0 ? 1 : 0; el.style.transform = `scale(${Math.max(0.001, backOut(a))}) rotate(${(1 - a) * (k % 2 ? 4 : -4)}deg)`; });
+  const badge = $('badge');
+  badge.textContent = s.badge || '';
+  badge.style.display = s.badge ? 'flex' : 'none';
+  const ba = clamp((lt - 0.05) / 0.35);
+  badge.style.transform = `translateX(-50%) scale(${Math.max(0.001, backOut(ba))}) rotate(${Math.sin(lt * 3) * 6}deg)`;
+  badge.style.top = `${196 - 84}px`;
+  // 내레이션 자막(아래쪽 35% 안전 영역 위)
+  // 장면 내레이션 전체를 한 화면에 깔고, 말하는 순서대로 단어가 하나씩 나타난다(배경 없음, 흰 테두리 글씨).
+  const sub = $('sub');
+  if (sub.dataset.scene !== String(i)) {
+    sub.dataset.scene = String(i);
+    const words = [];
+    (tm.chunks || []).forEach(c => {
+      const ws = c.text.split(/\s+/).filter(Boolean);
+      const total = ws.reduce((n, w) => n + Array.from(w).length, 0) || 1;
+      let at = c.start;
+      ws.forEach(w => { words.push({ w, at }); at += (c.end - c.start) * Array.from(w).length / total; });
+    });
+    sub.replaceChildren(...words.map(({ w, at }) => { const sp = document.createElement('span'); sp.textContent = w; sp.dataset.at = String(at); return sp; }));
+  }
+  [...sub.children].forEach(sp => {
+    const a = clamp((lt - Number(sp.dataset.at)) / 0.14);
+    sp.style.opacity = a;
+    sp.style.transform = `translateY(${(1 - a) * 10}px) scale(${0.9 + 0.1 * a})`;
+  });
+  // 마지막 cta 장면에는 저장 버튼 모양 배지
+  const cta = $('cta');
+  cta.style.display = s.beat === 'cta' ? 'block' : 'none';
+  if (s.beat === 'cta') cta.style.transform = `translateX(-50%) scale(${1 + Math.max(0, Math.sin(lt * 5)) * 0.06})`;
+  // 장면 전환(경계 앞뒤 0.24초). 들어오는 장면의 beat로 종류를 고른다: 원형 와이프 · 휙 넘기기 · 줌 · 색 페이드
+  const T = 0.24;
+  let a = 0; let kind = 'wipe'; let phase = 'in';
+  const end = tm.start + tm.dur;
+  if (i > 0 && lt < T) { a = 1 - lt / T; kind = transitionInto(board.scenes[i]); phase = 'in'; }
+  else if (i < timeline.length - 1 && end - t < T) { a = 1 - (end - t) / T; kind = transitionInto(board.scenes[i + 1]); phase = 'out'; }
+  const movers = [canvas, $('capwrap'), $('badge'), $('sub')];
+  const e2 = a * a;
+  movers.forEach(el => { el.style.translate = '0 0'; el.style.scale = '1'; el.style.filter = 'none'; });
+  $('wipe').style.transform = 'translate(-50%,-50%) scale(0)';
+  $('flash').style.opacity = 0;
+  if (a > 0) {
+    if (kind === 'wipe') $('wipe').style.transform = `translate(-50%,-50%) scale(${a * 300})`;
+    if (kind === 'whip') movers.forEach(el => { el.style.translate = `${(phase === 'out' ? -1 : 1) * e2 * 300}px 0`; el.style.filter = `blur(${a * 16}px)`; });
+    if (kind === 'zoom') {
+      movers.forEach(el => { el.style.scale = String(1 + e2 * 0.35); el.style.filter = `blur(${a * 10}px)`; });
+      $('flash').style.background = '#ffffff'; $('flash').style.opacity = e2 * 0.55;
+    }
+    if (kind === 'fade') { $('flash').style.background = palette.top; $('flash').style.opacity = Math.min(1, a * 1.15); }
+  }
+  return i;
+};
+window.templateReady = true;
+</script>
+</body>
+</html>

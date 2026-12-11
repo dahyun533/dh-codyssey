@@ -1,0 +1,18 @@
+# 1-4-3 워크플로를 내 n8n 계정(1-3-1에서 쓰는 localhost:5678)에서 돌리기 위한 덧붙임 설정.
+# 1-3-1 compose는 고치지 않고, 그 n8n 서비스에 1-4-3에 필요한 환경 변수와 워크플로 폴더만 더한다.
+# 실행(1-4-3 폴더에서):
+#   docker compose -p roblox-n8n -f "../1-3-1(mission3)/compose.yaml" -f n8n-내계정.yaml --env-file "../1-3-1(mission3)/.env" --env-file .env up -d n8n
+# 경로는 첫 compose 파일(1-3-1) 폴더 기준이다.
+services:
+  n8n:
+    environment:
+      APPS_SCRIPT_URL: ${APPS_SCRIPT_URL:-https://script.google.com/macros/s/AKfycbzsHfV_a0glWVzjzPcNZxJdJn83V7BJJQAte2B5r_AZvhX6VfbZ74KCTILCpu8BpsqE7g/exec}
+      DEMO_PASSCODE: ${DEMO_PASSCODE:?1-4-3 .env에 DEMO_PASSCODE가 필요합니다}
+      RENDERER_URL: http://host.docker.internal:8090
+      WRITER_URL: http://host.docker.internal:8095
+      # Discord 채널 두 개(1-4-3 .env). 비어 있으면 DISCORD_WEBHOOK_URL 하나로 보낸다.
+      DISCORD_WEBHOOK_NEWS: ${DISCORD_WEBHOOK_NEWS:-}
+      DISCORD_WEBHOOK_ROBLOX: ${DISCORD_WEBHOOK_ROBLOX:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - "../1-4-3(seminarC)/8단계_n8n-도커-자동화/workflows:/workflows143:ro"

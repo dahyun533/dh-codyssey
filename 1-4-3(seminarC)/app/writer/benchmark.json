@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-07",
+  "topic": "자취생 전기요금 줄이는 5가지 방법",
+  "promptChars": 6098,
+  "results": [
+    {
+      "engine": "claude",
+      "model": "haiku",
+      "seconds": 100,
+      "input": 7506,
+      "output": 24047,
+      "total": 31553,
+      "pass": true,
+      "average": 4.25,
+      "issues": []
+    },
+    {
+      "engine": "codex",
+      "model": "gpt-6-luna",
+      "seconds": 40,
+      "input": 19539,
+      "output": 1981,
+      "total": 21520,
+      "pass": true,
+      "average": 3.75,
+      "issues": []
+    },
+    {
+      "engine": "antigravity",
+      "model": "gemini-4-neon-low",
+      "seconds": 77,
+      "input": 14153,
+      "output": 6317,
+      "total": 20470,
+      "pass": true,
+      "average": 4.08,
+      "issues": []
+    }
+  ]
+}

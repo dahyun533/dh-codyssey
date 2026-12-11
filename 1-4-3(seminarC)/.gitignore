@@ -1,0 +1,10 @@
+.env
+갈아엎기.txt
+7단계_릴스-스토리보드-영상/결과/frames/
+app/renderer/data/
+app/writer/writer.log
+app/writer/writer.out.log
+app/writer/writer.err.log
+app/writer/night_queue.json
+app/writer/recent_examples.json
+app/writer/night_pause.json

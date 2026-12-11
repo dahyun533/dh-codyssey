@@ -1,0 +1,1425 @@
+{
+  "id": "143allinone0001",
+  "name": "1-4-3 전체 자동화",
+  "nodes": [
+    {
+      "name": "매일 2시",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 2,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "58dde12d-c1b8-5395-ada3-33fb4ca9f119",
+      "position": [
+        0,
+        165
+      ]
+    },
+    {
+      "name": "예약 3시",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 3,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a5ce0ac6-0875-55d1-851c-26d94dfc160f",
+      "position": [
+        0,
+        -343
+      ]
+    },
+    {
+      "name": "예약 4시",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 4,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "db207dd9-e919-5f9f-a61a-8eaf82c36ccc",
+      "position": [
+        0,
+        -213
+      ]
+    },
+    {
+      "name": "예약 5시",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 5,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "0a848dab-decc-5522-8c99-7a7f8a5c52ac",
+      "position": [
+        0,
+        -83
+      ]
+    },
+    {
+      "name": "무엇을 만들까",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// 02시 = 오늘의 인기 AI 글, 03~05시 = 예약한 글, studio 버튼 = 붙여 넣은 글(주소가 없으면 인기 글)\nconst button = $('지금 수집 (웹훅)').isExecuted ? ($('지금 수집 (웹훅)').first().json.body || {}) : null;\nconst link = button ? String(button.link || '') : '';\nconst mode = button ? (link ? 'link' : 'auto') : $('매일 2시').isExecuted ? 'auto' : 'night';\nreturn [{ json: { mode, link } }];"
+      },
+      "id": "8fd66774-9411-5c36-bd30-9b4a6372d8ba",
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Hacker News 글",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WRITER_URL }}/news/pick",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ passcode: $env.DEMO_PASSCODE, mode: $json.mode, link: $json.link }) }}"
+      },
+      "onError": "continueErrorOutput",
+      "id": "afc16137-bee6-5eac-b773-42e96f1e3da9",
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "새 글 고르기",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const seen = $getWorkflowStaticData('global');\nseen.done = seen.done || [];\nconst { mode, items = [] } = $input.first().json;\n// 직접 고른 글은 예전에 만들었어도 다시 만든다. 자동은 안 쓴 글만: 작성 서비스가 앞에서부터 보며 원문을 읽을 수 있는 첫 글 1개를 쓴다\nconst fresh = items.filter(n => n.id && (mode !== 'auto' || !seen.done.includes(n.id)));\nreturn fresh.length ? [{ json: { ...fresh[0], mode, candidates: fresh } }] : [];   // 새 글이나 예약이 없으면 여기서 끝"
+      },
+      "id": "4977f857-6c19-5bf8-a15a-073f4572d83e",
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "글·이미지·Notion 저장",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WRITER_URL }}/write",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ passcode: $env.DEMO_PASSCODE, newsId: $json.id, candidates: $json.candidates, manual: $json.mode !== 'auto', category: 'AI 뉴스', channels: ['instagram', 'blog', 'x'], engine: ($env.WRITER_ENGINE || 'antigravity'), model: $env.WRITER_MODEL || '', image: 'cloudflare' }) }}",
+        "options": {
+          "timeout": 1800000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "id": "6acaf4f6-8959-51d9-a9a6-fe9c459be33a",
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "기사 기록·릴스 입력",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const seen = $getWorkflowStaticData('global');\nconst item = $('새 글 고르기').first().json;\nconst out = $input.first().json;\nif (out.error) throw new Error(out.error);          // → 실패 카드\nseen.done = [...(seen.done || []), ...(out.skipped || []), out.newsId || item.id].slice(-300);   // 원문이 빈약해 건너뛴 글도 다시 읽지 않는다\nconst caption = out.result?.instagramCaption || '';\nconst hashtags = Array.isArray(out.result?.instagramHashtags) ? out.result.instagramHashtags.join(' ') : '';\nreturn [{ json: { pageId: out.notionPageId || '', upload: $env.IG_AUTO_POST === '1', style: 'cosmos', caption: [caption, hashtags].filter(Boolean).join('\\n\\n'),\n  article: { title: out.newsTitle || item.title, sourceUrl: out.sourceUrl || out.newsId || item.id || '', hnUrl: /ycombinator/.test(out.newsId || '') ? out.newsId : '', geekUrl: out.geekUrl || '', notionUrl: out.notionUrl, review: out.review?.status, writer: out.writer?.engine || 'gemini', caption, hashtags, imageUrl: out.imageUrl || '' } } }];"
+      },
+      "onError": "continueErrorOutput",
+      "id": "1b2910fb-c004-5bef-b37d-67c24a59c158",
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "name": "지금 수집 (웹훅)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "f109b664-b6ff-55fd-9b48-409afe88832a",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "143-news-now",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "7f4d5e12-017a-5e08-bf74-44f199ccac22",
+      "position": [
+        0,
+        165
+      ]
+    },
+    {
+      "name": "수집 암호 확인",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9623f47f-613e-5c16-827f-0884104969a3",
+              "leftValue": "={{ $json.body.passcode === $env.DEMO_PASSCODE }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0dde1c6a-4474-502b-b289-fffee5be2613",
+      "position": [
+        260,
+        165
+      ]
+    },
+    {
+      "name": "카드뉴스 (Codex)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WRITER_URL }}/cardnews/auto",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ passcode: $env.DEMO_PASSCODE, pageId: $json.pageId, title: $json.article.title, publish: $json.upload, output: $('글·이미지·Notion 저장').first().json.result }) }}",
+        "options": {
+          "timeout": 2400000
+        }
+      },
+      "id": "7f64251b-9857-5161-8150-2c1c8fc8364b",
+      "position": [
+        1560,
+        -110
+      ]
+    },
+    {
+      "name": "릴스 입력 (카드 뒤)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $('기사 기록·릴스 입력').all();   // 카드뉴스 응답 대신 기사·캡션 정보를 릴스로 넘긴다"
+      },
+      "id": "045194f5-99c9-5c18-b6d4-b0ab709f7d3a",
+      "position": [
+        1820,
+        -110
+      ]
+    },
+    {
+      "name": "릴스 버튼 (웹훅)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "444f0211-40b0-55c7-9729-a935091ecb9f",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "143-reels",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b4377e78-5659-58d7-9921-e19c2f29a9a1",
+      "position": [
+        260,
+        330
+      ]
+    },
+    {
+      "name": "시연 암호 확인",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "67d033a5-5be5-55b6-8bcb-87ee1a08cd63",
+              "leftValue": "={{ $json.body.passcode === $env.DEMO_PASSCODE && /^[0-9a-f-]{32,36}$/i.test($json.body.pageId || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1d9db50-f8da-5b12-b2d3-68ca12fb7039",
+      "position": [
+        520,
+        330
+      ]
+    },
+    {
+      "name": "버튼 입력",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{ json: { pageId: $input.first().json.body.pageId, upload: $input.first().json.body.upload !== false, style: ['classic','cosmos'].includes($input.first().json.body.style) ? $input.first().json.body.style : 'cosmos', caption: '' } }];"
+      },
+      "id": "468d4429-f65f-537d-a04f-ace5dbc00e5c",
+      "position": [
+        780,
+        330
+      ]
+    },
+    {
+      "name": "카드뉴스 (버튼)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WRITER_URL }}/cardnews/auto",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ passcode: $env.DEMO_PASSCODE, pageId: $json.pageId, publish: $json.upload }) }}",
+        "options": {
+          "timeout": 2400000
+        }
+      },
+      "id": "22b014eb-658d-526f-975b-0f43f8d570f5",
+      "position": [
+        1040,
+        440
+      ]
+    },
+    {
+      "name": "버튼 → 릴스",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $('버튼 입력').all();   // 카드뉴스 응답 대신 버튼 입력을 릴스로 넘긴다"
+      },
+      "id": "17d07750-e84c-50d8-9d31-c731e811365f",
+      "position": [
+        1300,
+        440
+      ]
+    },
+    {
+      "name": "릴스 시작",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all();   // ①·② 어느 쪽에서 왔든 여기서부터 같은 길"
+      },
+      "id": "de6c99ea-4b0e-5aa6-bdf0-dedb1f0a011b",
+      "position": [
+        1300,
+        660
+      ]
+    },
+    {
+      "name": "스킬 지침",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.RENDERER_URL }}/skill?style={{ $('릴스 시작').first().json.style || 'classic' }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "id": "5a33e638-9e9e-5054-add9-c2d551ddc70a",
+      "position": [
+        1560,
+        660
+      ]
+    },
+    {
+      "name": "스토리보드",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ['claude','codex','antigravity'].includes(($env.WRITER_ENGINE || 'antigravity')) ? $env.WRITER_URL + '/storyboard' : $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ ['claude','codex','antigravity'].includes(($env.WRITER_ENGINE || 'antigravity')) ? JSON.stringify({ passcode: $env.DEMO_PASSCODE, pageId: $('릴스 시작').first().json.pageId, style: $('릴스 시작').first().json.style || 'classic', engine: ($env.WRITER_ENGINE || 'antigravity'), model: $env.WRITER_MODEL || '' }) : JSON.stringify({ action: 'storyboard', payload: { passcode: $env.DEMO_PASSCODE, pageId: $('릴스 시작').first().json.pageId, guide: $json.guide, style: $('릴스 시작').first().json.style || 'classic' } }) }}",
+        "options": {
+          "timeout": 1800000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "id": "e00c047d-1088-567a-b78e-0c5edda01f86",
+      "position": [
+        1820,
+        660
+      ]
+    },
+    {
+      "name": "렌더링",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RENDERER_URL }}/render",
+        "options": {
+          "timeout": 1800000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storyboard: Object.assign({}, $json.storyboard, { style: $('릴스 시작').first().json.style || 'classic' }), name: 'reels_' + $('릴스 시작').first().json.pageId.replace(/-/g, '').slice(-12) }) }}"
+      },
+      "onError": "continueErrorOutput",
+      "id": "19c5b9d5-042a-5d9c-a487-ec89f6995042",
+      "position": [
+        2080,
+        660
+      ]
+    },
+    {
+      "name": "Notion 첨부",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'attachVideo', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('릴스 시작').first().json.pageId, video: $json.video, fileName: 'reels.mp4', qa: $json.qa.summary }) }) }}",
+        "options": {
+          "timeout": 360000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "id": "f0176cd0-054f-52df-be43-a9c1d75bf64e",
+      "position": [
+        2340,
+        660
+      ]
+    },
+    {
+      "name": "올릴까?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "84ddf5b1-e0b9-56c1-9a2e-87fc5e57ab23",
+              "leftValue": "={{ $('릴스 시작').first().json.upload === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7cf010dd-62e4-53af-bcac-7b041c39f6a2",
+      "position": [
+        2600,
+        660
+      ]
+    },
+    {
+      "name": "인스타 게시",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RENDERER_URL }}/instagram/publish",
+        "options": {
+          "timeout": 900000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ outDir: $('렌더링').first().json.outDir, fileName: $('렌더링').first().json.hqFileName || $('렌더링').first().json.fileName, caption: $('릴스 시작').first().json.caption || $('스토리보드').first().json.instagramCaption || '' }) }}"
+      },
+      "onError": "continueErrorOutput",
+      "id": "51b01a8d-844d-5638-a5e8-ac337afd7d57",
+      "position": [
+        2860,
+        577
+      ]
+    },
+    {
+      "name": "릴스 모음 기록",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'recordReel', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('릴스 시작').first().json.pageId, permalink: $json.permalink || '' }) }) }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "da191587-f527-5d88-9072-99d147dd50ec",
+      "position": [
+        3120,
+        577
+      ]
+    },
+    {
+      "name": "릴스 결과",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "let r = {}; try { r = $('인스타 게시').first().json; } catch (e) {}\nconst igError = r.error ? String(r.error.message || r.error).slice(0, 300) : '';   // 인스타만 실패: 영상은 Notion에 있으니 '실패'로 적지 않는다\nreturn [{ json: { ok: true, uploaded: !!r.permalink, reelUrl: r.permalink || '', username: r.username || '', igError } }];"
+      },
+      "id": "23e03da9-2d9a-5880-8643-1c25e91d94c8",
+      "position": [
+        3380,
+        660
+      ]
+    },
+    {
+      "name": "릴스 실패 기록",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'reelsStatus', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, { pageId: $('릴스 시작').first().json.pageId, status: '실패', note: String(($json.error && ($json.error.message || $json.error)) || '알 수 없는 오류').slice(0, 500) }) }) }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "85f7e44a-27ce-5681-8693-8953fd02237a",
+      "position": [
+        2860,
+        770
+      ]
+    },
+    {
+      "name": "릴스 실패 결과",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "let error = '알 수 없는 오류';\nfor (const n of ['인스타 게시', 'Notion 첨부', '렌더링', '스토리보드', '스킬 지침']) { try { const e = $(n).first().json.error; if (e) { error = e.message || String(e); break; } } catch (x) {} }\nreturn [{ json: { ok: false, uploaded: false, reelUrl: '', error: error.slice(0, 500) } }];"
+      },
+      "id": "a7cbe047-6d8d-50ed-966b-20bff07ab8dc",
+      "position": [
+        3120,
+        770
+      ]
+    },
+    {
+      "name": "결과 카드",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// 만들 때마다 Discord 리포트 1장: 제목 · 노션 페이지 · 인스타 카드뉴스 · 인스타 릴스 · 원문.\n// ①(매일 2시·3시)에서 왔으면 기사 정보로, ②(studio 버튼)에서 왔으면 버튼 입력의 pageId로 만든다. 실패도 같은 카드에 이유를 적는다.\nconst r = $input.first().json || {};\nconst link = (label, url) => url ? '[' + label + '](' + url + ')' : '';\nconst daily = $('기사 기록·릴스 입력').isExecuted;\nconst cardNode = daily ? '카드뉴스 (Codex)' : '카드뉴스 (버튼)';\nlet cards = {};\ntry { cards = $(cardNode).first().json || {}; } catch (e) {}\nconst a = daily ? $('기사 기록·릴스 입력').first().json.article : {};\nconst pageId = daily ? '' : String($('버튼 입력').first().json.pageId || '').replace(/-/g, '');\nconst notionUrl = a.notionUrl || (pageId ? 'https://www.notion.so/' + pageId : '');\nconst cardText = cards.igError ? 'Notion 저장 ✅ · 인스타 게시 ⚠️ ' + cards.igError.slice(0, 200) : cards.permalink ? link('게시물 보기', cards.permalink) + ' (' + (cards.count || '?') + '장)'\n  : cards.count ? 'Notion에만 저장 (' + cards.count + '장)' : cards.error ? '⚠️ ' + String(cards.error.message || cards.error).slice(0, 200) : '-';\nconst reelText = r.igError ? 'Notion 저장 ✅ · 인스타 게시 ⚠️ ' + r.igError : r.reelUrl ? link('게시물 보기', r.reelUrl) : r.ok === false ? '⚠️ ' + String(r.error || '실패').slice(0, 300) : 'Notion에만 저장';\nconst go = [link('노션 페이지', notionUrl), link('인스타 카드뉴스', cards.permalink), link('인스타 릴스', r.reelUrl), link('원문', a.sourceUrl), link('Hacker News', a.hnUrl), link('GeekNews 참고', a.geekUrl)].filter(Boolean).join(' · ') || '-';\nconst failed = r.ok === false || !!cards.error;\nlet saved = {}; try { saved = $('내 PC에 저장').first().json || {}; } catch (e) {}\nreturn [{ json: { hook: 'news', image: a.imageUrl, embed: {\n  author: { name: daily ? '📰 오늘의 AI 뉴스 콘텐츠 리포트' : '🎬 카드뉴스 + 릴스 리포트 (studio 버튼)' },\n  title: String(a.title || cards.title || '(제목 없음)').slice(0, 250), url: notionUrl || undefined,\n  description: daily ? [a.caption, a.hashtags].filter(Boolean).join('\\n\\n').slice(0, 1500) : undefined,\n  color: failed ? 15158332 : 3447003,\n  fields: [ ...(saved.dir ? [{ name: '💾 내 PC 폴더', value: saved.dir.slice(-200), inline: false }] : []), { name: '🎴 인스타 카드뉴스', value: cardText, inline: true }, { name: '🎬 인스타 릴스', value: reelText, inline: true },\n            ...(daily ? [{ name: '채점', value: a.review || '-', inline: true }, { name: '작성', value: a.writer || '-', inline: true }] : []),\n            { name: '바로 가기', value: go, inline: false } ],\n  footer: { text: '1-4-3 자동화 · ' + (daily ? ($('지금 수집 (웹훅)').isExecuted ? 'studio 지금 만들기' : $('매일 2시').isExecuted ? '매일 2시' : '밤 예약') : 'studio 버튼') } } } }];"
+      },
+      "id": "4af7435c-a486-5215-a50b-82d50323dd86",
+      "position": [
+        3640,
+        660
+      ]
+    },
+    {
+      "name": "내 PC에 저장",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WRITER_URL }}/export",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ passcode: $env.DEMO_PASSCODE, pageId: $('릴스 시작').first().json.pageId, hq: { outDir: $('렌더링').first().json.outDir, fileName: $('렌더링').first().json.hqFileName } }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "1dec3b27-625f-5d60-bf65-2a4966e3dadb",
+      "position": [
+        2340,
+        770
+      ]
+    },
+    {
+      "name": "매일 2시 10분",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 2,
+              "triggerAtMinute": 10
+            }
+          ]
+        }
+      },
+      "disabled": true,
+      "id": "9a6ca37e-7476-5f0c-8656-aa5d8acd86e0",
+      "position": [
+        0,
+        1320
+      ]
+    },
+    {
+      "name": "요약·Notion 저장",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain;charset=utf-8",
+        "body": "={{ JSON.stringify({ action: 'seminarBNews', payload: Object.assign({ passcode: $env.DEMO_PASSCODE }, {}) }) }}",
+        "options": {
+          "timeout": 300000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "id": "2863c22d-b1f3-5bdb-953d-57267a211d1f",
+      "position": [
+        260,
+        1320
+      ]
+    },
+    {
+      "name": "요약 카드",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nif (j.error) throw new Error(j.error);               // → 실패 카드\nif (!j.saved) return [];                             // 새 기사 없음\nreturn [{ json: { hook: 'news', image: j.imageUrl, embed: {\n  author: { name: '🗞️ 세미나 B · 오늘의 뉴스 3줄 요약' }, title: String(j.title || '').slice(0, 250), url: j.notionUrl || undefined,\n  description: String(j.summary || '').slice(0, 4000), color: 15105570,\n  fields: [{ name: '바로 가기', value: [j.notionUrl && '[노션 요약](' + j.notionUrl + ')', j.sourceUrl && '[GeekNews 원문](' + j.sourceUrl + ')'].filter(Boolean).join(' · ') || '-', inline: false }],\n  footer: { text: '1-4-3 자동화 · 매일 02:10 (세미나 B 요약)' } } } }];"
+      },
+      "onError": "continueErrorOutput",
+      "id": "3f426429-3cd1-5839-85b3-61a75c4dfb9d",
+      "position": [
+        520,
+        1320
+      ]
+    },
+    {
+      "name": "실패 카드",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "let step = '-'; try { step = $prevNode.name; } catch (e) {}\nconst link = 'http://localhost:5678/workflow/' + $workflow.id + '/executions/' + $execution.id;\nreturn $input.all().slice(0, 1).map(i => ({ json: { hook: 'news', embed: {\n  author: { name: '⚠️ n8n 자동화 실패' }, title: step, color: 15158332,\n  description: String((i.json.error && (i.json.error.message || i.json.error)) || '알 수 없는 오류').slice(0, 1500),\n  fields: [{ name: '실행 기록', value: '[n8n에서 보기](' + link + ')', inline: true }], footer: { text: '1-4-3 자동화' } } } }));"
+      },
+      "id": "65ce3f75-1f29-5825-9c08-a5a8d08ce77d",
+      "position": [
+        260,
+        1650
+      ]
+    },
+    {
+      "name": "카드 꾸리기",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// 항목마다 Discord 요청 본문을 만든다. 생성 이미지는 파일로 첨부한다.\nconst out = [];\nfor (const item of $input.all()) {\n  const { hook = 'news', embed = {}, image = '' } = item.json;\n  const url = hook === 'roblox' ? ($env.DISCORD_WEBHOOK_ROBLOX || $env.DISCORD_WEBHOOK_URL) : ($env.DISCORD_WEBHOOK_NEWS || $env.DISCORD_WEBHOOK_URL);\n  if (!url) continue;                                    // 웹후크를 안 정했으면 조용히 건너뛴다\n  const m = /^data:(image\\/[a-z+]+);base64,(.+)$/.exec(image || '');\n  if (!m) { out.push({ json: { url, hasFile: false, payload: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) } }); continue; }\n  const ext = m[1].split('/')[1].replace('jpeg', 'jpg');\n  const card = { ...embed, image: { url: 'attachment://cover.' + ext } };\n  const cover = await this.helpers.prepareBinaryData(Buffer.from(m[2], 'base64'), 'cover.' + ext, m[1]);\n  out.push({ json: { url, hasFile: true, payload: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [card], attachments: [{ id: 0, filename: 'cover.' + ext }] }) }, binary: { cover } });\n}\nreturn out;"
+      },
+      "id": "f7a1ca0a-746f-5de3-b740-241077d8162c",
+      "position": [
+        260,
+        1980
+      ]
+    },
+    {
+      "name": "이미지 첨부?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a8725c47-c221-5572-a04a-99067e9ed14e",
+              "leftValue": "={{ $json.hasFile }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7f0b1b9e-771f-5675-bf51-557b05404469",
+      "position": [
+        520,
+        1980
+      ]
+    },
+    {
+      "name": "보내기 (파일 첨부)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formData",
+              "name": "payload_json",
+              "value": "={{ $json.payload }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files[0]",
+              "inputDataFieldName": "cover"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "9e779477-7c5e-514f-b0c5-12506019ff46",
+      "position": [
+        780,
+        1897
+      ]
+    },
+    {
+      "name": "보내기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload }}"
+      },
+      "onError": "continueRegularOutput",
+      "id": "7c72c610-a626-5d6a-9c3f-c05249c9efdd",
+      "position": [
+        780,
+        2062
+      ]
+    },
+    {
+      "id": "7051d0c8-052c-5bd3-944d-9505c3a3bedb",
+      "name": "설명 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -150
+      ],
+      "parameters": {
+        "content": "### ① 매일 02:00 Hacker News AI 글 1개 · 03~05시 예약한 글 → 카드뉴스 + 릴스 (2·3·5단계)\n02:00 최근 Hacker News AI 글을 추천+댓글 순으로 보고, 안 쓴 글 중 원문을 읽을 수 있는 첫 1개(2026-12-10 사용자 결정, Tavily 안 씀). 03·04·05:00 studio에서 '밤에 만들기'로 예약한 글을 하나씩(없으면 끝). 원문 읽기 → 사실 정리 → 인스타·블로그·X 글 → Hacker News 전용 Notion 표 → 카드뉴스 → 줄 ③ 릴스. 결과는 Notion과 내 PC 폴더에 저장하고, 인스타 게시는 n8n 환경 변수 IG_AUTO_POST=1일 때만.",
+        "height": 290,
+        "width": 1860,
+        "color": 4
+      }
+    },
+    {
+      "id": "309b8505-50c1-5741-9c89-9b66747b8d8a",
+      "name": "설명 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        180
+      ],
+      "parameters": {
+        "content": "### ② studio 릴스 버튼 (7단계) — 누를 때만\nstudio '🎬 릴스 만들기' → 이 웹훅(시연 암호 확인) → 줄 ③ 릴스로. '인스타에 바로 올리기'를 켰으면 결과를 Discord로.",
+        "height": 290,
+        "width": 1080,
+        "color": 6
+      }
+    },
+    {
+      "id": "08195c37-2bf7-5324-9580-bf769f325eac",
+      "name": "설명 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        510
+      ],
+      "parameters": {
+        "content": "### ③ [공용] 릴스 만들고 올리기 (7단계) — ①·② 가 함께 씀\n입력 { pageId, caption?, upload } → 스킬 지침 → 스토리보드(사실 검사) → 3D 렌더 → Notion 첨부 → (upload면) 인스타 직접 게시 → 릴스 모음 기록 → 결과 카드. 실패하면 Notion Reels 열에 '실패'와 사유.",
+        "height": 290,
+        "width": 2640,
+        "color": 5
+      }
+    },
+    {
+      "id": "9d3d5fbd-2fdc-5a64-a19a-985d6cd3208e",
+      "name": "설명 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        1170
+      ],
+      "parameters": {
+        "content": "### ⑤ [꺼짐] 세미나 B 뉴스 3줄 요약 (예전 Make 아침 7시를 옮김)\nGeekNews 최신 기사 1개 → Gemini 3줄 요약 → Cloudflare 썸네일 → 세미나 B Notion 표. ①과 이미지 한도가 겹치지 않게 10분 늦게.",
+        "height": 290,
+        "width": 820,
+        "color": 2
+      }
+    },
+    {
+      "id": "9e245923-20c1-5853-bd72-3756d1cc8ce8",
+      "name": "설명 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        1500
+      ],
+      "parameters": {
+        "content": "### ⑥ 실패 알림\n각 단계의 오류 출력이 여기로 모인다 → Discord 뉴스 채널에 경고(멈춘 단계·오류·실행 기록). 다른 줄은 그대로 계속 돈다.",
+        "height": 290,
+        "width": 560,
+        "color": 3
+      }
+    },
+    {
+      "id": "24da3ab8-6276-5c2f-85bb-c4efa04ad9b5",
+      "name": "설명 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        1830
+      ],
+      "parameters": {
+        "content": "### ⑦ [공용] Discord 보내기 — 모든 카드가 여기로\n입력 { hook: news|roblox, embed, image? } — 생성 이미지(data URL)는 공개 주소가 없어 파일로 첨부해 카드 안에 보여 준다. @멘션은 막는다.",
+        "height": 290,
+        "width": 820,
+        "color": 1
+      }
+    }
+  ],
+  "connections": {
+    "지금 수집 (웹훅)": {
+      "main": [
+        [
+          {
+            "node": "수집 암호 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "수집 암호 확인": {
+      "main": [
+        [
+          {
+            "node": "무엇을 만들까",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "예약 3시": {
+      "main": [
+        [
+          {
+            "node": "무엇을 만들까",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "예약 4시": {
+      "main": [
+        [
+          {
+            "node": "무엇을 만들까",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "예약 5시": {
+      "main": [
+        [
+          {
+            "node": "무엇을 만들까",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "매일 2시": {
+      "main": [
+        [
+          {
+            "node": "무엇을 만들까",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "무엇을 만들까": {
+      "main": [
+        [
+          {
+            "node": "Hacker News 글",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News 글": {
+      "main": [
+        [
+          {
+            "node": "새 글 고르기",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "새 글 고르기": {
+      "main": [
+        [
+          {
+            "node": "글·이미지·Notion 저장",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "글·이미지·Notion 저장": {
+      "main": [
+        [
+          {
+            "node": "기사 기록·릴스 입력",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "기사 기록·릴스 입력": {
+      "main": [
+        [
+          {
+            "node": "카드뉴스 (Codex)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "카드뉴스 (Codex)": {
+      "main": [
+        [
+          {
+            "node": "릴스 입력 (카드 뒤)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 버튼 (웹훅)": {
+      "main": [
+        [
+          {
+            "node": "시연 암호 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "시연 암호 확인": {
+      "main": [
+        [
+          {
+            "node": "버튼 입력",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "버튼 입력": {
+      "main": [
+        [
+          {
+            "node": "카드뉴스 (버튼)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "카드뉴스 (버튼)": {
+      "main": [
+        [
+          {
+            "node": "버튼 → 릴스",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 입력 (카드 뒤)": {
+      "main": [
+        [
+          {
+            "node": "릴스 시작",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "버튼 → 릴스": {
+      "main": [
+        [
+          {
+            "node": "릴스 시작",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 시작": {
+      "main": [
+        [
+          {
+            "node": "스킬 지침",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "스킬 지침": {
+      "main": [
+        [
+          {
+            "node": "스토리보드",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "스토리보드": {
+      "main": [
+        [
+          {
+            "node": "렌더링",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "렌더링": {
+      "main": [
+        [
+          {
+            "node": "Notion 첨부",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion 첨부": {
+      "main": [
+        [
+          {
+            "node": "내 PC에 저장",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 실패 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "내 PC에 저장": {
+      "main": [
+        [
+          {
+            "node": "올릴까?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "올릴까?": {
+      "main": [
+        [
+          {
+            "node": "인스타 게시",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "인스타 게시": {
+      "main": [
+        [
+          {
+            "node": "릴스 모음 기록",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "릴스 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 모음 기록": {
+      "main": [
+        [
+          {
+            "node": "릴스 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 결과": {
+      "main": [
+        [
+          {
+            "node": "결과 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 실패 기록": {
+      "main": [
+        [
+          {
+            "node": "릴스 실패 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "릴스 실패 결과": {
+      "main": [
+        [
+          {
+            "node": "결과 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "매일 2시 10분": {
+      "main": [
+        [
+          {
+            "node": "요약·Notion 저장",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "요약·Notion 저장": {
+      "main": [
+        [
+          {
+            "node": "요약 카드",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "요약 카드": {
+      "main": [
+        [
+          {
+            "node": "카드 꾸리기",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "실패 카드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "결과 카드": {
+      "main": [
+        [
+          {
+            "node": "카드 꾸리기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "실패 카드": {
+      "main": [
+        [
+          {
+            "node": "카드 꾸리기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "카드 꾸리기": {
+      "main": [
+        [
+          {
+            "node": "이미지 첨부?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "이미지 첨부?": {
+      "main": [
+        [
+          {
+            "node": "보내기 (파일 첨부)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "보내기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul"
+  },
+  "pinData": {},
+  "tags": []
+}

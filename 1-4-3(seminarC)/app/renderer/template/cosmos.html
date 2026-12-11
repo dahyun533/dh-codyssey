@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>MOA LAB reels template — cosmos</title>
+<!-- 우주 디오라마 스타일(style: 'cosmos'). 기본 스타일(index.html)과 같은 스토리보드를 받는다.
+     검정·남색 우주(절차적 성운 + 반짝이는 별) 속에 모아가 사는 디오라마 섬이 여러 개 떠 있고,
+     장면이 바뀔 때마다 카메라가 다음 디오라마로 날아간다. 글씨는 흰색, 장면마다 쉬운 모션그래픽(graphic) 카드.
+     캐릭터 '모아' 코드는 index.html과 똑같다(바꾸지 않는다). renderAt(t)로 시간을 직접 넣어 매번 같은 결과를 낸다. -->
+<link rel="stylesheet" href="../node_modules/@fontsource/black-han-sans/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/jua/400.css">
+<style>
+@font-face{font-family:Pretendard;font-weight:500;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;src:url('../node_modules/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:720px;height:1280px;overflow:hidden;background:#05071a;font-family:Pretendard,'Noto Sans CJK KR','Noto Color Emoji',sans-serif;-webkit-font-smoothing:antialiased}
+#gl{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none;color:#fff}
+#progress{position:absolute;left:28px;right:28px;top:22px;display:flex;gap:6px}
+#progress i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+#progress i b{position:absolute;inset:0;width:0;background:#fff;border-radius:5px;box-shadow:0 0 10px var(--accent)}
+#brand{position:absolute;left:30px;top:42px;font-weight:800;font-size:19px;letter-spacing:.18em;color:rgba(255,255,255,.75);text-shadow:0 0 12px var(--accent)}
+#title{position:absolute;right:30px;top:38px;max-width:430px;font-weight:700;font-size:20px;color:rgba(255,255,255,.7);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capwrap{position:absolute;left:50%;top:112px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:none;border:none;box-shadow:none}
+#capwrap:empty{display:none}
+.cap{font-family:'Black Han Sans',Pretendard,'Noto Color Emoji',sans-serif;font-size:66px;line-height:1.12;letter-spacing:-.01em;color:#fff;white-space:nowrap;
+  text-shadow:0 5px 0 var(--accent-dark),0 0 30px color-mix(in srgb,var(--accent) 70%,transparent),0 8px 24px rgba(0,0,0,.45)}
+.cap + .cap{color:var(--em-hi);text-shadow:0 6px 0 var(--em-dark),0 0 34px color-mix(in srgb,var(--em) 70%,transparent),0 8px 24px rgba(0,0,0,.45)} /* 카드뉴스 표지처럼 둘째 줄을 강조색으로 */
+.cap .ch{display:inline-block}
+#badge{position:absolute;top:84px;left:50%;min-width:64px;height:56px;padding:0 20px;border-radius:30px;background:var(--accent);color:#fff;font-weight:800;font-size:28px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 26px var(--accent)}
+#sub{position:absolute;left:44px;right:44px;top:368px;color:#fff;font-weight:800;font-size:33px;line-height:1.42;text-align:center;word-break:keep-all;
+  text-shadow:0 2px 0 #0a0d2e,0 0 10px #0a0d2e,0 0 4px #0a0d2e}
+#sub span{display:inline-block;margin:0 .13em}
+#sub span.hot{color:var(--hot)}
+#gfx{position:absolute;left:40px;right:40px;top:512px;height:196px;border-radius:30px;background:linear-gradient(160deg,rgba(28,34,92,.78),rgba(10,12,40,.78));
+  border:2px solid rgba(255,255,255,.22);box-shadow:0 0 34px rgba(0,0,0,.45),inset 0 0 40px rgba(120,140,255,.12);display:none;align-items:center;justify-content:center;gap:14px;padding:0 18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:120px}
+.tile .ic{font-size:72px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,255,255,.35))}
+.tile .lb{font-weight:800;font-size:25px;color:#fff;white-space:nowrap}
+.op{font-family:'Black Han Sans',Pretendard,sans-serif;font-size:54px;color:var(--hot);text-shadow:0 0 18px var(--hot)}
+.big{font-family:'Black Han Sans',Pretendard,sans-serif;font-size:104px;line-height:1;color:#fff;text-shadow:0 0 26px var(--accent)}
+.unit{font-weight:800;font-size:30px;color:var(--hot);margin-left:6px}
+.rows{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.row{display:flex;align-items:center;gap:12px;font-weight:800;font-size:30px;color:#fff;white-space:nowrap}
+.row .ic{font-size:38px}
+.moaface{width:1.15em;height:1.15em;display:block;object-fit:contain}
+#flash{position:absolute;inset:0;opacity:0;background:#fff}
+/* 주석 배치(장면에 note가 있을 때): 말하는 대로 나오는 자막 대신, 그림 카드를 그 자리로 올리고 작은 주석을 한 번에 띄운다. 디오라마는 아래로 내려 가리지 않는다. */
+body.notes #sub{display:none}
+body.notes #gfx{top:332px;height:158px;border-radius:28px;background:linear-gradient(160deg,rgba(28,34,92,.62),rgba(10,12,40,.62));backdrop-filter:blur(6px)}
+body.notes .tile .ic{font-size:60px}
+body.notes .tile .lb{font-size:23px}
+body.notes .big{font-size:88px}
+body.notes .row{font-size:27px}
+body.notes .row .ic{font-size:33px}
+#note{position:absolute;left:50%;top:504px;max-width:660px;padding:7px 18px;border-radius:18px;background:rgba(8,10,34,.55);border:1px solid rgba(255,255,255,.18);
+  color:rgba(255,255,255,.94);font-weight:800;font-size:22px;line-height:1.35;text-align:center;word-break:keep-all;white-space:nowrap;display:none;transform-origin:50% 0}
+body.notes #note.on{display:block}
+body.notes #note.solo{top:350px}
+/* 2026-12-09 사용자 결정: 위 배지(공유·상상·주의)·이모지 그림 카드·주석 박스·단어별 자막을 없애고, 디오라마를 올려 모아에 집중한다.
+   디오라마 아래에 내레이션 자막(흰 글씨)을 문장 단위로 띄운다: 말하기 시작할 때 문장이 통째로 나오고, 장면이 끝날 때까지 남은 채 다음 문장이 아래로 쌓인다. */
+#badge,#gfx,#note,#sub,#progress,#brand,#title{display:none!important}
+#lines{position:absolute;left:40px;right:40px;top:var(--lines-top,272px);min-height:40px;display:flex;align-items:center;justify-content:center;padding:16px 10px;background:none;border:none;color:rgba(255,255,255,.8);font-weight:600;font-size:20px;line-height:1.5;text-align:center;word-break:keep-all;text-shadow:0 2px 0 rgba(10,12,40,.9),0 0 10px rgba(10,12,40,.85),0 0 22px rgba(10,12,40,.6);transition:none}
+#lines .ln{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);opacity:0}#lines .c{opacity:0}
+#cta{position:absolute;left:50%;top:880px;white-space:nowrap;transform:translateX(-50%);padding:16px 34px;border-radius:40px;background:#fff;color:#0a0d2e;font-weight:800;font-size:32px;display:none;box-shadow:0 0 30px var(--accent)}
+/* ---------- 카드뉴스(1080×1350, renderCard). 우주 대신 밝은 하늘, 위 제목 · 가운데 디오라마+모아 말풍선 · 아래 블로그 글. */
+body.card{width:1080px;height:1350px;background:#fff}
+body.card #ui,body.card #flash{display:none}
+#card{display:none;position:absolute;inset:0;pointer-events:none;color:#26214f}
+body.card #card{display:block}
+/* 표지: 우주 배경 + 큰 질문 2줄 + 모아 클로즈업. 소제목 띠·말풍선·본문은 숨긴다 */
+#ccover{display:none}
+body.cover #ccover{display:block}
+#chead{display:none!important}
+body.cover #cbubble,body.cover #cbody{display:none!important}
+/* 마지막 장(outro): 표지처럼 우주 배경 + 모아, 말풍선에 정리 한마디, 아래 격자 유리판에 출처 */
+body.cover.outro #cbubble{display:block!important}
+body.outro #ccover .q{display:none}
+/* 맨 끝 인사 장(finale): 썸네일과 같은 우주 + 모아, 배운 것을 말하는 말풍선, 아래 릴스 안내 띠 */
+body.cover.finale #cbubble{display:block!important}
+body.finale #ccover .q{display:none}
+#ccover .cta{display:none}
+body.finale #ccover .cta{display:block;position:absolute;left:50%;bottom:78px;transform:translateX(-50%);padding:20px 46px;border-radius:999px;background:rgba(255,206,40,.94);color:#1d1646;font-weight:900;font-size:34px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 36px rgba(255,206,40,.55),0 14px 34px rgba(0,0,0,.35)}
+#ccover .src{display:none}
+#ccover .onotes{font-size:22px;line-height:1.5;white-space:nowrap;word-break:keep-all;padding-bottom:12px;margin-bottom:12px;border-bottom:2px dashed rgba(255,255,255,.35)}
+#ccover .onotes div+div{margin-top:4px}
+.ex{margin-left:1.1em;opacity:.85;display:inline-block;white-space:nowrap}
+#ccover .onotes>div{word-break:keep-all;overflow-wrap:normal}
+#ccover .obub{background:#FFFBF4;color:#15122E;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:27px;line-height:1.45;padding:18px 26px;border-radius:26px;margin-bottom:18px;white-space:normal;word-break:keep-all;text-shadow:none;box-shadow:0 6px 0 var(--clay,#E4DAF5)}
+#ccover .oclose h3{font-weight:800;line-height:1.3;color:#fff;word-break:keep-all;margin-bottom:14px}
+#ccover .oclose h3 span{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;transform:none;border-radius:0;padding:.32em .6em;margin-left:6px;background:linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(0deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(160deg,rgba(255,206,40,.85),rgba(255,190,20,.7));border:2px solid rgba(255,236,160,.75);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 22px rgba(255,206,40,.35),0 8px 20px rgba(0,0,0,.3);color:#fff;font-weight:900;font-style:italic;-webkit-text-stroke:0;text-shadow:0 0 1px rgba(170,105,0,.95),1px 2px 0 rgba(185,120,0,.9),0 0 6px rgba(200,130,0,.6)}
+#ccover .oclose p+p{margin-top:12px}
+#ccover .oclose{font-weight:600;line-height:1.55;white-space:normal;word-break:keep-all;margin-bottom:14px;padding-bottom:14px;border-bottom:2px dashed rgba(255,255,255,.35)}
+body.outro #ccover .src{display:flex!important;flex-direction:column}
+#ccover .osrc{margin-top:auto;font-size:19px;opacity:.85}
+/* 마지막 장에 주석이 없으면 점선은 마무리 글 밑이 아니라 출처 바로 위에 둔다(2026-12-11 사용자 결정) */
+/* 주석이 있으면 점선은 주석 바로 위 하나만, 주석과 출처는 붙여 둔다(2026-12-11 사용자 결정) */
+#ccover .src:has(.onotes) .oclose{border-bottom:none;margin-bottom:0;padding-bottom:14px}
+#ccover .src:has(.onotes) .onotes{margin-top:auto;padding-top:12px;border-top:2px dashed rgba(255,255,255,.35);border-bottom:none;padding-bottom:0;margin-bottom:6px}
+#ccover .src:has(.onotes) .osrc{margin-top:0}
+#ccover .src:not(:has(.onotes)) .oclose{border-bottom:none;margin-bottom:0}
+#ccover .src:not(:has(.onotes)) .osrc{padding-top:12px;border-top:2px dashed rgba(255,255,255,.4)}
+body.outro #ccover .src{display:block;background:linear-gradient(90deg,rgba(255,255,255,.2) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(0deg,rgba(255,255,255,.2) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(160deg,rgba(28,22,72,.5),rgba(20,16,56,.38));backdrop-filter:blur(24px) saturate(1.3);position:absolute;left:44px;right:44px;bottom:44px;padding:24px 32px;border-radius:30px;font-weight:600;font-size:23px;line-height:1.5;color:#fff;white-space:pre-line;word-break:break-all;
+  background:linear-gradient(90deg,rgba(255,255,255,.22) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(0deg,rgba(255,255,255,.22) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(160deg,rgba(28,22,72,.5),rgba(20,16,56,.38));
+  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:2px solid rgba(255,255,255,.45)}
+body.cover #card::before{display:none}
+#ccover .q{white-space:nowrap;position:absolute;left:44px;right:44px;top:70px;padding:44px 40px 48px;border-radius:40px;font-family:'Black Han Sans',Pretendard,sans-serif;font-size:150px;line-height:1.1;color:#fff;word-break:keep-all;letter-spacing:-.01em;
+  background:linear-gradient(90deg,rgba(255,255,255,.22) 2px,transparent 2px) 0 0/120px 120px,linear-gradient(0deg,rgba(255,255,255,.22) 2px,transparent 2px) 0 0/120px 120px,linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
+  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:2px solid rgba(255,255,255,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 20px 50px rgba(0,0,0,.3);
+  text-shadow:0 5px 0 var(--accent-dark),0 0 30px color-mix(in srgb,var(--accent) 70%,transparent)}
+#ccover .q b{font-weight:400;color:var(--em-hi);text-shadow:0 6px 0 var(--em-dark),0 0 34px color-mix(in srgb,var(--em) 70%,transparent)}
+#ccover .q{box-sizing:border-box;flex-direction:column;justify-content:center;align-items:flex-start}
+body.cover:not(.outro):not(.finale) #ccover .q{display:flex}
+#ccover .ql{display:block;transform-origin:left center}
+#ccover .sw{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-weight:800;font-size:32px;letter-spacing:.04em;color:rgba(255,255,255,.92);text-shadow:0 2px 12px rgba(0,0,0,.4)}
+#card::before{display:none}
+#ctop{position:absolute;left:56px;right:56px;top:44px;display:none;align-items:center;justify-content:space-between}
+#cbrand{font-weight:800;font-size:24px;letter-spacing:.2em;color:var(--accent-dark)}
+#cpage{display:none;font-weight:800;font-size:24px;padding:8px 20px;border-radius:30px;background:rgba(255,255,255,.75);color:var(--accent-dark)}
+/* 소제목: 한 줄, 유리 글씨(위가 밝고 아래로 옅은 빛깔 + 흰 테두리 + 그림자로 또렷하게). [[큰 글씨]]는 주어·바뀌는 핵심, **색 글씨**는 강조할 내용 */
+/* 소제목: 포스터 제목처럼 진하고 굵게. 짙은 남색 꽉 찬 글자 + 두꺼운 흰 테두리. [[크게]] = 주어·바뀌는 핵심, **색** = 강조할 내용 */
+#chead{position:absolute;left:50px;right:50px;top:50px;word-break:keep-all;z-index:1;font-family:'Black Han Sans',Pretendard,sans-serif;font-size:72px;line-height:1.16;white-space:normal;letter-spacing:-.01em}
+/* 포스터 입체 글씨: 테두리 없이, 오른쪽 아래로 또렷하게 쌓은 옆면(번지는 그림자 없음) */
+#chead .g{white-space:pre-wrap;color:color-mix(in srgb,var(--accent-dark) 80%,#120C38);-webkit-text-stroke:11px var(--glass-hi);paint-order:stroke fill}
+#chead .g.em{color:var(--em-poster);-webkit-text-stroke-color:color-mix(in srgb,var(--em) 14%,#FFFFFF)}
+#chead .g.big{font-size:1.3em;line-height:1;text-shadow:none}
+/* 말풍선: 디오라마처럼 말랑한 점토 느낌(크림색 + 두툼한 아래 그림자), 강조 없이 말하듯 */
+#cbubble{position:absolute;max-width:580px;padding:23px 28px 19px;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:27px;line-height:1.42;color:#15122E;word-break:keep-all;text-wrap:pretty;
+  border-radius:34px;background:#FFFBF4;box-shadow:inset 0 -6px 0 rgba(120,100,170,.10),0 8px 0 var(--clay),0 16px 28px rgba(38,33,79,.18)}
+#cbubble:after{content:'';position:absolute;left:var(--tail,28px);bottom:-34px;width:20px;height:20px;border-radius:50%;background:#FFFBF4;box-shadow:0 4px 0 var(--clay)}
+#cbubble:before{content:'';position:absolute;left:calc(var(--tail,28px) - 16px);bottom:-60px;width:12px;height:12px;border-radius:50%;background:#FFFBF4;box-shadow:0 3px 0 var(--clay)}
+/* 본문: 블로그처럼 차분하게. 굵게는 카드마다 핵심 한 곳만, 줄 길이는 고르게(balance), 낱말은 끊지 않는다(keep-all) */
+/* 본문: 디오라마와 확 다른 유리 블록(뒤를 흐리게 + 반투명 흰빛 + 밝은 테두리)으로 거리감을 주고 글을 앞으로 띄운다 */
+#cbody{position:absolute;left:36px;right:36px;bottom:36px;flex-direction:column;padding:26px 36px 16px;border-radius:34px;
+  background:linear-gradient(90deg,rgba(255,255,255,.2) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(0deg,rgba(255,255,255,.2) 2px,transparent 2px) 0 0/110px 110px,linear-gradient(160deg,rgba(28,22,72,.5),rgba(20,16,56,.38));
+  backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:2px solid rgba(255,255,255,.42);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 20px 50px rgba(0,0,0,.3);color:#fff;text-shadow:0 1px 3px rgba(10,8,40,.45)}
+#cbody h3{font-weight:800;font-size:calc(var(--bfs,24px) * 1.32);line-height:1.3;color:#FFFFFF;word-break:keep-all;margin-bottom:14px}
+#cbody .src{margin-top:8px;font-weight:600;font-size:19px;line-height:1.45;color:rgba(255,255,255,.82);white-space:pre-line;word-break:break-all}
+#cbody p{font-weight:600;font-size:var(--bfs,24px);line-height:1.55;color:#FFFFFF;word-break:keep-all;text-wrap:pretty}
+#cbody p+p{margin-top:14px}
+#cbody p b{font-weight:inherit;color:inherit;background:none;padding:0}
+#cbody h3 span{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;transform:none;border-radius:0;padding:.32em .6em;margin-left:6px;background:linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(0deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(160deg,rgba(255,206,40,.85),rgba(255,190,20,.7));border:2px solid rgba(255,236,160,.75);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 22px rgba(255,206,40,.35),0 8px 20px rgba(0,0,0,.3);color:#fff;font-weight:900;font-style:italic;-webkit-text-stroke:0;text-shadow:0 0 1px rgba(170,105,0,.95),1px 2px 0 rgba(185,120,0,.9),0 0 6px rgba(200,130,0,.6)}
+#cbody b.key{background:linear-gradient(transparent 50%,rgba(255,72,72,.5) 50%)}
+#cbody .fn{margin-top:auto;padding-top:12px;border-top:2px dashed rgba(255,255,255,.3)}
+#cbody .fn div{font-weight:600;font-size:22px;line-height:1.5;color:rgba(255,255,255,.82);word-break:keep-all}
+
+/* 모아 말풍선(모든 카드)·인사 장 릴스 띠: 썸네일 질문판 같은 반투명 격자 유리 */
+#ccloud{display:none;position:absolute;pointer-events:none}
+body.finale #ccloud{display:block;background:linear-gradient(90deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(0deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(160deg,rgba(255,255,255,.86),rgba(250,248,255,.74));backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+body.finale #cbubble{background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:center;z-index:2}
+body.finale #cbubble:after,body.finale #cbubble:before{background:rgba(255,255,255,.82);border:2px solid rgba(150,140,220,.35)}
+#cbubble{background:linear-gradient(90deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(0deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(160deg,rgba(255,255,255,.86),rgba(250,248,255,.74))!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:2px solid rgba(255,255,255,.5);border-radius:30px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 20px 50px rgba(0,0,0,.3)!important;color:#1d1646;text-shadow:none}
+#cbubble:after,#cbubble:before{background:rgba(255,255,255,.82);border:2px solid rgba(150,140,220,.35);box-shadow:none;backdrop-filter:blur(10px)}
+body.finale #ccover .cta{background:linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(0deg,rgba(255,255,255,.25) 2px,transparent 2px) 0 0/60px 60px,linear-gradient(160deg,rgba(255,206,40,.85),rgba(255,190,20,.7))!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:2px solid rgba(255,236,160,.75);color:#fff!important;text-shadow:0 0 1px rgba(170,105,0,.95),1px 2px 0 rgba(185,120,0,.9),0 0 6px rgba(200,130,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 30px rgba(255,206,40,.4),0 14px 34px rgba(0,0,0,.35)!important}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/","gsap":"../node_modules/gsap/index.js"}}</script>
+</head>
+<body>
+<canvas id="gl" width="720" height="1280"></canvas>
+<div id="ui">
+  <div id="progress"></div>
+  <div id="brand">MOA LAB</div>
+  <div id="title"></div>
+  <div id="badge"></div>
+  <div id="capwrap"></div>
+  <div id="sub"></div>
+  <div id="gfx"></div>
+  <div id="note"></div>
+  <div id="lines"></div>
+  <div id="cta">📤 친구에게 보내 주기</div>
+</div>
+<div id="flash"></div>
+<div id="card"><div id="ctop"><div id="cbrand">MOA LAB</div><div id="cpage"></div></div><div id="chead"></div><div id="ccloud"></div><div id="cbubble"></div><div id="cbody"></div><div id="ccover"><div class="q"></div><div class="src"></div><div class="cta"></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { gsap } from 'gsap';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------- 팔레트(강조색만 쓴다. 배경은 늘 검정·남색 우주). 모아 색은 브랜드 고정색.
+const PALETTES = {
+  peach:    { top: '#FFE7D9', bottom: '#FFC4AA', ground: '#FFF6EF', side: '#F7D9C8', accent: '#FF6F4F', accentDark: '#D9502F', second: '#5FB8A5', third: '#FFD36B', hot: '#FFD36B' },
+  mint:     { top: '#E2F7EF', bottom: '#AEE3CF', ground: '#F5FFFB', side: '#CDEBDF', accent: '#14A06F', accentDark: '#0B7A53', second: '#FF8F70', third: '#FFD36B', hot: '#7CF5C4' },
+  lavender: { top: '#EEE9FF', bottom: '#C9BCFF', ground: '#FBFAFF', side: '#DED6FA', accent: '#7B68FF', accentDark: '#4B39BF', second: '#FFB547', third: '#7FD6C2', hot: '#FFC94D' },
+  sky:      { top: '#E2F0FF', bottom: '#AFD3FF', ground: '#F6FAFF', side: '#D2E4F8', accent: '#3D8BFF', accentDark: '#1A58B0', second: '#FFAA5C', third: '#FF8FB1', hot: '#7FE3FF' },
+  lemon:    { top: '#FFF8D6', bottom: '#FFE184', ground: '#FFFDF3', side: '#F4E8B8', accent: '#F2A900', accentDark: '#A86F00', second: '#4FA3F7', third: '#FF7F7F', hot: '#FFE45C' },
+};
+// 첫 장(썸네일) 제목과 릴스 소제목 글자색은 색 조합이 바뀌어도 늘 같다(2026-12-11 사용자 결정). 소품·조명만 조합을 따라간다.
+{ const t = PALETTES.lavender, n = k => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(t.second.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
+  const st = document.createElement('style'); st.textContent = `#ccover .q,.cap{--accent:${t.accent};--accent-dark:${t.accentDark};--em:${t.second};--em-hi:${n(1.15)};--em-dark:${n(0.62)}}`; document.head.appendChild(st); }
+const MOA = { body: '#FFF2E2', belly: '#FFE3C6', leaf: '#5CC98B', stem: '#3FA46C', eye: '#2D2A32', cheek: '#FF9DA6', foot: '#F1D9BF' };
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);   // 렌더러가 2배(1440×2560)로 찍으면 3D도 2배 해상도로 그린다
+renderer.setSize(720, 1280);   // 화면 크기(CSS)도 720×1280으로 고정: 빼면 2배로 찍을 때 왼쪽 위 1/4만 보인다
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#05071a');
+const camera = new THREE.PerspectiveCamera(36, 720 / 1280, 0.1, 400);
+// 디오라마가 화면 아래쪽(자막·그래픽 카드 밑)에 오도록 투영 창을 내린다.
+camera.setViewOffset(720, 1280, 0, -250, 720, 1280);
+const hemi = new THREE.HemisphereLight('#dfe6ff', '#2a2350', 1.0);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff1e0', 2.3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top = 5; sun.shadow.camera.bottom = -5;
+sun.shadow.radius = 6; sun.shadow.bias = -0.0015;
+scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight('#8fa8ff', 1.6);   // 우주 쪽 푸른 테두리 빛
+scene.add(rim, rim.target);
+const key = new THREE.PointLight('#ffd9a8', 1.3, 8, 1.6);   // 지금 디오라마의 따뜻한 방 조명(하나만)
+scene.add(key);
+
+// ---------- 후처리: 강한 빛 번짐(bloom) → 색 보정·비네트·필름 그레인
+const composer = new EffectComposer(renderer);
+composer.setSize(720, 1280);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(360, 640), 0.62, 0.5, 0.9);
+composer.addPass(bloom);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 0.5 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float vig; varying vec2 vUv;
+    float rand(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + time * 7.13) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(vec3(l), c, 1.18);
+      vec2 d = vUv - vec2(0.5, 0.42);
+      c *= 1.0 - smoothstep(0.38, 0.95, length(d * vec2(1.0, 0.75))) * vig;
+      c += (rand(vUv * 720.0) - 0.5) * 0.03;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+
+// ---------- 우주: 성운(한 번만 그려 둔 그림을 큰 공 안쪽에) + 반짝이는 별 + 먼 행성
+function nebulaTexture(seed) {
+  const W = 512, H = 256;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const img = x.createImageData(W, H);
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (u, v) => { const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j; const a = hash(i, j), b = hash(i + 1, j), cc = hash(i, j + 1), dd = hash(i + 1, j + 1); const su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv); return a + (b - a) * su + (cc - a) * sv + (a - b - cc + dd) * su * sv; };
+  const fbm = (u, v) => { let s = 0, amp = 0.5; for (let o = 0; o < 5; o++) { s += amp * noise(u, v); u *= 2.03; v *= 2.03; amp *= 0.5; } return s; };
+  const cols = [[11, 15, 46], [74, 34, 130], [28, 98, 140], [196, 66, 122]];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const u = i / W * 8, v = j / H * 4;
+    const n = fbm(u + fbm(u * 0.5, v * 0.5) * 2, v);
+    const m = fbm(u * 1.7 + 9, v * 1.7 + 3);
+    const band = Math.exp(-Math.pow((j / H - 0.5 - Math.sin(i / W * 6.283) * 0.12) / 0.22, 2));
+    const k = Math.max(0, n - 0.42) * 2.2 * (0.35 + band);
+    let r = cols[0][0], g = cols[0][1], b = cols[0][2];
+    const mix = (col, t) => { r += (col[0] - r) * t; g += (col[1] - g) * t; b += (col[2] - b) * t; };
+    mix(cols[1], Math.min(1, k)); mix(cols[2], Math.min(1, k * m * 1.4)); mix(cols[3], Math.min(1, Math.max(0, k - 0.6) * m));
+    const p = (j * W + i) * 4; img.data[p] = r; img.data[p + 1] = g; img.data[p + 2] = b; img.data[p + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
+}
+function makeSky() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), new THREE.MeshBasicMaterial({ map: nebulaTexture(3), side: THREE.BackSide, toneMapped: false })));
+  const n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = new Float32Array(n);
+  const palette = [[1, 1, 1], [0.75, 0.85, 1], [1, 0.82, 0.92], [1, 0.95, 0.75]];
+  for (let i = 0; i < n; i++) {
+    const u = Math.sin(i * 12.9898) * 43758.5453 % 1, v = Math.sin(i * 78.233) * 12345.678 % 1;
+    const th = Math.abs(u) * Math.PI * 2, ph = Math.acos(2 * Math.abs(v) - 1), r = 60 + (i % 7) * 12;
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3);
+    col.set(palette[i % 4], i * 3); seed[i] = (i * 0.618) % 1;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  const stars = new THREE.Points(geo, new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+    vertexShader: `attribute float seed; uniform float time; varying vec3 vC; varying float vA;
+      void main(){ vC = color; vA = 0.55 + 0.45 * sin(time * (1.5 + seed * 3.0) + seed * 40.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = (1.6 + step(0.93, seed) * 3.2) * (90.0 / -mv.z) * (0.8 + vA * 0.4); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * (1.2 + a), a * vA); }`,
+  }));
+  g.add(stars); g.userData.stars = stars;
+  // 먼 행성 셋(빛나는 대기 테두리)
+  [[-38, 14, -60, 9, '#6b5bff', '#b9a8ff'], [46, -8, -40, 5, '#ff7a9e', '#ffd0dd'], [20, 30, -90, 14, '#2fb7c9', '#a8f2ff']].forEach(([x, y, z, r, c, glowC], k) => {
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: 0.25 }));
+    planet.position.set(x, y, z);
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(r * 1.12, 40, 24), new THREE.ShaderMaterial({
+      uniforms: { c: { value: new THREE.Color(glowC) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.5); gl_FragColor = vec4(c * 1.6, f); }',
+    }));
+    atm.position.copy(planet.position);
+    if (k === 0) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.7, r * 0.08, 8, 80), new THREE.MeshBasicMaterial({ color: '#d8cfff', transparent: true, opacity: 0.55 })); ring.position.copy(planet.position); ring.rotation.set(1.25, 0.2, 0.3); g.add(ring); }
+    g.add(planet, atm);
+  });
+  return g;
+}
+// 디오라마 밑의 떠 있는 바위(뒤집힌 뾰족 산) + 빛나는 결정
+function floatingRock(p, scale = 1) {
+  const g = new THREE.Group();
+  const rock = new THREE.Mesh(new THREE.ConeGeometry(3.0, 2.8, 7, 2), new THREE.MeshStandardMaterial({ color: '#3a2f5c', roughness: 0.9, flatShading: true }));
+  rock.rotation.x = Math.PI; rock.position.y = -2.2; g.add(rock);
+  const rock2 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.6, 6, 1), new THREE.MeshStandardMaterial({ color: '#2b2347', roughness: 0.9, flatShading: true }));
+  rock2.rotation.x = Math.PI; rock2.position.set(0.6, -3.7, 0.3); g.add(rock2);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + 0.4, r = 1.6 + (i % 3) * 0.45;
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.18 + (i % 3) * 0.07, 0), new THREE.MeshStandardMaterial({ color: i % 2 ? p.accent : '#9fe8ff', emissive: i % 2 ? p.accent : '#9fe8ff', emissiveIntensity: 0.8, roughness: 0.3 }));
+    c.position.set(Math.cos(a) * r, -1.0 - (i % 4) * 0.45, Math.sin(a) * r); c.scale.y = 1.8; g.add(c);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.035, 8, 96), new THREE.MeshBasicMaterial({ color: p.accent, transparent: true, opacity: 0.85, toneMapped: false }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = -0.82; g.add(ring);
+  g.scale.setScalar(scale);
+  return g;
+}
+// 배경도 3D 장면 안에서 그린다(후처리가 화면 전체에 고르게 걸리도록)
+function gradientTexture(p) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, p.top); g.addColorStop(1, p.bottom); x.fillStyle = g; x.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// 창으로 들어오는 빛줄기(더하기 합성 반투명 판)와 공중에 떠다니는 먼지
+function lightBeams() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(255,240,200,0.9)'); g.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const tex = new THREE.CanvasTexture(c);
+  const beams = new THREE.Group();
+  [[0, 0.9], [0.35, 0.6], [-0.3, 0.5]].forEach(([dx, o]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 3.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.055 * o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(1.0 + dx, 1.3, -0.6); m.rotation.set(-0.55, 0.25, 0.35);
+    beams.add(m);
+  });
+  return beams;
+}
+function dustMotes() {
+  const n = 40; const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = Math.sin(i * 12.9) * 2; pos[i * 3 + 1] = 0.4 + ((i * 0.37) % 2.6); pos[i * 3 + 2] = Math.cos(i * 7.7) * 1.6; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#FFF6DA', size: 0.05, transparent: true, opacity: 0.8, depthWrite: false }));
+  pts.userData.base = pos.slice();
+  return pts;
+}
+
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...extra });
+const glow = (color, intensity = 0.8) => mat(color, { emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
+function mesh(geometry, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geometry, material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2));
+const group = (...children) => { const g = new THREE.Group(); children.forEach(c => c && g.add(c)); return g; };
+function extruded(shape, depth = 0.16) {
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4, curveSegments: 20 });
+  geometry.center();
+  return geometry;
+}
+
+// ---------- 캐릭터 '모아': 콩 모양 몸, 점 눈, 볼터치, 머리 위 새싹(시그니처). 표정(face)은 부품을 켜고 끈다.
+function makeMoa() {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const torso = mesh(new THREE.CapsuleGeometry(0.56, 0.42, 8, 24), mat(MOA.body, { roughness: 0.75 }), 0, 0.98, 0);
+  torso.scale.set(1, 1, 0.9); torso.userData.skin = 1;
+  body.add(torso);
+  const belly = mesh(new THREE.SphereGeometry(0.4, 24, 16), mat(MOA.belly, { roughness: 0.8 }), 0, 0.78, 0.33);
+  belly.scale.set(1, 0.9, 0.35); belly.visible = false; body.add(belly); // 배 무늬는 쓰지 않는다(옆으로 삐져나와 날개처럼 보임)
+  const ink = mat(MOA.eye, { roughness: 0.3 });
+  const part = (...objs) => { const g = group(...objs); g.visible = false; body.add(g); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); return g; };
+  const stroke = (x1, y1, x2, y2, z, m = ink, r = 0.017) => { const len = Math.hypot(x2 - x1, y2 - y1); const c = mesh(new THREE.CapsuleGeometry(r, len, 4, 8), m, (x1 + x2) / 2, (y1 + y2) / 2, z); c.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; return c; };
+  const arc = (x, y, z, r, flip = false, m = ink, tube = 0.018, len = Math.PI) => { const a = mesh(new THREE.TorusGeometry(r, tube, 8, 20, len), m, x, y, z); a.rotation.z = flip ? Math.PI + (Math.PI - len) / 2 : (Math.PI - len) / 2; return a; };
+  const blob = (x, y, z, r, sx, sy, m = ink) => { const b = mesh(new THREE.SphereGeometry(r, 16, 12), m, x, y, z); b.scale.set(sx, sy, 0.35); return b; };
+  const eyes = [];
+  const dots = part();
+  [-0.19, 0.19].forEach(x => {
+    const eye = mesh(new THREE.SphereGeometry(0.075, 20, 14), ink, x, 1.22, 0.47);
+    eye.scale.set(1, 1.3, 0.6); eye.userData.home = eye.position.clone();
+    const hi = mesh(new THREE.SphereGeometry(0.024, 10, 8), glow('#ffffff', 1.2), 0.025, 0.035, 0.05);
+    eye.add(hi); dots.add(eye); eyes.push(eye);
+    const cheek = mesh(new THREE.SphereGeometry(0.07, 16, 10), mat(MOA.cheek, { roughness: 0.9 }), x * 1.75, 1.08, 0.43);
+    cheek.scale.set(1.3, 0.7, 0.3); body.add(cheek);
+  });
+  const mouth = arc(0, 1.1, 0.5, 0.06, true);
+  const P = {
+    dots,
+    smile: part(mouth),
+    arcs: part(arc(-0.19, 1.2, 0.485, 0.065), arc(0.19, 1.2, 0.485, 0.065)),                      // ^ ^ 웃는 눈
+    chevrons: part(...[-1, 1].flatMap(sd => { const x = sd * 0.19, tip = x - sd * 0.045, back = x + sd * 0.045; // 왼쪽 '>' 오른쪽 '<'
+      return [stroke(back, 1.265, tip, 1.22, 0.49), stroke(back, 1.175, tip, 1.22, 0.49)]; })),
+    spirals: part(...[-0.19, 0.19].map(x => { const g = group(arc(0, 0, 0, 0.075, false, ink, 0.013, Math.PI * 1.6), arc(0, 0, 0, 0.042, true, ink, 0.013, Math.PI * 1.5), mesh(new THREE.SphereGeometry(0.014, 8, 6), ink)); g.position.set(x, 1.22, 0.49); g.userData.spin = true; return g; })),
+    hearts: part(...[-0.19, 0.19].map(x => { const h = mesh(extruded(heartShape(), 0.06), mat('#FF5A78', { emissive: '#FF5A78', emissiveIntensity: 0.25 }), x, 1.22, 0.5); h.scale.setScalar(0.27); return h; })),
+    shades: part(...[-0.18, 0.18].map(x => mesh(rbox(0.25, 0.15, 0.04, 0.06), mat('#15131A', { roughness: 0.12, metalness: 0.5 }), x, 1.23, 0.5)), mesh(rbox(0.14, 0.03, 0.03, 0.01), mat('#15131A'), 0, 1.26, 0.51),
+      ...[-0.18, 0.18].map(x => stroke(x - 0.07, 1.25, x - 0.02, 1.28, 0.525, glow('#ffffff', 0.6), 0.008))),
+    bigSmile: part(mesh(new THREE.CircleGeometry(0.1, 24, Math.PI, Math.PI), ink, 0, 1.115, 0.512), mesh(new THREE.CircleGeometry(0.05, 16, Math.PI, Math.PI), mat('#FF8A9A'), 0, 1.05, 0.514)),
+    oMouth: part(blob(0, 1.06, 0.49, 0.07, 0.8, 1.25)),
+    smallO: part(blob(0, 1.08, 0.495, 0.07, 0.5, 0.6)),
+    cat: part(arc(-0.04, 1.1, 0.505, 0.04, true, ink, 0.015), arc(0.04, 1.1, 0.505, 0.04, true, ink, 0.015)), // ω
+    frown: part(arc(0, 1.06, 0.5, 0.055)),
+    flat: part(stroke(-0.05, 1.09, 0.05, 1.09, 0.505, ink, 0.014)),
+    wavy: part((() => { const b = blob(0.02, 1.07, 0.49, 0.07, 0.7, 0.42); b.rotation.z = 0.4; return b; })()),
+    smirk: part((() => { const a = arc(0.03, 1.1, 0.505, 0.06, true, ink, 0.018, Math.PI * 0.75); a.rotation.z += 0.3; return a; })()),
+    tongue: part(blob(0.045, 1.05, 0.5, 0.045, 1, 0.85, mat('#FF7F95'))),
+    sweat: part(blob(0.43, 1.42, 0.3, 0.06, 0.7, 1.1, mat('#8FD3FF', { emissive: '#8FD3FF', emissiveIntensity: 0.3, roughness: 0.1 }))),
+    tear: part(blob(0.24, 1.1, 0.47, 0.04, 0.6, 1, mat('#8FD3FF', { emissive: '#8FD3FF', emissiveIntensity: 0.3, roughness: 0.1 }))),
+    lines: part(...[-0.12, 0, 0.12].map(x => stroke(x, 1.38, x, 1.5, 0.45 - Math.abs(x) * 0.12, mat('#6B7CFF'), 0.014))),
+    angryBrows: part(stroke(-0.28, 1.36, -0.12, 1.31, 0.47), stroke(0.28, 1.36, 0.12, 1.31, 0.47)),
+    sadBrows: part(stroke(-0.28, 1.31, -0.12, 1.36, 0.47), stroke(0.28, 1.31, 0.12, 1.36, 0.47)),
+    stars: (() => { const g = new THREE.Group(); g.position.set(0, 1.98, 0); g.visible = false; body.add(g);
+      for (let k = 0; k < 3; k++) { const s = mesh(extruded(starShape(0.1, 0.045), 0.04), glow('#FFD84A', 0.8)); s.userData.a = k * Math.PI * 2 / 3; g.add(s); } return g; })(),
+  };
+  const sprout = new THREE.Group(); sprout.position.set(0, 1.72, 0); body.add(sprout);
+  sprout.add(mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.22, 10), mat(MOA.stem), 0, 0.08, 0));
+  [-1, 1].forEach(side => {
+    const leaf = mesh(new THREE.SphereGeometry(0.13, 18, 12), mat(MOA.leaf, { roughness: 0.5, emissive: '#7CFFC4', emissiveIntensity: 0.35 }), side * 0.12, 0.22, 0);
+    leaf.scale.set(1, 0.42, 0.6); leaf.rotation.z = side * -0.5; sprout.add(leaf);
+  });
+  const arms = [-1, 1].map(side => {
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.55, 1.0, 0.05);
+    const arm = mesh(new THREE.CapsuleGeometry(0.09, 0.22, 6, 12), mat(MOA.body, { roughness: 0.75 }), side * 0.08, -0.16, 0);
+    arm.rotation.z = side * 0.35; arm.userData.skin = 1; pivot.add(arm); body.add(pivot); return pivot;
+  });
+  const feet = [-0.22, 0.22].map(x => {
+    const foot = mesh(new THREE.SphereGeometry(0.15, 16, 12), mat(MOA.foot, { roughness: 0.8 }), x, 0.12, 0.08);
+    foot.scale.set(1.1, 0.55, 1.3); foot.userData.skin = 2; root.add(foot); return foot;
+  });
+  // 다른 차원에서 온 존재: 바닥에서 살짝 떠 있고, 발밑에 빛 고리, 주변에 작은 빛 알갱이가 돈다(사람도 동물도 아닌 느낌).
+  const aura = new THREE.Group(); root.add(aura);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 8, 48), new THREE.MeshBasicMaterial({ color: '#9FF5FF', transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; aura.add(ring);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.6, 40), new THREE.MeshBasicMaterial({ color: '#9FF5FF', transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false }));
+  disc.rotation.x = -Math.PI / 2; aura.add(disc);
+  const motes = [0, 1, 2, 3].map(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#FFFFFF' : '#9FF5FF', toneMapped: false })); m.name = 'mote'; m.userData.a = k * Math.PI / 2; root.add(m); return m; });
+  function hover(lt) {
+    root.position.y += 0.14 + Math.sin(lt * 2.2) * 0.04;
+    aura.position.y = 0.03 - (0.14 + Math.sin(lt * 2.2) * 0.04);
+    const pulse = 1 + Math.sin(lt * 3.1) * 0.06; ring.scale.setScalar(pulse); ring.material.opacity = 0.55 + Math.sin(lt * 3.1) * 0.15;
+    motes.forEach((m, k) => { const a = m.userData.a + lt * 1.3; m.position.set(Math.cos(a) * 0.85, 0.6 + Math.sin(lt * 1.7 + k) * 0.35 + k * 0.25, Math.sin(a) * 0.6); });
+  }
+  // 표정 = 켤 부품 목록. 그림 카드의 표정 이모지도 이 표정으로 그린다(FACE_EMOJI).
+  const FACES = {
+    normal: ['dots', 'smile'], happy: ['arcs', 'bigSmile'], surprised: ['dots', 'oMouth'], scream: ['dots', 'oMouth', 'lines'], wow: ['dots', 'smallO'],
+    dazed: ['spirals', 'wavy', 'stars'], cool: ['shades', 'smirk'], tease: ['arcs', 'cat'], oops: ['chevrons', 'smile', 'tongue', 'sweat'],
+    sad: ['dots', 'frown', 'tear', 'sadBrows'], think: ['dots', 'flat'], love: ['hearts', 'bigSmile'], angry: ['dots', 'frown', 'angryBrows'],
+  };
+  function setFace(name, lt = 0) {
+    const on = FACES[name] || FACES.normal;
+    Object.entries(P).forEach(([k, g]) => (g.visible = on.includes(k)));
+    const blink = (lt % 2.6) > 2.48 ? 0.15 : 1;
+    const big = name === 'surprised' || name === 'scream';
+    eyes.forEach((e, i) => { e.position.copy(e.userData.home); if (name === 'think') { e.position.y += 0.035; e.position.x += 0.03; } e.scale.set(big ? 1.35 : 1, (big ? 1.75 : 1.3) * (big ? 1 : blink), 0.6); });
+    P.spirals.children.forEach((g, i) => (g.rotation.z = lt * (i ? -7 : 7)));
+    P.stars.children.forEach(s => { const a = s.userData.a + lt * 4; s.position.set(Math.cos(a) * 0.38, Math.sin(lt * 6 + s.userData.a) * 0.05, Math.sin(a) * 0.38); s.rotation.y = lt * 5; });
+    P.sweat.position.y = Math.sin(lt * 3) * 0.02;
+  }
+  setFace('normal');
+  return { root, body, eyes, arms, feet, sprout, mouth, setFace, hover };
+}
+
+// ---------- 소품 라이브러리(스토리보드 props 값과 1:1)
+function shapeFromPoints(points) { const s = new THREE.Shape(); points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; }
+function starShape(r1 = 0.42, r2 = 0.19) { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? r2 : r1, a = Math.PI / 2 + i * Math.PI / 5; pts.push([Math.cos(a) * r, Math.sin(a) * r]); } return shapeFromPoints(pts); }
+function heartShape() { const s = new THREE.Shape(); s.moveTo(0, -0.38); s.bezierCurveTo(-0.55, 0, -0.42, 0.42, 0, 0.18); s.bezierCurveTo(0.42, 0.42, 0.55, 0, 0, -0.38); return s; }
+function shieldShape() { const s = new THREE.Shape(); s.moveTo(0, 0.42); s.quadraticCurveTo(0.22, 0.34, 0.38, 0.34); s.quadraticCurveTo(0.4, -0.15, 0, -0.45); s.quadraticCurveTo(-0.4, -0.15, -0.38, 0.34); s.quadraticCurveTo(-0.22, 0.34, 0, 0.42); return s; }
+function checkShape() { return shapeFromPoints([[-0.42, 0.02], [-0.26, 0.18], [-0.1, 0.02], [0.3, 0.42], [0.46, 0.26], [-0.1, -0.3]]); }
+
+const PROPS = {
+  phone: p => group(mesh(rbox(0.46, 0.86, 0.07, 0.07), mat('#2D2A32')), mesh(rbox(0.38, 0.72, 0.02, 0.04), glow(p.accent, 0.5), 0, 0, 0.04)),
+  laptop: p => { const g = group(mesh(rbox(0.9, 0.05, 0.6, 0.03), mat('#C9CED6'), 0, 0, 0)); const lid = group(mesh(rbox(0.9, 0.58, 0.04, 0.03), mat('#C9CED6')), mesh(rbox(0.8, 0.48, 0.01, 0.02), glow(p.accent, 0.45), 0, 0, 0.025)); lid.position.set(0, 0.29, -0.29); lid.rotation.x = -0.25; g.add(lid); return g; },
+  book: p => group(mesh(rbox(0.7, 0.14, 0.5, 0.03), mat(p.accent), 0, 0, 0), mesh(rbox(0.64, 0.1, 0.46, 0.02), mat('#FFFDF7'), 0.02, 0.06, 0), mesh(rbox(0.7, 0.04, 0.5, 0.02), mat(p.accent), 0, 0.13, 0)),
+  magnifier: p => { const g = group(mesh(new THREE.TorusGeometry(0.28, 0.06, 14, 32), mat(p.accent)), mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 32), mat('#DFF3FF', { transparent: true, opacity: 0.55, roughness: 0.1 }))); g.children[1].rotation.x = Math.PI / 2; const h = mesh(new THREE.CapsuleGeometry(0.05, 0.3, 6, 10), mat('#2D2A32'), 0.3, -0.3, 0); h.rotation.z = 0.8; g.add(h); return g; },
+  check: p => { const m = mesh(extruded(checkShape()), mat(p.accent)); return group(mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.1, 40), mat('#ffffff'), 0, 0, -0.06), m); },
+  question: p => { const arc = mesh(new THREE.TorusGeometry(0.2, 0.07, 14, 30, Math.PI * 1.35), mat(p.accent), 0, 0.2, 0); arc.rotation.z = -Math.PI * 0.35; return group(arc, mesh(new THREE.CapsuleGeometry(0.07, 0.1, 6, 10), mat(p.accent), 0, -0.07, 0), mesh(new THREE.SphereGeometry(0.08, 16, 12), mat(p.accent), 0, -0.3, 0)); },
+  clock: p => { const face = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 40), mat('#FFFFFF')); face.rotation.x = Math.PI / 2; const rimm = mesh(new THREE.TorusGeometry(0.4, 0.05, 12, 40), mat(p.accent)); const h1 = mesh(rbox(0.05, 0.24, 0.03, 0.01), mat('#2D2A32'), 0, 0.1, 0.07); const h2 = mesh(rbox(0.04, 0.32, 0.03, 0.01), mat('#2D2A32'), 0.1, 0, 0.08); h2.rotation.z = -1.2; return group(face, rimm, h1, h2); },
+  coin: p => { const c = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 40), mat('#F7C548', { metalness: 0.35, roughness: 0.35 })); c.rotation.x = Math.PI / 2; const r = mesh(new THREE.TorusGeometry(0.27, 0.03, 10, 40), mat('#E0A92A', { metalness: 0.35, roughness: 0.35 }), 0, 0, 0.05); return group(c, r); },
+  chart: p => group(...[0.32, 0.55, 0.85].map((h, i) => mesh(rbox(0.2, h, 0.2, 0.05), mat(i === 2 ? p.accent : p.second), (i - 1) * 0.27, h / 2 - 0.4, 0))),
+  lightbulb: p => group(mesh(new THREE.SphereGeometry(0.3, 24, 18), glow('#FFE07A', 0.9), 0, 0.12, 0), mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.2, 18), mat('#B9C0CA', { metalness: 0.3 }), 0, -0.22, 0)),
+  shield: p => mesh(extruded(shieldShape()), mat(p.accent)),
+  gift: p => group(mesh(rbox(0.6, 0.48, 0.6, 0.05), mat(p.accent), 0, 0, 0), mesh(rbox(0.66, 0.12, 0.66, 0.04), mat(p.accent), 0, 0.28, 0), mesh(rbox(0.12, 0.62, 0.68, 0.02), mat('#ffffff'), 0, 0.03, 0), mesh(new THREE.TorusGeometry(0.1, 0.04, 10, 20), mat('#ffffff'), -0.08, 0.42, 0), mesh(new THREE.TorusGeometry(0.1, 0.04, 10, 20), mat('#ffffff'), 0.08, 0.42, 0)),
+  house: p => { const roof = mesh(new THREE.ConeGeometry(0.5, 0.38, 4), mat(p.accent), 0, 0.42, 0); roof.rotation.y = Math.PI / 4; return group(mesh(rbox(0.62, 0.5, 0.62, 0.05), mat('#FFFFFF'), 0, 0, 0), roof, mesh(rbox(0.16, 0.26, 0.02, 0.03), mat(p.second), 0, -0.12, 0.32)); },
+  controller: p => { const b = mesh(new THREE.CapsuleGeometry(0.2, 0.42, 8, 16), mat('#3A3741')); b.rotation.z = Math.PI / 2; return group(b, mesh(new THREE.SphereGeometry(0.05, 12, 8), mat(p.accent), 0.2, 0.05, 0.17), mesh(new THREE.SphereGeometry(0.05, 12, 8), mat(p.second), 0.29, -0.04, 0.17), mesh(rbox(0.16, 0.05, 0.03, 0.01), mat('#ffffff'), -0.22, 0, 0.18), mesh(rbox(0.05, 0.16, 0.03, 0.01), mat('#ffffff'), -0.22, 0, 0.18)); },
+  cup: p => { const c = mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.42, 28, 1), mat('#FFFFFF')); const h = mesh(new THREE.TorusGeometry(0.11, 0.035, 10, 20), mat('#FFFFFF'), 0.25, 0, 0); return group(c, h, mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.02, 28), mat('#8B5A3C'), 0, 0.2, 0)); },
+  plant: p => group(mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.3, 24), mat(p.accent), 0, -0.15, 0), ...[[-0.12, 0.15, 0.3], [0.12, 0.2, -0.3], [0, 0.32, 0]].map(([x, y, r]) => { const l = mesh(new THREE.SphereGeometry(0.14, 16, 12), mat(MOA.leaf), x, y, 0); l.scale.set(0.7, 1.3, 0.5); l.rotation.z = r; return l; })),
+  star: p => mesh(extruded(starShape()), mat(p.third, { metalness: 0.1 })),
+  heart: p => mesh(extruded(heartShape()), mat('#FF7A8A')),
+  rocket: p => group(mesh(new THREE.CapsuleGeometry(0.18, 0.4, 8, 16), mat('#FFFFFF')), mesh(new THREE.ConeGeometry(0.18, 0.24, 20), mat(p.accent), 0, 0.42, 0), mesh(new THREE.SphereGeometry(0.07, 14, 10), glow(p.second, 0.4), 0, 0.08, 0.17), ...[-1, 1].map(s => mesh(rbox(0.16, 0.2, 0.05, 0.02), mat(p.accent), s * 0.2, -0.26, 0))),
+  document: p => group(mesh(rbox(0.56, 0.74, 0.04, 0.04), mat('#FFFFFF')), ...[0.2, 0.06, -0.08, -0.22].map((y, i) => mesh(rbox(i === 0 ? 0.36 : 0.4, 0.04, 0.02, 0.01), mat(i === 0 ? p.accent : '#C9CED6'), 0, y, 0.03))),
+};
+
+// cosmos 전용 소품(문장마다 바뀌는 디오라마용)
+Object.assign(PROPS, {
+  robot: p => group(mesh(rbox(0.56, 0.5, 0.42, 0.1), mat('#E8ECF4', { metalness: 0.2 }), 0, 0, 0), mesh(rbox(0.46, 0.34, 0.36, 0.1), mat('#F7F9FC', { metalness: 0.2 }), 0, 0.45, 0),
+    ...[-0.1, 0.1].map(x => mesh(new THREE.SphereGeometry(0.055, 14, 10), glow(p.accent, 1.0), x, 0.47, 0.19)), mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 8), mat('#9AA3B2'), 0, 0.7, 0), mesh(new THREE.SphereGeometry(0.06, 14, 10), glow(p.hot || p.accent, 1.1), 0, 0.8, 0),
+    ...[-1, 1].map(sd => mesh(new THREE.CapsuleGeometry(0.06, 0.22, 6, 10), mat('#C9D1DE'), sd * 0.36, 0, 0)), mesh(rbox(0.24, 0.12, 0.02, 0.02), glow(p.second, 0.6), 0, 0.02, 0.22)),
+  pizza: p => { const th = Math.PI * 2 * 0.86; const g = group(mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 36, 1, false, 0, th), mat('#E9A54F')), mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 36, 1, false, 0.05, th - 0.1), mat('#FFD86B'), 0, 0.05, 0),
+    ...[[0.18, 0.1], [-0.15, 0.17], [0.05, -0.22], [-0.2, -0.12]].map(([x, z]) => mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 18), mat('#D9483B'), x, 0.08, z))); g.rotation.x = 1.0; return g; },
+  cloud: p => group(...[[0, 0, 0.32], [-0.3, -0.06, 0.24], [0.3, -0.05, 0.25], [0.12, 0.18, 0.22], [-0.14, 0.14, 0.2]].map(([x, y, r]) => mesh(new THREE.SphereGeometry(r, 20, 14), glow('#EAF4FF', 0.35), x, y, 0))),
+  bolt: p => mesh(extruded(shapeFromPoints([[0.1, 0.48], [-0.24, -0.02], [-0.02, -0.02], [-0.14, -0.48], [0.26, 0.06], [0.04, 0.06]])), glow('#FFD84A', 0.75)),
+  screw: p => { const st = mat('#B4BDCC', { metalness: 0.45, roughness: 0.32 }), dk = mat('#4A5162'); const g = group(mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.14, 32), st, 0, 0.36, 0), mesh(rbox(0.4, 0.03, 0.08, 0.01), dk, 0, 0.435, 0), mesh(rbox(0.08, 0.03, 0.4, 0.01), dk, 0, 0.435, 0), mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.62, 20), st, 0, 0, 0), mesh(new THREE.ConeGeometry(0.1, 0.16, 20), st, 0, -0.39, 0),
+    ...[0.2, 0.08, -0.04, -0.16, -0.28].map(y => { const r = mesh(new THREE.TorusGeometry(0.115, 0.028, 8, 28), st, 0, y, 0); r.rotation.x = Math.PI / 2 + 0.14; return r; })); g.children[4].rotation.x = Math.PI; g.rotation.set(0.45, 0, -0.5); return group(g); }, // 나사(bolt는 번개 모양이다)
+  trophy: p => { const gold = mat('#F7C548', { metalness: 0.55, roughness: 0.3 }); return group(mesh(new THREE.CylinderGeometry(0.3, 0.13, 0.42, 28), gold, 0, 0.18, 0), mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 12), gold, 0, -0.12, 0), mesh(rbox(0.4, 0.12, 0.3, 0.03), mat(p.accentDark || '#5b4b8a'), 0, -0.26, 0),
+    ...[-1, 1].map(sd => { const h = mesh(new THREE.TorusGeometry(0.11, 0.03, 10, 20), gold, sd * 0.31, 0.22, 0); h.rotation.y = Math.PI / 2; return h; }), mesh(extruded(starShape(0.1, 0.045), 0.04), glow('#FFFFFF', 0.6), 0, 0.2, 0.3)); },
+});
+
+// 문장에 맞는 소품: moments가 없으면 문장 속 낱말로 고른다(먼저 나온 낱말 순서).
+const KEYWORDS = [
+  ['robot', /AI|에이아이|인공지능|로봇|에이전트|비서|챗봇|모델|GPT|클로드|제미나이|Claude|Gemini/i],
+  ['pizza', /피자|음식|배달|주문|먹/], ['coin', /돈|원|결제|가격|비용|무료|유료|구독|요금|달러|사고|팔/], ['clock', /시간|몇 초|분 만에|빨리|기다|매일|오늘|내일|하루/],
+  ['laptop', /컴퓨터|코딩|코드|개발|프로그램|노트북|화면|클릭|마우스/], ['phone', /폰|휴대|전화|문자|메시지|앱/], ['book', /공부|책|배우|학습|숙제|읽/],
+  ['magnifier', /찾|검색|살펴|조사|분석|확인/], ['question', /왜|어떻게|무엇|뭐|질문|궁금|모르/], ['lightbulb', /아이디어|생각|똑똑|비결|방법|팁|쉽게 말하면|비유/],
+  ['chart', /숫자|%|퍼센트|배|증가|늘|줄|성장|순위|점수|성능|통계/], ['shield', /보안|안전|위험|주의|조심|보호|개인정보|해킹|지켜|실수/],
+  ['gift', /선물|공개|출시|새로|발표|깜짝/], ['house', /집|방|생활|가족|동네/], ['controller', /게임|놀이|플레이|로블록스/], ['rocket', /우주|로켓|발사|폭발|급성장/],
+  ['document', /문서|보고서|파일|논문|계약|이메일|메일|글/], ['cloud', /클라우드|서버|인터넷|데이터|저장/], ['bolt', /전기|에너지|강력|번쩍|순식간/],
+  ['screw', /나사|볼트|조립/], ['trophy', /우승|이기|최고|대회|1위|1등/], ['check', /완료|성공|정답|체크|끝|해결/], ['heart', /좋아|사랑|친구|고마|마음/], ['plant', /자연|환경|키우|자라|식물/], ['cup', /쉬|커피|휴식|카페/], ['star', /대박|인기|최초|별/],
+];
+function keywordProps(text, fallback = []) {
+  const hits = KEYWORDS.map(([name, re]) => { const m = re.exec(text); return m ? [name, m.index] : null; }).filter(Boolean).sort((a, b) => a[1] - b[1]).map(h => h[0]);
+  const out = [...new Set([...hits, ...fallback, 'star', 'lightbulb'])];
+  return out.slice(0, Math.max(2, Math.min(3, hits.length || 2)));
+}
+const FX_CYCLE = ['burst', 'rain', 'spin', 'grow'];
+
+// ---------- 무대(setting): 모든 장면은 둥근 미니어처 섬 위에서 벌어진다(시그니처).
+function tree(p, x, z, s = 1) { return group(mesh(new THREE.CylinderGeometry(0.06 * s, 0.08 * s, 0.5 * s, 10), mat('#B98A5E'), x, 0.25 * s, z), mesh(new THREE.SphereGeometry(0.32 * s, 18, 14), mat(p.second), x, 0.66 * s, z), mesh(new THREE.SphereGeometry(0.22 * s, 16, 12), mat(p.second), x + 0.18 * s, 0.86 * s, z)); }
+const SETTINGS = {
+  desk: p => group(mesh(rbox(2.2, 0.12, 1.0, 0.05), mat('#E9D3BC'), -0.2, 0.95, -1.1), ...[-1.1, 0.7].map(x => mesh(rbox(0.1, 0.95, 0.1, 0.03), mat('#D4B89C'), x, 0.47, -1.1)), mesh(new THREE.ConeGeometry(0.22, 0.25, 20, 1, true), mat(p.accent), 0.5, 1.55, -1.2), mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), mat('#2D2A32'), 0.5, 1.25, -1.2)),
+  room: p => group(mesh(rbox(1.2, 0.35, 0.8, 0.12), mat('#FFFFFF'), 1.15, 0.18, -1.3), mesh(rbox(1.2, 0.18, 0.8, 0.08), mat(p.third), 1.15, 0.42, -1.3), mesh(rbox(0.4, 0.14, 0.3, 0.06), mat('#FFFFFF'), 0.8, 0.55, -1.4), mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.03, 40), mat(p.third), 0, 0.03, 0.2)),
+  city: p => group(...[[-1.5, 1.6, -1.3], [-0.6, 2.2, -1.7], [0.4, 1.3, -1.5], [1.4, 1.9, -1.2], [2.0, 1.1, -0.4], [-2.0, 1.0, -0.3]].map(([x, h, z], i) => group(mesh(rbox(0.7, h, 0.7, 0.12), mat(i % 2 ? p.side : '#FFFFFF'), x, h / 2, z), ...[0.35, 0.7, 1.05].filter(y => y < h - 0.2).map(y => mesh(rbox(0.36, 0.14, 0.02, 0.03), glow(p.third, 0.3), x, y, z + 0.36))))),
+  island: p => group(tree(p, -1.4, -0.9, 1.3), tree(p, 1.5, -1.1, 1), (() => { const w = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.03, 40), mat('#8FD3F4', { roughness: 0.15 }), 1.2, 0.02, 0.9); return w; })()),
+  space: p => { const planet = mesh(new THREE.SphereGeometry(0.6, 28, 20), mat(p.second), -1.4, 2.8, -1.6); const ring = mesh(new THREE.TorusGeometry(0.95, 0.05, 8, 48), mat(p.third), -1.4, 2.8, -1.6); planet.name = 'planet'; ring.name = 'planet'; ring.rotation.x = 1.2; return group(planet, ring, ...Array.from({ length: 14 }, (_, i) => mesh(new THREE.SphereGeometry(0.04 + (i % 3) * 0.02, 8, 6), glow('#FFFFFF', 1), Math.sin(i * 7.1) * 2.6, 1.5 + (i * 0.37) % 2.4, -1.8 + Math.cos(i * 3.3) * 0.6))); },
+  stage: p => group(mesh(rbox(3.6, 2.8, 0.2, 0.08), mat(p.accent), 0, 1.4, -1.7), mesh(rbox(3.2, 0.2, 1.6, 0.06), mat('#FFFFFF'), 0, 0.1, -0.6), ...[-1, 1].map(s => { const c = mesh(new THREE.ConeGeometry(0.7, 2.8, 24, 1, true), mat('#FFF7D6', { transparent: true, opacity: 0.18, emissive: '#FFF7D6', emissiveIntensity: 0.5, side: THREE.DoubleSide }), s * 1.1, 1.6, -0.4); c.rotation.z = s * 0.3; c.castShadow = false; return c; })),
+  lab: p => group(mesh(rbox(2.4, 0.1, 0.7, 0.04), mat('#FFFFFF'), 0, 1.3, -1.4), mesh(rbox(2.4, 0.1, 0.7, 0.04), mat('#FFFFFF'), 0, 0.6, -1.4), ...[[-0.8, p.accent], [-0.2, p.second], [0.5, p.third]].map(([x, c]) => group(mesh(new THREE.SphereGeometry(0.18, 18, 14), mat(c, { transparent: true, opacity: 0.85, roughness: 0.15 }), x, 1.55, -1.4), mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), mat('#E3F1FF', { transparent: true, opacity: 0.7 }), x, 1.75, -1.4)))),
+  shop: p => group(mesh(rbox(2.6, 0.9, 0.7, 0.08), mat('#FFFFFF'), 0, 0.45, -1.2), ...Array.from({ length: 6 }, (_, i) => mesh(rbox(0.44, 0.14, 0.8, 0.05), mat(i % 2 ? '#FFFFFF' : p.accent), -1.1 + i * 0.44, 2.3, -1.15)), ...[-1.25, 1.25].map(x => mesh(rbox(0.08, 1.9, 0.08, 0.03), mat('#D4B89C'), x, 1.35, -1.15)), mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(p.third), -0.5, 1.05, -1.2), mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(p.second), 0.3, 1.05, -1.2)),
+  park: p => group(tree(p, -1.6, -1.0, 1.2), tree(p, 1.6, -0.9, 1.1), tree(p, 0.2, -1.8, 0.9), mesh(rbox(1.3, 0.08, 0.36, 0.04), mat('#D4A373'), -1.2, 0.5, 0.6), mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.02, 30), mat(p.third), 1.1, 0.02, 0.6)),
+  game: p => group(...[[-1.6, 0.4, -0.8, p.accent], [-0.9, 1.0, -1.4, p.second], [0.1, 1.6, -1.7, p.third], [1.2, 2.2, -1.3, p.accent], [1.8, 0.7, -0.2, p.second]].map(([x, y, z, c]) => mesh(rbox(0.6, 0.6, 0.6, 0.1), mat(c), x, y, z)), mesh(new THREE.TorusGeometry(0.2, 0.06, 10, 24), mat('#F7C548', { metalness: 0.3 }), 0.1, 2.25, -1.7)),
+};
+
+// ---------- 디오라마: 모아가 '사는' 작은 상자 방(실내) 또는 마당(실외). 벽 두 면을 잘라 낸 미니어처 집 구조.
+const INDOOR = ['desk', 'room', 'lab', 'shop', 'stage'];
+const HOME_NAMES = { desk: '모아의 공부방', room: '모아의 방', lab: '모아의 연구실', shop: '모아네 가게', stage: '모아의 무대', city: '모아네 동네', park: '모아의 공원', island: '모아의 섬', space: '모아의 우주기지', game: '모아의 게임월드' };
+const BW = 4.6, BD = 4.0; // 바닥 가로·세로
+function nameplate(text, p) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(12,15,48,0.88)'; x.beginPath(); x.roundRect(4, 4, 504, 88, 40); x.fill();
+  x.strokeStyle = p.accent; x.lineWidth = 5; x.stroke();
+  x.fillStyle = '#FFFFFF'; x.font = '800 50px Pretendard, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(`🌱 ${text}`, 256, 52);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  m.position.set(0, -0.3, BD / 2 + 0.07);
+  return m;
+}
+function makeIsland(p, settingName) {
+  const g = new THREE.Group();
+  const indoor = INDOOR.includes(settingName);
+  const outdoorGround = settingName === 'space' ? '#3B3552' : '#BDE7A8';
+  // 바닥 판(두꺼운 받침 + 아래 테두리)
+  g.add(mesh(rbox(BW, 0.5, BD, 0.1), mat(indoor ? '#F3E2CC' : outdoorGround), 0, -0.25, 0));
+  g.add(mesh(rbox(BW + 0.24, 0.32, BD + 0.24, 0.1), mat(p.side), 0, -0.62, 0));
+  if (indoor) {
+    // 마루 줄무늬
+    for (let i = -3; i <= 3; i++) g.add(mesh(rbox(0.03, 0.01, BD - 0.1, 0.005), mat('#E3CBAE'), i * 0.62, 0.005, 0));
+    const wallH = window.CARD_WALL || 3.1;
+    const wallMat = mat(p.top);
+    g.add(mesh(rbox(BW, wallH, 0.16, 0.05), wallMat, 0, wallH / 2, -BD / 2 + 0.08));            // 뒷벽
+    g.add(mesh(rbox(0.16, wallH, BD, 0.05), wallMat, -BW / 2 + 0.08, wallH / 2, 0));            // 왼쪽 벽
+    g.add(mesh(rbox(BW, 0.12, 0.2, 0.04), mat(p.accent), 0, wallH, -BD / 2 + 0.08));             // 벽 위 몰딩
+    g.add(mesh(rbox(0.2, 0.12, BD, 0.04), mat(p.accent), -BW / 2 + 0.08, wallH, 0));
+    g.add(mesh(rbox(BW, 0.16, 0.2, 0.03), mat('#FFFFFF'), 0, 0.08, -BD / 2 + 0.17));             // 걸레받이
+    // 창문(햇빛) + 창틀 십자
+    const win = group(mesh(rbox(1.1, 0.9, 0.06, 0.05), glow('#FFF6DA', 0.55)), mesh(rbox(1.2, 0.08, 0.08, 0.02), mat('#FFFFFF'), 0, 0, 0.03), mesh(rbox(0.08, 1.0, 0.08, 0.02), mat('#FFFFFF'), 0, 0, 0.03));
+    win.position.set(1.25, 2.25, -BD / 2 + 0.18); g.add(win);
+    // 왼쪽 벽 액자(새싹 그림) + 선반과 책
+    const frame = group(mesh(rbox(0.7, 0.55, 0.05, 0.03), mat(p.accentDark)), mesh(rbox(0.58, 0.43, 0.02, 0.02), mat('#FFFFFF'), 0, 0, 0.03), mesh(new THREE.SphereGeometry(0.08, 12, 8), mat(MOA.leaf), -0.06, 0.02, 0.05), mesh(new THREE.SphereGeometry(0.08, 12, 8), mat(MOA.leaf), 0.06, 0.02, 0.05));
+    frame.position.set(-BW / 2 + 0.2, 2.2, -0.5); frame.rotation.y = Math.PI / 2; g.add(frame);
+    g.add(mesh(rbox(0.32, 0.06, 1.1, 0.02), mat('#D4B89C'), -BW / 2 + 0.32, 1.55, 0.6));
+    [[p.accent, 0.2], [p.second, 0.36], [p.third, 0.52]].forEach(([c, z], k) => g.add(mesh(rbox(0.22, 0.32 - k * 0.04, 0.12, 0.02), mat(c), -BW / 2 + 0.3, 1.74 - k * 0.02, z + 0.2)));
+    // 따뜻한 방 조명
+    const lamp = new THREE.PointLight('#FFD9A8', 2.2, 7, 1.6); lamp.position.set(0.4, 2.7, 0.3); g.add(lamp);
+    g.add(lightBeams());
+  } else if (settingName !== 'space') {
+    // 마당 울타리(뒤·왼쪽) + 꽃
+    for (let i = 0; i < 9; i++) g.add(mesh(rbox(0.1, 0.55, 0.1, 0.03), mat('#FFFFFF'), -BW / 2 + 0.2 + i * 0.52, 0.27, -BD / 2 + 0.15));
+    for (let i = 0; i < 8; i++) g.add(mesh(rbox(0.1, 0.55, 0.1, 0.03), mat('#FFFFFF'), -BW / 2 + 0.15, 0.27, -BD / 2 + 0.2 + i * 0.52));
+    g.add(mesh(rbox(BW - 0.2, 0.07, 0.06, 0.02), mat('#FFFFFF'), 0, 0.42, -BD / 2 + 0.15), mesh(rbox(0.06, 0.07, BD - 0.2, 0.02), mat('#FFFFFF'), -BW / 2 + 0.15, 0.42, 0));
+    [[1.8, 1.5, '#FF8FB1'], [-1.6, 1.6, '#FFD36B'], [1.9, -0.2, '#FFFFFF'], [-0.9, 1.7, '#FF8FB1']].forEach(([x, z, c]) => g.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(c), x, 0.07, z)));
+  }
+  // 모아의 살림살이: 발밑 러그, 앞 오른쪽 화분, 바닥 판 앞 이름표
+  { const rug = mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.02, 40), mat(p.second, { roughness: 0.95 }), -0.25, 0.02, 0.55); rug.name = 'rug'; g.add(rug); }
+  const pot = PROPS.plant(p); pot.position.set(1.85, 0.3, 1.45); pot.scale.setScalar(0.8); g.add(pot);
+  { const np = nameplate(HOME_NAMES[settingName] || '모아의 집', p); np.name = 'nameplate'; g.add(np); }
+  // 디오라마 아래 강조색 그림자 원판
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(3.6, 64), new THREE.MeshBasicMaterial({ color: p.accent, transparent: true, opacity: 0.14, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = -0.8;
+  const dressing = (SETTINGS[settingName] || SETTINGS.desk)(p);
+  g.add(halo, dressing); g.userData.dressing = dressing; g.userData.halo = halo;
+  const dust = dustMotes(); g.add(dust); g.userData.dust = dust;
+  return g;
+}
+
+// 장면 시작마다 한 번 퍼지는 반짝임 입자(강조색 + 흰색)
+function makeSparkles(p) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 22; i++) {
+    const big = i % 4 === 0;
+    const m = new THREE.Mesh(big ? new THREE.OctahedronGeometry(0.07, 0) : new THREE.SphereGeometry(0.035, 8, 6),
+      new THREE.MeshBasicMaterial({ color: i % 3 ? '#FFFFFF' : p.accent, transparent: true, opacity: 1, depthWrite: false }));
+    const a = i * 2.399; const r = 1.6 + (i % 5) * 0.45;
+    m.userData.dir = new THREE.Vector3(Math.cos(a) * r, 1.2 + ((i * 37) % 10) * 0.18, Math.sin(a) * r * 0.6);
+    g.add(m);
+  }
+  g.position.set(0, 1.0, 0.2);
+  return g;
+}
+
+// ---------- 개그 연출(gag): 말을 글자 그대로 그림으로 + 그 이면을 가볍게 비틀기. 순간(moment)마다 하나, 서버가 cue 낱말 시각(at)을 정해 준다.
+//   pile   : 소품이 위에서 우수수 떨어져 모아가 깔린다(넋 나간 표정 + 머리 위 별). 피자면 피자 상자.
+//   snatch : 노트북 화면에서 AI 로봇이 튀어나와 모아의 마우스를 가져가고, 화면 속 커서가 혼자 윙윙 움직이는 걸 확대.
+//   tease  : '물론 지어낸 이야기예요' — 키득키득, 입 가리고 놀리는 표정('에이~ 진짜겠어~?').
+//   regret : '모아처럼 될 수 있어요' — 얼굴은 '엣큥' 귀여운 실수 표정, 몸은 땅을 치며 후회(표정과 동작이 엇갈려서 웃기다).
+const MOA_HOME = new THREE.Vector3(-0.25, 0, 0.55);
+const ZIP_START = 1.2, ZIP_SEG = 0.16, POUND_START = 0.35, POUND = 0.34; // 서버 효과음과 같은 박자
+function makePile(p, item) {
+  const g = new THREE.Group(); const pieces = [];
+  // 상자가 아니라 말에 나온 그 물건이 그대로 쏟아진다(피자면 피자). 납작하게 눕혀 쌓는다.
+  const make = () => { const o = (PROPS[item] || PROPS.gift)(p); o.rotation.set(0, 0, 0); o.scale.setScalar(item === 'pizza' ? 1.05 : 0.75); return group(o); };
+  const add = (x, y, z, ry, tilt, delay) => { const o = make(); o.visible = false; g.add(o); pieces.push({ o, home: new THREE.Vector3(x, y, z), ry, tilt, delay }); };
+  // 머리 위에 먼저 떨어지는 것들(모아를 깔아뭉갠다)
+  [0, 1, 2, 3].forEach(k => add(MOA_HOME.x + 0.12 - k * 0.05, 1.0 + k * 0.115, MOA_HOME.z - 0.05, k * 0.5, (k % 2 ? 1 : -1) * 0.12, k * 0.09));
+  // 주변 무더기: 안쪽 링부터, 얼굴 앞은 낮게
+  const rings = [[0.95, 8, 0.06], [1.15, 11, 0.06], [1.05, 9, 0.175], [1.3, 12, 0.06], [1.2, 9, 0.175], [1.1, 7, 0.29]];
+  let n = 0;
+  rings.forEach(([r, cnt, y], L) => { for (let j = 0; j < cnt; j++, n++) {
+    const a = j / cnt * Math.PI * 2 + L * 0.6; const front = Math.sin(a) > 0.55 && y > 0.1; if (front) continue;
+    add(MOA_HOME.x + Math.cos(a) * r, y, MOA_HOME.z + Math.sin(a) * r * 0.85, a * 1.7, ((n * 37) % 9 - 4) * 0.03, 0.3 + n * 0.02);
+  } });
+  g.visible = false;
+  return { kind: 'pile', root: g, pieces, update(tt) {
+    g.visible = tt >= 0; let shake = 0;
+    pieces.forEach(pc => {
+      const tf = tt - pc.delay; pc.o.visible = tf > 0;
+      if (tf <= 0) return;
+      const u = clamp(tf / 0.42); pc.o.position.copy(pc.home); pc.o.position.y += 6.5 * (1 - u * u);
+      if (u >= 1) { const b = clamp((tf - 0.42) / 0.2); pc.o.position.y += Math.sin(b * Math.PI) * 0.1 * (1 - b); shake += Math.exp(-(tf - 0.42) * 14) * 0.03; }
+      pc.o.rotation.set(pc.tilt + (1 - u) * 0.9, pc.ry + (1 - u) * 2.5, 0);
+    });
+    return { shake: Math.min(0.12, shake) };
+  } };
+}
+
+function makeSnatch(p) {
+  const g = new THREE.Group();
+  const table = group(mesh(rbox(1.95, 0.08, 1.0, 0.03), mat('#E9D3BC'), 0, 0.55, 0), ...[[-0.85, -0.4], [0.85, -0.4], [-0.85, 0.4], [0.85, 0.4]].map(([x, z]) => mesh(rbox(0.08, 0.55, 0.08, 0.02), mat('#D4B89C'), x, 0.275, z)));
+  table.position.set(0.85, 0, 0.45); g.add(table);
+  // 노트북(화면은 매 프레임 그리는 캔버스)
+  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 320; const ctx = sc.getContext('2d');
+  const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace;
+  const laptop = new THREE.Group(); laptop.position.set(1.0, 0.59, 0.35); laptop.rotation.y = 0.12; g.add(laptop);
+  laptop.add(mesh(rbox(1.4, 0.06, 0.9, 0.03), mat('#C9CED6'), 0, 0.03, 0));
+  const lid = new THREE.Group(); lid.position.set(0, 0.06, -0.43); lid.rotation.x = -0.22; laptop.add(lid);
+  lid.add(mesh(rbox(1.4, 0.92, 0.05, 0.04), mat('#C9CED6'), 0, 0.46, 0));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.8), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  screen.position.set(0, 0.46, 0.028); lid.add(screen);
+  const mouse = group(mesh(new THREE.SphereGeometry(0.11, 18, 12), mat('#FFFFFF', { roughness: 0.3 })), mesh(rbox(0.012, 0.03, 0.06, 0.005), mat('#9AA3B2'), 0, 0.045, -0.04));
+  mouse.children[0].scale.set(0.75, 0.42, 1.1);
+  const mouseHome = new THREE.Vector3(0.1, 0.64, 0.6); mouse.position.copy(mouseHome); g.add(mouse);
+  const robot = PROPS.robot(p); robot.visible = false; g.add(robot);
+  const scr = () => { g.updateMatrixWorld(true); return screen.getWorldPosition(new THREE.Vector3()); };
+  const local = w => g.worldToLocal(w.clone());
+  const targets = Array.from({ length: 40 }, (_, k) => [60 + ((k * 157) % 380), 70 + ((k * 97) % 210)]);
+  const ICONS = ['🍕', '🛒', '✅', '📦', '🍕', '💳'];
+  function draw(tt) {
+    const W = 512, H = 320;
+    const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#EAF2FF'); bg.addColorStop(1, p.top); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, 30); ['#FF6B6B', '#FFD36B', '#5CC98B'].forEach((c, k) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(18 + k * 18, 15, 6, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#2D2A32'; ctx.font = '800 17px Pretendard, sans-serif'; ctx.fillText(tt > ZIP_START ? 'AI가 조작 중…' : '모아의 컴퓨터', 82, 21);
+    // 커서 위치: 모아가 잡고 있을 땐 느긋하게, AI가 가져간 뒤엔 윙윙
+    let cx, cy; const zipping = tt > ZIP_START;
+    const stamps = [];
+    if (!zipping) { cx = 250 + Math.sin(tt * 1.3) * 40; cy = 170 + Math.cos(tt * 1.1) * 20; }
+    else {
+      const z = (tt - ZIP_START) / ZIP_SEG; const n = Math.floor(z), f = ease(z - n);
+      const A = targets[n % targets.length], B = targets[(n + 1) % targets.length];
+      cx = A[0] + (B[0] - A[0]) * f; cy = A[1] + (B[1] - A[1]) * f;
+      for (let k = 0; k <= n; k++) stamps.push([...targets[(k + 1) % targets.length], k]);
+      // 잔상
+      for (let k = 1; k <= 5; k++) { const zz = Math.max(0, z - k * 0.12); const nn = Math.floor(zz), ff = ease(zz - nn); const a = targets[nn % targets.length], b = targets[(nn + 1) % targets.length];
+        ctx.globalAlpha = 0.25 - k * 0.04; cursor(a[0] + (b[0] - a[0]) * ff, a[1] + (b[1] - a[1]) * ff); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.font = '30px "Noto Color Emoji"'; ctx.textAlign = 'center';
+    stamps.slice(-14).forEach(([x, y, k]) => { const a = clamp((tt - ZIP_START - (k + 1) * ZIP_SEG) / 0.12); if (a <= 0) return; ctx.globalAlpha = a; ctx.fillText(ICONS[k % ICONS.length], x, y + 10 - (1 - a) * 8); ctx.globalAlpha = 1;
+      const r = clamp((tt - ZIP_START - (k + 1) * ZIP_SEG) / 0.25); if (r < 1) { ctx.strokeStyle = `rgba(123,104,255,${1 - r})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 8 + r * 26, 0, 7); ctx.stroke(); } });
+    ctx.textAlign = 'left';
+    cursor(cx, cy);
+    if (zipping) { // 오른쪽 아래: 마우스를 꼭 쥔 작은 로봇
+      const bx = 430, by = 262 + Math.sin(tt * 18) * 3;
+      ctx.fillStyle = '#E8ECF4'; roundRect(bx - 34, by - 30, 68, 52, 14); ctx.fill(); ctx.fillStyle = p.accent; ctx.beginPath(); ctx.arc(bx - 13, by - 6, 6, 0, 7); ctx.arc(bx + 13, by - 6, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2D2A32'; ctx.fillRect(bx - 8, by + 8, 16, 3);
+      ctx.font = '26px "Noto Color Emoji"'; ctx.fillText('🖱️', bx + 22 + Math.sin(tt * 30) * 3, by + 16);
+    }
+    tex.needsUpdate = true;
+  }
+  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function cursor(x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#2D2A32'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.lineTo(7, 20); ctx.lineTo(12, 31); ctx.lineTo(17, 29); ctx.lineTo(12, 18); ctx.lineTo(21, 18); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  return { kind: 'snatch', root: g, screen, lid, update(tt) {
+    draw(tt);
+    const S = local(scr()); const out = S.clone().add(new THREE.Vector3(-0.15, 0.05, 0.75));
+    const above = mouseHome.clone().add(new THREE.Vector3(0.05, 0.42, 0.05));
+    robot.visible = tt > 0 && tt < 1.15; mouse.visible = tt < 1.1;
+    mouse.position.copy(mouseHome); mouse.rotation.set(0, 0, 0);
+    if (tt > 0 && tt < 0.45) { const e = backOut(clamp(tt / 0.45)); robot.position.lerpVectors(S, out, e); robot.scale.setScalar(Math.max(0.001, 0.15 + 0.6 * e)); }
+    else if (tt >= 0.45 && tt < 0.72) { const e = ease(clamp((tt - 0.45) / 0.22)); robot.position.lerpVectors(out, above, e); robot.scale.setScalar(0.75); }
+    else if (tt >= 0.72 && tt < 1.15) { const e = ease(clamp((tt - 0.72) / 0.4)); robot.position.lerpVectors(above, S, e); robot.scale.setScalar(Math.max(0.001, 0.75 * (1 - e) + 0.05)); }
+    robot.rotation.set(0, Math.sin(tt * 20) * 0.15, 0);
+    if (tt >= 0.62 && tt < 1.1) { mouse.position.copy(robot.position).add(new THREE.Vector3(0, -0.3 * robot.scale.x / 0.75, 0.05)); mouse.rotation.z = Math.sin(tt * 30) * 0.4; mouse.scale.setScalar(Math.max(0.001, robot.scale.x / 0.75)); } else mouse.scale.setScalar(1);
+    return { shake: tt > 0.6 && tt < 0.8 ? 0.03 : 0 };
+  } };
+}
+
+// dive: 장면의 핵심 소재(휴대폰·문서·일기장·노트북 등) 속으로 카메라가 쏙 들어가고, 그 화면(종이)에 줄이 차례로 뜬다.
+//   screen 줄은 '/'로 나누고 '!'로 시작하면 강조(빨강·크게 + 띠용). 서버 효과음과 같은 박자(DIVE_LINE0, DIVE_STEP).
+const DIVE_LINE0 = 0.35, DIVE_STEP = 0.26; // 빠르게 착착
+function makeDive(p, item, screenText, write) {
+  const g = new THREE.Group();
+  const phone = item === 'phone', paper = /document|book|letter|clipboard|newspaper/.test(item);
+  const W = phone ? 0.78 : 1.3, H = phone ? 1.36 : 1.0;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.round(512 * H / W); const ctx = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const body = new THREE.Group(); body.position.set(0.8, 1.05, 1.3); body.rotation.y = -0.22; g.add(body); // 무대 소품보다 앞에 세운다
+  const frameCol = phone ? '#2B2D42' : paper ? (item === 'book' ? p.accent : '#FFFFFF') : '#C9CED6';
+  body.add(mesh(rbox(W + 0.12, H + 0.12, 0.07, phone ? 0.1 : 0.04), mat(frameCol), 0, 0, -0.04));
+  // 흰 종이가 빛 번짐(bloom)으로 날아가지 않게 조금 어둡게 곱한다
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: new THREE.Color(0.78, 0.78, 0.8) }));
+  screen.position.set(0, 0, 0.002); body.add(screen);
+  const lines = String(screenText || '').split('/').map(x => x.trim()).filter(Boolean).slice(0, 5);
+  const title = ({ phone: '📱', book: '📔', document: '📄', laptop: '💻', shield: '🛡️', robot: '🤖' })[item] || '✨';
+  function draw(tt) {
+    const Wc = cv.width, Hc = cv.height;
+    const bg = ctx.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, paper ? '#FFFDF6' : '#EEF3FF'); bg.addColorStop(1, paper ? '#F5EEDC' : p.top);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, Wc, Hc);
+    if (paper) { ctx.strokeStyle = 'rgba(120,140,200,.25)'; ctx.lineWidth = 2; for (let y = 90; y < Hc; y += 56) { ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(Wc - 24, y); ctx.stroke(); } }
+    else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, 0, Wc, 44); ctx.fillStyle = '#2D2A32'; ctx.font = '800 22px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(phone ? '9:41' : '', Wc / 2, 30); }
+    ctx.textAlign = 'center';
+    if (phone && !(write && write.length) && !/^\p{Extended_Pictographic}/u.test(lines[0] || '')) { ctx.font = '54px "Noto Color Emoji"'; ctx.fillText(title, Wc / 2, paper ? 78 : 112); }
+    const at = k => DIVE_LINE0 + k * DIVE_STEP;
+    const font = fs => `400 ${fs}px 'Black Han Sans', Pretendard, "Noto Color Emoji", sans-serif`;
+    const fit = (text, fs, maxW, w) => { ctx.font = font(fs, w); while (ctx.measureText(text).width > maxW && fs > 18) { fs -= 2; ctx.font = font(fs, w); } return fs; };
+    const pop = (x, y, a, fn) => { if (a <= 0) return; const sc = backOut(a); ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, a * 1.6); fn(); ctx.restore(); };
+    // 위젯 화면(#reading → #empty): 글자 대신 한눈에 보이는 UI로. 가장 최근에 뜬 위젯이 화면을 차지하고, 일반 줄은 위쪽 제목으로 남는다.
+    const widgets = lines.map((ln, k) => [ln, k]).filter(([ln]) => ln.startsWith('#'));
+    if (widgets.length) {
+      const head = lines.find(ln => !ln.startsWith('#')); const hk = lines.indexOf(head);
+      if (head) pop(Wc / 2, 70, clamp((tt - at(hk)) / 0.15), () => { const fs = fit(head.replace(/^!/, ''), 40, Wc - 60, 800); ctx.fillStyle = '#2D2A32'; ctx.fillText(head.replace(/^!/, ''), 0, fs * 0.35); });
+      const cur = widgets.filter(([, k]) => tt >= at(k)).pop();
+      if (cur) { const [w, k] = cur; const lt2 = tt - at(k); const a = clamp(lt2 / 0.15); const cy = Hc * 0.55;
+        ctx.save(); ctx.globalAlpha = a;
+        if (w === '#reading') { // 스피커 + 출렁이는 소리 막대 + 줄마다 훑는 형광 띠
+          ctx.font = '70px "Noto Color Emoji"'; ctx.fillText('🔊', Wc / 2, cy - 150);
+          for (let b = 0; b < 9; b++) { const h = 20 + Math.abs(Math.sin(lt2 * 12 + b * 0.9)) * 70; ctx.fillStyle = p.accent; ctx.fillRect(Wc / 2 - 130 + b * 30, cy - 60 - h / 2, 18, h); }
+          for (let r = 0; r < 4; r++) { const y = cy + 30 + r * 52; ctx.fillStyle = '#C9CED6'; ctx.fillRect(60, y, Wc - 120 - (r % 2) * 80, 22);
+            const sweep = clamp((lt2 * 2.4 - r) ); if (sweep > 0) { ctx.fillStyle = 'rgba(255,214,64,.85)'; ctx.fillRect(60, y, (Wc - 120 - (r % 2) * 80) * sweep, 22); } }
+        } else if (w === '#empty') { // 텅 빈 문서 + 음소거 + 납작한 소리 막대
+          const sh = Math.sin(lt2 * 40) * 6 * Math.max(0, 1 - lt2 * 3);
+          ctx.translate(sh, 0);
+          ctx.setLineDash([14, 10]); ctx.strokeStyle = '#9AA3B2'; ctx.lineWidth = 5; ctx.strokeRect(70, cy - 170, Wc - 140, 300); ctx.setLineDash([]);
+          ctx.font = '84px "Noto Color Emoji"'; ctx.fillText('🔇', Wc / 2, cy - 10);
+          for (let b = 0; b < 9; b++) { ctx.fillStyle = '#C9CED6'; ctx.fillRect(Wc / 2 - 130 + b * 30, cy + 70, 18, 6); }
+          ctx.fillStyle = '#FF4D6D'; ctx.font = font(fit('텅…', 64, Wc - 60, 900), 900); ctx.fillText('텅…', 0 + Wc / 2, cy + 200);
+        } else if (w === '#scan') { // 카메라가 화면을 찍어 다 읽어 감
+          ctx.font = '80px "Noto Color Emoji"'; ctx.fillText('📸', Wc / 2, cy - 120);
+          for (let r = 0; r < 4; r++) { ctx.fillStyle = '#2D2A32'; ctx.fillRect(60, cy - 20 + r * 50, Wc - 120, 20); }
+          const yy = cy - 40 + ((lt2 * 1.6) % 1) * 220; ctx.fillStyle = 'rgba(92,201,139,.55)'; ctx.fillRect(40, yy, Wc - 80, 10);
+        }
+        ctx.restore(); }
+      tex.needsUpdate = true; return;
+    }
+    if (write && write.length) { // 손글씨: 확대된 동안 내내 한 자씩 슥슥(소제목과 같은 Black Han Sans), 펜 끝에 연필
+      const top2 = 70, gap2 = Math.min(118, (Hc - top2 - 20) / Math.max(1, lines.length)); let pen = null;
+      lines.forEach((ln, k) => { const w = write[k]; if (!w || tt < w.at) return;
+        const em = ln.startsWith('!'); const chars = Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(em ? ln.slice(1) : ln), x => x.segment);
+        const done = (tt - w.at) / w.ch; const shown = Math.min(chars.length, Math.floor(done)); const part = clamp(done - shown);
+        const full = chars.join(''); const fs = fit(full, em ? 74 : 58, Wc - 50, 400); ctx.font = font(fs, 400);
+        const x0 = Wc / 2 - ctx.measureText(full).width / 2, y = top2 + gap2 * k + gap2 * 0.62;
+        ctx.save(); ctx.textAlign = 'left'; ctx.fillStyle = em ? '#FF4D6D' : '#2D2A32';
+        const doneTxt = chars.slice(0, shown).join(''); const wDone = ctx.measureText(doneTxt).width;
+        ctx.fillText(doneTxt, x0, y);
+        if (shown < chars.length) { const cw = ctx.measureText(chars[shown]).width; // 쓰는 중인 글자는 왼쪽부터 스르륵
+          ctx.save(); ctx.beginPath(); ctx.rect(x0 + wDone, y - fs, cw * part, fs * 1.4); ctx.clip(); ctx.fillText(chars[shown], x0 + wDone, y); ctx.restore();
+          pen = [x0 + wDone + cw * part, y - fs * 0.15]; }
+        else if (em) { const k2 = clamp((done - chars.length) / 3); ctx.strokeStyle = '#FF4D6D'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y + 12); ctx.lineTo(x0 + wDone * k2, y + 12); ctx.stroke(); } // 강조 줄은 다 쓰면 밑줄 쓱
+        ctx.restore(); });
+      if (pen) { ctx.save(); ctx.translate(pen[0] + 18, pen[1] - 18 + Math.sin(tt * 40) * 3); ctx.font = '46px "Noto Color Emoji"'; ctx.textAlign = 'center'; ctx.fillText('✏️', 0, 0); ctx.restore(); }
+      tex.needsUpdate = true; return;
+    }
+    const gap = Math.min(110, (Hc - (phone ? 220 : 70)) / Math.max(1, lines.length)); const top = phone ? 190 : 44 + (Hc - 44 - gap * lines.length) / 2; // 가로 화면은 세로 가운데
+    lines.forEach((ln, k) => {
+      const t0 = at(k); if (tt < t0) return;
+      const em = ln.startsWith('!'); const text = em ? ln.slice(1) : ln; const y = top + gap * k + gap * 0.5;
+      if (text.includes('→')) { // 도식: 상자 → 상자 → 상자가 하나씩 착착 뜬다
+        const parts = text.split('→').map(x => x.trim()); const n = parts.length; const bw = (Wc - 40 - (n - 1) * 44) / n;
+        parts.forEach((pt0, j) => { const x = 20 + j * (bw + 44) + bw / 2; const a = clamp((tt - t0 - j * 0.12) / 0.14);
+          const hot = pt0.startsWith('!') || (em && j === n - 1); const pt = pt0.replace(/^!/, '');
+          if (j) pop(x - bw / 2 - 22, y, a, () => { ctx.fillStyle = p.accent; ctx.font = font(40, 900); ctx.fillText('→', 0, 14); });
+          pop(x, y, a, () => { ctx.fillStyle = hot ? '#FF4D6D' : '#FFFFFF'; ctx.strokeStyle = hot ? '#FF4D6D' : p.accent; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect(-bw / 2, -gap * 0.36, bw, gap * 0.72, 16); ctx.fill(); ctx.stroke();
+            const fs = fit(pt, 40, bw - 16, 900); ctx.fillStyle = hot ? '#FFFFFF' : '#2D2A32'; ctx.fillText(pt, 0, fs * 0.35); }); });
+        return;
+      }
+      const a = clamp((tt - t0) / 0.15);
+      pop(Wc / 2, y, a, () => { const fs = fit(text, em ? 64 : 44, Wc - 50, em ? 900 : 800);
+        if (em) ctx.rotate(Math.sin(tt * 22) * 0.04 * Math.max(0, 1 - (tt - t0) * 2));
+        ctx.fillStyle = em ? '#FF4D6D' : '#2D2A32'; ctx.fillText(text, 0, fs * 0.35); });
+    });
+    tex.needsUpdate = true;
+  }
+  g.visible = false;
+  return { kind: 'dive', root: g, screen, update(tt) {
+    g.visible = tt >= 0; if (tt < 0) return { shake: 0 };
+    const e = backOut(clamp(tt / 0.4)); body.scale.setScalar(Math.max(0.001, e)); body.position.y = 1.05 + Math.sin(tt * 2.2) * 0.03;
+    draw(tt); return { shake: 0 };
+  } };
+}
+
+function makePuff() {
+  const g = new THREE.Group();
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.8, depthWrite: false })); m.userData.a = k * Math.PI / 3; g.add(m); }
+  g.position.set(MOA_HOME.x + 0.05, 0.06, MOA_HOME.z + 0.62); g.visible = false;
+  return g;
+}
+function makeGag(kind, p, item, island, screen, write) {
+  if (kind === 'pile') return makePile(p, item);
+  if (kind === 'snatch') return makeSnatch(p);
+  if (kind === 'dive') return makeDive(p, item, screen, write);
+  if (kind === 'regret') { const puff = makePuff(); return { kind, root: puff, update(tt) {
+    const since = tt - POUND_START; const ph = since >= 0 ? (since % POUND) : -1;
+    puff.visible = ph >= 0 && ph < 0.25;
+    const e = clamp(ph / 0.25); puff.children.forEach(m => { m.position.set(Math.cos(m.userData.a) * e * 0.45, e * 0.12, Math.sin(m.userData.a) * e * 0.2); m.scale.setScalar(0.6 + e); m.material.opacity = 0.8 * (1 - e); });
+    return { shake: ph >= 0 && ph < 0.1 ? 0.025 : 0 };
+  } }; }
+  return { kind, root: null, update: () => ({ shake: 0 }) };
+}
+
+// 개그 중 모아의 몸짓과 표정(표정은 이름만 돌려주고 setFace는 renderAt에서)
+function gagMoa(kind, tt, lt) {
+  const { root, body, arms, sprout } = moa;
+  if (kind === 'dive') { root.rotation.y = 0.7; arms[1].rotation.z = 1.3; return null; }
+  if (kind === 'pile') {
+    if (tt < 0.42) { body.rotation.x = -0.25; arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 2.4)); return 'surprised'; }
+    if (window.PILE_FACE === 'love' || window.PILE_FACE === 'happy') { // 깔리지 않고 쏟아진 더미에서 폴짝폴짝 좋아한다
+      const h = Math.abs(Math.sin((tt - 0.42) * 6)); root.position.y += h * 0.3 + 0.12; arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (2.2 + h * 0.4))); return window.PILE_FACE; }
+    const e = ease(clamp((tt - 0.42) / 0.15)); body.scale.set(1 + 0.28 * e, 1 - 0.42 * e, 1 + 0.28 * e); body.position.y = 0; body.rotation.set(0, 0, Math.sin(lt * 2.5) * 0.06);
+    arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 1.5)); sprout.rotation.z = 0.9 + Math.sin(lt * 3) * 0.1;
+    return window.PILE_FACE || 'dazed';
+  }
+  if (kind === 'snatch') {
+    root.position.set(-0.75, 0, 0.65); root.rotation.y = 0.75;
+    if (tt < 0.55) { arms[1].rotation.z = 0.75; arms[1].rotation.x = -0.6; return tt > 0 ? 'wow' : 'normal'; }
+    const k = clamp((tt - 0.55) / 0.3); root.position.x -= 0.25 * ease(k); body.position.y += Math.sin(k * Math.PI) * 0.25;
+    arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 2.2)); root.rotation.y = 0.5;
+    return 'surprised';
+  }
+  if (kind === 'tease') {
+    root.rotation.y = 0.45; body.rotation.x = 0.12; body.rotation.z = Math.sin(lt * 28) * 0.035; body.position.y += Math.abs(Math.sin(lt * 14)) * 0.04;
+    arms[1].rotation.z = 2.45; arms[1].rotation.x = -0.9; arms[0].rotation.z = -0.5;
+    sprout.rotation.z = Math.sin(lt * 14) * 0.3;
+    return 'tease';
+  }
+  if (kind === 'regret') {
+    const k = ease(clamp(tt / 0.3)); body.position.y = -0.22 * k; body.rotation.x = 0.42 * k; root.rotation.y = 0.3;
+    const since = tt - POUND_START;
+    const ph = since >= 0 ? (since % POUND) / POUND : 0.6; // 0에서 땅을 친다
+    const up = ph < 0.18 ? ph / 0.18 : ph < 0.75 ? 1 : 1 - (ph - 0.75) / 0.25; // 올렸다가 쾅
+    arms.forEach((a, i) => { a.rotation.x = -0.4 - 1.9 * up * k; a.rotation.z = (i ? 1 : -1) * 0.35; });
+    sprout.rotation.z = Math.sin(lt * 9) * 0.25;
+    return 'oops';
+  }
+  return null;
+}
+
+// ---------- 타임라인
+const TRANSITIONS = ['wipe', 'whip', 'zoom', 'fade'];
+const transitionInto = s => (TRANSITIONS.includes(s.transition) ? s.transition
+  : ({ hook: 'wipe', setup: 'wipe', point: 'whip', twist: 'zoom', payoff: 'fade', cta: 'fade' })[s.beat] || 'wipe');
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const backOut = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+// 주석 배치: 그림 카드·주석이 위쪽을 쓰므로 디오라마를 화면 아래로 내린다(렌즈 이동, 원근은 그대로).
+let NOTES = false; const NOTE_SHIFT = -30, NOTE_ZOOM = 1.0; /* 디오라마를 위로 올리고 조금 가까이(모아에 집중) */
+const SLOTS = [[1.25, 1.1, 0.6], [-1.3, 1.3, 0.45], [0.2, 2.45, -0.6]];
+// 카드뉴스 주석 용어 팻말: 모아 머리 위 왼쪽에 뜬 반투명 격자 유리판(카드뉴스와 같은 결). 얼굴을 가리지 않는 자리.
+const SIGN_SPOT = [-0.95, 3.15, 0.55];
+function makeSign(text, p, gloss = '') {
+  // 용어(크게) + 쉬운 풀이(작게) 두 줄. 풀이가 없으면 한 줄.
+  const W = 1024, H = gloss ? 400 : 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); let fs = 150, gs = 76;
+  const fit = (str, size, face, min) => { g.font = `${size}px ${face}`; while (g.measureText(str).width > W - 170 && size > min) { size -= 4; g.font = `${size}px ${face}`; } return size; };
+  fs = fit(text, fs, "'Black Han Sans'", 60); const tw1 = g.measureText(text).width;
+  let tw2 = 0; if (gloss) { gs = fit(gloss, gs, "Pretendard", 40); g.font = `800 ${gs}px Pretendard`; tw2 = g.measureText(gloss).width; }
+  const tw = Math.min(W - 40, Math.max(tw1, tw2) + 130), x0 = (W - tw) / 2, r = 70;
+  const box = () => { g.beginPath(); g.roundRect(x0, 20, tw, H - 40, r); };
+  box(); g.fillStyle = 'rgba(16,20,64,0.72)'; g.fill();
+  g.save(); box(); g.clip(); g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 4;
+  for (let x = x0; x < x0 + tw; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 20; y < H; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore();
+  box(); g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const y1 = gloss ? H / 2 - 52 : H / 2 + 2;
+  g.font = `${fs}px 'Black Han Sans'`;
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillText(text, W / 2, y1 + 8);
+  g.fillStyle = '#ffffff'; g.fillText(text, W / 2, y1);
+  if (gloss) { g.font = `800 ${gs}px Pretendard`; g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillText(gloss, W / 2, H / 2 + 78); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.25, 2.25 * H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide, color: new THREE.Color(0.82, 0.82, 0.82) }));
+  plate.renderOrder = 50; /* 다른 소품에 가리지 않게 늘 앞에 */ const holder = new THREE.Group(); holder.add(plate); holder.userData.sign = true;
+  return holder;
+}
+const FLY = 0.5; // 다음 디오라마로 날아가는 시간(초)
+
+let board, timeline, moa, palette, built = [], sky, decor = [];
+const $ = id => document.getElementById(id);
+
+function css(p) {
+  document.documentElement.style.setProperty('--accent', p.accent);
+  document.documentElement.style.setProperty('--accent-dark', p.accentDark);
+  if (p.second) { const sh = (hex, k) => '#' + hex.slice(1).match(/../g).map(h => Math.max(0, Math.min(255, Math.round(parseInt(h, 16) * k)))).map(v => v.toString(16).padStart(2, '0')).join('');
+    const r = document.documentElement.style; r.setProperty('--em', p.second); r.setProperty('--em-hi', sh(p.second, 1.15)); r.setProperty('--em-dark', sh(p.second, 0.62)); }
+  document.documentElement.style.setProperty('--hot', p.hot);
+}
+
+// 장면 디오라마는 우주 속 나선 위에, 장식 디오라마는 더 멀리 흩어 둔다. 정면(+z)은 바깥을 본다.
+function scenePlace(i) {
+  const a = i * 0.95 + 0.3, r = 12 + i * 0.7;
+  return { pos: new THREE.Vector3(Math.cos(a) * r, Math.sin(i * 1.3) * 2.4, Math.sin(a) * r), rotY: Math.atan2(Math.cos(a), Math.sin(a)) };
+}
+const DECOR_SETTINGS = ['city', 'park', 'space', 'game', 'island', 'shop', 'lab', 'stage'];
+const DECOR_PALETTES = ['lavender', 'sky', 'mint', 'peach', 'lemon'];
+
+function stripLamps(obj) { const lamps = []; obj.traverse(o => { if (o.isPointLight) lamps.push(o); }); lamps.forEach(l => l.parent.remove(l)); }
+
+window.setup = async (storyboard, timings) => {
+  board = storyboard; timeline = timings;
+  NOTES = board.scenes.some(sc => sc.note); document.body.classList.toggle('notes', NOTES);
+  await document.fonts.load('800 50px Pretendard');
+  // 글꼴이 글자 묶음별로 나뉘어 있어, 이번 영상에 쓰는 글자를 미리 모두 불러 둔다(첫 프레임부터 같은 글꼴).
+  const used = board.scenes.map(s => [s.caption, s.graphic?.value || '', ...(s.moments || []).map(m => (m.sign || '') + (m.gloss || '') + (m.screen || ''))].join('')).join('') + '0123456789VS+=';
+  await document.fonts.load("76px 'Black Han Sans'", used.replace(/\s/g, '') || '모아');
+  palette = PALETTES[board.palette] || PALETTES.lavender;
+  css(palette);
+  $('title').textContent = board.title || '';
+  $('progress').replaceChildren(...timeline.map(() => { const i = document.createElement('i'); i.appendChild(document.createElement('b')); return i; }));
+  sky = makeSky(); scene.add(sky);
+  moa = makeMoa();
+  bakeMoaIcons([...new Set(board.scenes.flatMap(sc => (sc.graphic?.items || []).map(it => faceOf(it.icon)).filter(Boolean)))]);
+  built = board.scenes.map((s, i) => {
+    const island = makeIsland(palette, s.setting);
+    stripLamps(island);
+    island.add(floatingRock(palette));
+    const holderFor = (name, k) => {
+      const holder = new THREE.Group();
+      const obj = (PROPS[name] || PROPS.star)(palette); holder.userData.name = name;
+      obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      holder.add(obj);
+      const [x, y, z] = SLOTS[k];
+      holder.position.set(x, y, z); holder.userData.home = new THREE.Vector3(x, y, z);
+      holder.scale.setScalar(1.15); holder.visible = false;
+      island.add(holder);
+      return holder;
+    };
+    // 문장마다 디오라마가 바뀐다: 문장 하나 = 소품 묶음 하나(+ 바뀌는 무대, 효과, 색)
+    const sents = timeline[i].sentences && timeline[i].sentences.length ? timeline[i].sentences : [{ text: s.narration, start: 0 }];
+    const colors = [palette.accent, palette.second, palette.third, palette.hot || palette.accent];
+    const sets = sents.map((se, k) => {
+      const m = (s.moments || [])[k] || {};
+      const names = m.props && m.props.length ? m.props : k === 0 && s.props && s.props.length ? s.props : keywordProps(se.text, s.props || []);
+      let dressing = null;
+      if (m.setting && m.setting !== s.setting && SETTINGS[m.setting]) { dressing = SETTINGS[m.setting](palette); dressing.visible = false; island.add(dressing); }
+      let sign = null;
+      if (m.sign) { sign = makeSign(String(m.sign), palette, String(m.gloss || '')); sign.position.set(...SIGN_SPOT); sign.rotation.y = 0.32; sign.visible = false; island.add(sign); }
+      const acts = timeline[i].acts; // 행동 먼저: 서버가 정한 행동 시작 시각(목소리보다 조금 앞)
+      return { at: acts && acts[k] != null ? acts[k] : (k === 0 ? 0 : se.start), props: names.slice(0, 3).map(holderFor), fx: m.fx || (k === 0 ? '' : FX_CYCLE[(i + k) % FX_CYCLE.length]), dressing, color: colors[(i + k) % colors.length], sign, signAt: (timeline[i].signs || {})[k], focus: !!m.focus };
+    });
+    // 개그(gag): 서버가 정한 시각(at~end)에 맞춰 움직인다. 개그가 쓰는 소품은 일반 소품에서 뺀다.
+    const gags = (timeline[i].gags || []).map(gg => {
+      const m = (s.moments || [])[gg.k] || {};
+      const item = m.item && PROPS[m.item] ? m.item : (m.props || [])[0] || 'gift';
+      const obj = makeGag(gg.kind, palette, gg.kind === 'dive' ? (m.item || (m.props || [])[0] || 'document') : item, island, m.screen || '', gg.write); if (obj.root) island.add(obj.root);
+      const set = sets[gg.k];
+      if (set) { if (gg.kind === 'snatch') set.props.forEach(h => (h.userData.hidden = true)); if (gg.kind === 'pile') set.props.forEach(h => { if (h.userData.name === item) h.userData.hidden = true; }); if (gg.kind === 'dive') set.props.forEach(h => (h.userData.hidden = true)); }
+      if (gg.kind === 'snatch') sets.forEach(st => st.props.forEach(h => { if (/laptop/.test(h.userData.name || '')) h.userData.hidden = true; }));
+      return { ...gg, obj };
+    });
+    const props = sets[0].props;
+    const sparkles = makeSparkles(palette);
+    island.add(sparkles);
+    const confetti = makeSparkles(palette); island.add(confetti);
+    const wave = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.0, 72), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    wave.rotation.x = -Math.PI / 2; wave.position.y = 0.06; island.add(wave);
+    const place = scenePlace(i);
+    island.position.copy(place.pos); island.rotation.y = place.rotY; island.userData.base = place.pos.clone();
+    scene.add(island);
+    return { island, props, sets, sparkles, confetti, wave, gags };
+  });
+  // 장식 디오라마(모아는 없음): 멀리서 '모아들의 마을'처럼 보이게
+  for (let k = 0; k < 8; k++) {
+    const p = PALETTES[DECOR_PALETTES[k % DECOR_PALETTES.length]];
+    const d = makeIsland(p, DECOR_SETTINGS[k]);
+    stripLamps(d);
+    d.add(floatingRock(p));
+    d.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    const a = k * 0.78 + 0.75, r = k % 3 === 0 ? 4.5 : 24 + (k % 4) * 4;
+    d.position.set(Math.cos(a) * r, (k % 2 ? 5 : -6) + Math.sin(k * 2.1) * 2, Math.sin(a) * r);
+    d.rotation.y = k * 1.7; d.scale.setScalar(0.55 + (k % 3) * 0.12);
+    d.userData.base = d.position.clone();
+    scene.add(d); decor.push(d);
+  }
+  await document.fonts.ready;
+  return true;
+};
+
+function sceneAt(t) {
+  for (let i = 0; i < timeline.length; i++) if (t < timeline[i].start + timeline[i].dur || i === timeline.length - 1) return i;
+  return 0;
+}
+
+function animateMoa(action, lt, p) {
+  const { root, body, eyes, arms, feet, sprout } = moa;
+  root.position.set(-0.25, 0, 0.55); root.rotation.set(0, 0.18, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.set(1, 1, 1);
+  arms[0].rotation.set(0, 0, 0); arms[1].rotation.set(0, 0, 0);
+  feet.forEach((f, i) => f.position.set(i ? 0.22 : -0.22, 0.12, 0.08));
+  const bob = Math.abs(Math.sin(lt * 4.2)) * 0.08; // 통통 튀는 기본 리듬(더 크게)
+  root.position.y = bob; // 발까지 함께 튄다(몸만 뜨면 발이 떨어져 보임)
+  sprout.rotation.z = Math.sin(lt * 3.1) * 0.18;
+  const blink = (lt % 2.6) > 2.48 ? 0.15 : 1;
+  eyes.forEach(e => (e.scale.y = 1.3 * blink));
+  const jump = (period, height) => { const ph = (lt % period) / period; const h = ph < 0.45 ? Math.sin(ph / 0.45 * Math.PI) * height : 0; const squash = ph > 0.45 && ph < 0.6 ? 1 - Math.sin((ph - 0.45) / 0.15 * Math.PI) * 0.12 : 1; root.position.y += h; body.scale.set(2 - squash, squash, 2 - squash); }; // 발까지 함께 뛴다(몸만 뜨면 발이 떨어져 보임)
+  switch (action) {
+    case 'wave': arms[1].rotation.z = 2.3 + Math.sin(lt * 9) * 0.6; arms[0].rotation.z = -0.5 - Math.sin(lt * 9) * 0.2; body.rotation.z = Math.sin(lt * 4.5) * 0.1; break;
+    case 'think': body.rotation.z = 0.2 + Math.sin(lt * 1.5) * 0.08; arms[1].rotation.z = 1.9; arms[1].rotation.x = -0.6; break;
+    case 'surprised': { const k = clamp(lt / 0.5); root.position.y += Math.sin(k * Math.PI) * 0.55; body.rotation.z = Math.sin(lt * 30) * 0.06 * (1 - clamp(lt / 1.2)); eyes.forEach(e => e.scale.set(1.35, 1.75 * blink, 0.6)); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 1.2)); break; }
+    case 'point': arms[1].rotation.z = 1.35 + Math.sin(lt * 5) * 0.08; root.rotation.y = 0.45; break;
+    case 'jump': jump(1.0, 0.6); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.8)); break;
+    case 'nod': body.rotation.x = Math.max(0, Math.sin(lt * 6)) * 0.3; arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.5)); break;
+    case 'walk': root.position.x = -1.3 + ease(clamp(p)) * 1.2; feet[0].position.y = 0.12 + Math.max(0, Math.sin(lt * 10)) * 0.08; feet[1].position.y = 0.12 + Math.max(0, -Math.sin(lt * 10)) * 0.08; body.rotation.z = Math.sin(lt * 10) * 0.05; break;
+    case 'celebrate': jump(0.85, 0.5); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (2.5 + Math.sin(lt * 10 + i) * 0.3))); break;
+    // 2026-12-11 사용자 요청(같은 모습만 나와 질린다)으로 늘린 동작
+    case 'dance': { const w = Math.sin(lt * 6); body.rotation.z = w * 0.22; root.position.x += w * 0.12; arms[0].rotation.z = -1.5 - w * 0.9; arms[1].rotation.z = 1.5 - w * 0.9; break; }
+    case 'peek': body.rotation.z = -0.34 + Math.sin(lt * 1.8) * 0.06; body.position.x = 0.12; arms[0].rotation.z = -0.5; arms[1].rotation.z = 0.35; break;
+    case 'stretch': { const k = 0.5 + 0.5 * Math.sin(lt * 2.2); body.scale.set(1 - 0.06 * k, 1 + 0.12 * k, 1 - 0.06 * k); arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (2.55 + 0.2 * k))); break; }
+    case 'hug': body.rotation.z = Math.sin(lt * 2.4) * 0.14; arms.forEach((a, i) => { a.rotation.x = -1.35; a.rotation.z = (i ? -1 : 1) * 0.45; }); break;
+    case 'shy': body.rotation.z = 0.1 + Math.sin(lt * 5) * 0.09; body.rotation.x = 0.1; arms.forEach((a, i) => { a.rotation.x = -0.9; a.rotation.z = (i ? 1 : -1) * 2.1; }); break;
+    case 'flop': { const k = ease(clamp(lt / 0.5)); body.position.y = -0.2 * k; body.scale.set(1 + 0.1 * k, 1 - 0.12 * k, 1 + 0.1 * k); body.rotation.x = -0.12 * k; arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.95)); feet.forEach((f, i) => { f.position.z = 0.08 + 0.34 * k; f.position.x = (i ? 1 : -1) * (0.22 + 0.12 * k); }); break; }
+    case 'cheer': { const w = Math.abs(Math.sin(lt * 7)); root.position.y += w * 0.1; arms[1].rotation.z = 2.7 - w * 0.25; arms[0].rotation.z = -0.75; arms[0].rotation.x = -0.5; body.rotation.z = -0.08; break; }
+    case 'float': root.position.y += 0.42 + Math.sin(lt * 2) * 0.1; body.rotation.z = 0.28 + Math.sin(lt * 1.4) * 0.12; arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (1.5 + Math.sin(lt * 2 + i) * 0.2))); break;
+    default: break;
+  }
+}
+
+function animateProps(sc, motion, lt) {
+  sc.props.forEach((h, k) => {
+    const home = h.userData.home; const delay = k * 0.18; const a = clamp((lt - 0.15 - delay) / 0.55);
+    h.position.copy(home); h.rotation.set(0, 0, 0); h.scale.setScalar(1.15);
+    const float = Math.sin(lt * 2.4 + k) * 0.08;
+    switch (motion) {
+      case 'pop': h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); h.position.y += float; h.rotation.y = Math.sin(lt * 1.6 + k) * 0.35; break;
+      case 'float': h.position.y += float * 1.6; h.rotation.y = lt * 0.6 + k; h.scale.setScalar(1.15 * Math.max(0.001, ease(a))); break;
+      case 'spin': h.rotation.y = lt * 2.4 + k; h.position.y += float; h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); break;
+      case 'stack': { const fall = 1 - backOut(a); h.position.y += fall * 3; h.rotation.z = fall * 0.8; h.scale.setScalar(a > 0 ? 1.15 : 0.001); break; }
+      case 'burst': { const b = backOut(a); h.position.set(home.x * b, 1.1 + (home.y - 1.1) * b, home.z * b); h.scale.setScalar(1.15 * Math.max(0.001, b)); h.rotation.y = (1 - a) * 3; break; }
+      default: h.position.y += float; break;
+    }
+  });
+}
+
+// 문장이 바뀔 때마다: 앞 소품은 빙글 돌며 사라지고, 새 소품이 효과(fx)와 함께 등장, 바닥에 빛 물결 + 색종이 + 무대 변신.
+function animateMomentProps(set, fx, t) {
+  set.props.forEach((h, j) => {
+    const home = h.userData.home; const a = clamp((t - j * 0.12) / 0.5); const float = Math.sin(t * 2.4 + j) * 0.08;
+    h.visible = true; h.position.copy(home); h.rotation.set(0, 0, 0);
+    switch (fx) {
+      case 'rain': { const f = 1 - backOut(a); h.position.y += f * 4.5 + (a >= 1 ? float : 0); h.rotation.z = f * 1.4; h.scale.setScalar(a > 0 ? 1.15 : 0.001); break; }
+      case 'spin': h.rotation.y = (1 - ease(a)) * Math.PI * 4 + Math.sin(t * 1.3 + j) * 0.3; h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); h.position.y += float; break;
+      case 'grow': {
+        const hold = j === 0 ? 1 - clamp((t - 0.75) / 0.5) : 0;
+        h.scale.setScalar(Math.max(0.001, 1.15 * backOut(a) * (1 + 1.3 * hold)));
+        if (j === 0) h.position.lerp(new THREE.Vector3(0.1, 2.3, 0.9), hold);
+        h.rotation.y = Math.sin(t * 2 + j) * 0.4; h.position.y += float; break;
+      }
+      case 'pop': h.scale.setScalar(1.15 * Math.max(0.001, backOut(a))); h.position.y += float; h.rotation.y = Math.sin(t * 1.6 + j) * 0.35; break;
+      default: { const b = backOut(a); h.position.set(home.x * b, 1.1 + (home.y - 1.1) * b + float, home.z * b); h.scale.setScalar(1.15 * Math.max(0.001, b)); h.rotation.y = (1 - a) * 3 + Math.sin(t * 1.6 + j) * 0.2; }
+    }
+  });
+}
+function animateMoments(sc, s, lt, plt) {
+  let k = 0; sc.sets.forEach((st, j) => { if (j && lt >= st.at) k = j; });
+  const cur = sc.sets[k]; const ls = lt - cur.at;
+  sc.sets.forEach((st, j) => {
+    if (j === k) return;
+    if (j === k - 1 && ls < 0.32) {
+      const e = ease(clamp(ls / 0.32));
+      st.props.forEach((h, q) => { h.visible = true; h.scale.setScalar(Math.max(0.001, 1.15 * (1 - e))); h.rotation.y += 0.35; h.position.y = h.userData.home.y + e * 1.2; });
+    } else st.props.forEach(h => (h.visible = false));
+  });
+  if (k === 0) { cur.props.forEach(h => (h.visible = true)); animateProps({ props: cur.props }, s.motion, plt); }
+  else animateMomentProps(cur, cur.fx, ls - 0.1);
+  sc.sets.forEach(st => st.props.forEach(h => { if (h.userData.hidden) h.visible = false; }));
+  sc.sets.forEach((st, j) => {
+    if (!st.sign) return;
+    const a0 = st.signAt != null ? st.signAt : st.at; // 낱말이 읽히는 순간부터, 다음 팻말이 뜰 때까지
+    const nx = sc.sets.filter(o => o !== st && o.sign).map(o => (o.signAt != null ? o.signAt : o.at)).filter(v => v > a0).sort((x, y) => x - y)[0];
+    if (lt < a0 || (nx != null && lt >= nx)) { st.sign.visible = false; return; }
+    const a = clamp((lt - a0) / 0.35); st.sign.visible = a > 0;
+    st.sign.scale.setScalar(Math.max(0.001, backOut(a))); st.sign.position.y = SIGN_SPOT[1] + Math.sin(lt * 1.6) * 0.05 + (1 - a) * -0.4;
+  });
+  sc._k = k; sc._ls = ls;
+  // 무대 변신: 가장 최근에 바뀐 무대를 보여 준다(바뀌는 순간 아래에서 솟아오른다)
+  const base = sc.island.userData.dressing;
+  let active = base, since = 0;
+  sc.sets.forEach((st, j) => { if (j <= k && st.dressing) { active = st.dressing; since = st.at; } });
+  [base, ...sc.sets.map(st => st.dressing).filter(Boolean)].forEach(d => (d.visible = d === active));
+  const grow = active !== base || since > 0 ? Math.max(0.001, backOut(clamp((lt - since - 0.05) / 0.5))) : 1;
+  active.scale.set(1, active === base ? 1 : grow, 1);
+  // 빛 물결 + 색종이 + 받침 빛(문장이 바뀔 때마다, 첫 문장은 장면 반짝임이 대신한다)
+  const w = clamp(ls / 0.8);
+  sc.wave.material.color.set(cur.color);
+  sc.wave.material.opacity = k > 0 && w < 1 ? (1 - w) * 0.9 : 0;
+  sc.wave.scale.setScalar(0.6 + ease(w) * 3.6);
+  const cp = clamp(ls / 1.0);
+  sc.confetti.children.forEach((m, q) => {
+    const e = 1 - Math.pow(1 - cp, 3);
+    m.position.copy(m.userData.dir).multiplyScalar(e * 1.15); m.position.y -= cp * cp * 0.9; m.rotation.set(ls * 4 + q, ls * 3, 0);
+    m.material.opacity = 1 - cp * cp; m.visible = k > 0 && cp > 0 && cp < 1;
+  });
+  const halo = sc.island.userData.halo;
+  halo.material.color.set(cur.color); halo.material.opacity = 0.14 + (k > 0 ? Math.max(0, 1 - ls / 0.7) * 0.3 : 0);
+}
+
+// 디오라마 기준(섬의 지역 좌표) 카메라 위치·바라볼 점. 기본은 오른쪽 앞에서 비스듬히.
+function localPose(kind, p, lt) {
+  const e = ease(clamp(p));
+  let dist = 17.5, ang = 0.32, x = 0, y = 5.2, ly = 0.9;
+  // 기본보다 멀어지는(줌아웃) 움직임은 없다(2026-12-09 사용자 결정): push_in은 기본에서 더 다가가고, pull_out도 아주 천천히 다가간다.
+  if (kind === 'push_in') dist = 17.5 - 2.2 * e;
+  if (kind === 'pull_out') dist = 17.5 - 1.0 * e;
+  if (kind === 'orbit') ang = 0.05 + 0.6 * e;
+  if (kind === 'pan_left') x = 1.0 - 2.0 * e;
+  if (kind === 'pan_right') x = -1.0 + 2.0 * e;
+  if (kind === 'rise') { y = 2.6 + 4.0 * e; ly = 0.6 + 0.6 * e; }
+  if (kind === 'static_wobble') { ang = 0.32 + Math.sin(lt * 0.9) * 0.06; y += Math.sin(lt * 1.3) * 0.08; }
+  dist *= NOTE_ZOOM; /* 주석 유무와 상관없이 늘 같은 배치 */
+  return { pos: new THREE.Vector3(x + Math.sin(ang) * dist, y, Math.cos(ang) * dist), look: new THREE.Vector3(x * 0.6, ly, 0) };
+}
+function worldPose(k, p, lt) {
+  const isl = built[k].island; isl.updateMatrixWorld(true);
+  const l = localPose(board.scenes[k].camera, p, lt);
+  return { pos: isl.localToWorld(l.pos), look: isl.localToWorld(l.look) };
+}
+
+// ---------- 그림 카드의 '표정' 이모지는 모아 얼굴로(나머지 이모지는 그대로). 3D 모아를 표정별로 찍어 그림으로 쓴다.
+const FACE_EMOJI = {
+  normal: '🙂☺😌😶', happy: '😀😃😄😁😆😊🤗🥳😂🤣', surprised: '😮😯😲😳🤯', scream: '😱😨😰😧😦🙀', wow: '🫢',
+  dazed: '😵🥴😪😴', cool: '😎🤓', tease: '😏🤭😜😝😛🤪😉', oops: '😅😬🙃🫠', sad: '😢😭🥲😞😔😟☹🙁😥😿', think: '🤔🧐🤨', love: '😍🥰😘🤩', angry: '😠😡🤬😤',
+};
+function faceOf(icon) {
+  const first = Array.from(String(icon || '').replace(/[️‍]/g, ''))[0];
+  if (!first) return null;
+  for (const [f, list] of Object.entries(FACE_EMOJI)) if (Array.from(list).includes(first)) return f;
+  return /[\u{1F600}-\u{1F64F}\u{1F910}-\u{1F92F}\u{1F970}-\u{1F97A}\u{1FAE0}-\u{1FAE8}]/u.test(first) ? 'normal' : null;
+}
+const moaIcons = {};
+function bakeMoaIcons(faces) {
+  if (!faces.length) return;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.setClearColor(0x000000, 0);
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#c9bcff', 2.2)); const d = new THREE.DirectionalLight('#ffffff', 1.6); d.position.set(1.5, 3, 4); sc.add(d);
+  const m = makeMoa(); sc.add(m.root);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(0, 1.38, 3.0); cam.lookAt(0, 1.32, 0);
+  faces.forEach(f => { m.setFace(f, 1.0); m.sprout.rotation.z = f === 'dazed' ? 0.6 : 0; r.render(sc, cam); moaIcons[f] = c.toDataURL('image/png'); });
+  r.dispose();
+}
+function iconEl(icon, fallback) {
+  const f = faceOf(icon);
+  if (f && moaIcons[f]) { const img = document.createElement('img'); img.src = moaIcons[f]; img.className = 'moaface'; return img; }
+  return document.createTextNode(icon || fallback);
+}
+
+// ---------- 모션그래픽 카드(graphic): 5살도 이해하게 그림 문자 + 짧은 말. GSAP 타임라인을 시간으로 직접 넘긴다.
+let gfxState = { scene: -1, tl: null, count: null };
+function tile(icon, label) {
+  const d = document.createElement('div'); d.className = 'tile';
+  d.innerHTML = `<div class="ic"></div><div class="lb"></div>`;
+  d.children[0].append(iconEl(icon, '✨')); d.children[1].textContent = label || '';
+  return d;
+}
+function op(text) { const d = document.createElement('div'); d.className = 'op'; d.textContent = text; return d; }
+function buildGfx(g) {
+  const box = $('gfx');
+  const items = (g && Array.isArray(g.items) ? g.items : []).slice(0, 4);
+  const type = g && g.type;
+  box.replaceChildren();
+  gfxState.count = null;
+  if (!type || type === 'none' || (!items.length && type !== 'count')) { box.style.display = 'none'; return null; }
+  box.style.display = 'flex';
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(box, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 0.15);
+  const pop = (el, at) => tl.fromTo(el, { scale: 0, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.42, ease: 'back.out(2.4)' }, at);
+  if (type === 'compare') {
+    const a = tile(items[0]?.icon, items[0]?.label), vs = op(g.value || 'VS'), b = tile(items[1]?.icon, items[1]?.label);
+    box.append(a, vs, b); pop(a, 0.35); pop(vs, 0.75); pop(b, 1.0);
+  } else if (type === 'flow' || type === 'emoji') {
+    items.forEach((it, k) => {
+      if (k) { const o = op(type === 'emoji' && k === items.length - 1 ? '=' : type === 'emoji' ? '+' : '➜'); box.append(o); pop(o, 0.3 + k * 0.5 - 0.2); }
+      const t = tile(it.icon, it.label); box.append(t); pop(t, 0.3 + k * 0.5);
+    });
+  } else if (type === 'list') {
+    const rows = document.createElement('div'); rows.className = 'rows'; box.append(rows);
+    items.slice(0, 3).forEach((it, k) => {
+      const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<span class="ic"></span><span></span>';
+      r.children[0].append(iconEl(it.icon, '✅')); r.children[1].textContent = it.label || ''; rows.append(r);
+      tl.fromTo(r, { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, 0.35 + k * 0.4);
+    });
+  } else if (type === 'count') {
+    const m = /^([\d.,]+)(.*)$/.exec(String(g.value || '').trim());
+    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center';
+    const line = document.createElement('div'); line.style.cssText = 'display:flex;align-items:baseline';
+    const big = document.createElement('div'); big.className = 'big';
+    const unit = document.createElement('div'); unit.className = 'unit'; unit.textContent = m ? m[2] : '';
+    const lb = document.createElement('div'); lb.className = 'lb'; lb.style.cssText = 'font-weight:800;font-size:26px;margin-top:4px'; lb.textContent = items[0]?.label || '';
+    if (items[0]?.icon) { const ic = document.createElement('div'); ic.className = 'ic'; ic.style.cssText = 'font-size:64px;margin-right:14px'; ic.append(iconEl(items[0].icon, '')); line.append(ic); }
+    line.append(big, unit); wrap.append(line, lb); box.append(wrap); pop(wrap, 0.3);
+    const target = m ? Number(m[1].replace(/,/g, '')) : NaN;
+    gfxState.count = { el: big, target, text: String(g.value || ''), decimals: m && m[1].includes('.') ? m[1].split('.')[1].length : 0 };
+  }
+  return tl;
+}
+
+function splitCaption(text) { return String(text || '').split('\n').filter(Boolean).slice(0, 2); }
+
+window.renderAt = t => {
+  const i = sceneAt(t);
+  const tm = timeline[i]; const s = board.scenes[i]; const sc = built[i];
+  built.forEach((o, j) => { if (j !== i && o && o.sets) o.sets.forEach(st => { if (st.sign) st.sign.visible = false; }); }); // 팻말은 늘 맨 앞에 그려지므로 다른 장면 것은 숨긴다
+  const lt = Math.max(0, t - tm.start); const p = lt / tm.dur;
+
+  // 모든 디오라마가 천천히 떠다닌다
+  built.forEach((b, k) => { b.island.position.y = b.island.userData.base.y + Math.sin(t * 0.7 + k * 1.3) * 0.18; });
+  decor.forEach((d, k) => { d.position.y = d.userData.base.y + Math.sin(t * 0.5 + k) * 0.3; d.rotation.y += 0; d.rotation.y = k * 1.7 + t * 0.05; });
+  sky.rotation.y = t * 0.006;
+  sky.userData.stars.material.uniforms.time.value = t;
+  if (moa.root.parent !== sc.island) sc.island.add(moa.root);
+
+  // 반짝임(장면 시작마다)
+  const sp = clamp((lt - (i > 0 ? FLY * 0.7 : 0)) / 0.9);
+  sc.sparkles.children.forEach((m, k) => {
+    const e = 1 - Math.pow(1 - sp, 3);
+    m.position.copy(m.userData.dir).multiplyScalar(e); m.rotation.set(lt * 3 + k, lt * 2, 0);
+    m.material.opacity = sp >= 1 ? 0 : 1 - sp * sp; m.visible = sp > 0 && sp < 1;
+  });
+  // 문장마다 정해 둔 동작이 있으면 바꿔 가며 움직인다
+  { let q = 0; (tm.sentences || []).forEach((se, k) => { if (k && lt >= (tm.acts && tm.acts[k] != null ? tm.acts[k] : se.start)) q = k; });
+    animateMoa(((s.moments || [])[q] || {}).act || s.character, lt, p); }
+  animateMoments(sc, s, lt, Math.max(0, lt - (i > 0 ? FLY * 0.6 : 0)));
+  moa.root.scale.setScalar(1.18);
+  { const r = clamp((sc._ls || 0) / 0.5); if (r < 1) { // 새 문장 시작: 찌그러졌다 쭉 늘며 폴짝
+      const sq = Math.sin(r * Math.PI);
+      moa.root.position.y += Math.sin(r * Math.PI) * 0.35;
+      moa.body.scale.set(1 + 0.12 * Math.sin(r * Math.PI * 2), 1 - 0.12 * Math.sin(r * Math.PI * 2), 1 + 0.12 * Math.sin(r * Math.PI * 2));
+      moa.arms.forEach((a, j) => (a.rotation.z += (j ? 1 : -1) * 0.9 * sq)); } }
+  // 표정: 개그 > 순간(moment)의 face > 몸짓 기본 표정
+  let mk = 0; (tm.sentences || []).forEach((se, k) => { if (k && lt >= (tm.acts && tm.acts[k] != null ? tm.acts[k] : se.start)) mk = k; }); // 표정도 행동과 함께 먼저 바뀐다
+  let face = ((s.moments || [])[mk] || {}).face || ({ surprised: 'surprised', celebrate: 'happy', jump: 'happy', think: 'think', wave: 'happy' })[s.character] || 'normal';
+  let shake = 0, snatchCam = null; window.PILE_FACE = s.pileFace || 'dazed';
+  sc.gags.forEach(gg => {
+    const tt = lt - gg.at; const r = gg.obj.update(tt) || {}; shake += r.shake || 0;
+    const active = tt >= 0 && lt < gg.end;
+    if (gg.kind === 'snatch' || active) { const f = gagMoa(gg.kind, tt, lt); if (f && (active || gg.kind === 'snatch')) face = f; }
+    if (gg.kind === 'snatch' && tt > ZIP_START - 0.15) snatchCam = { obj: gg.obj, k: ease(clamp((tt - (ZIP_START - 0.15)) / 0.5)), tt };
+    if (gg.kind === 'dive' && tt > 0.15) { const k = ease(clamp((tt - 0.15) / 0.55)); moa.root.position.x -= 0.45 * k; moa.root.position.z -= 0.75 * k; } // 모아가 칠판을 가리지 않게 뒤로 비켜선다
+    if (gg.kind === 'dive' && tt > 0.15) snatchCam = { obj: gg.obj, k: ease(clamp((tt - 0.15) / 0.55)), tt: 0, dist: 3.7 };
+  });
+  moa.setFace(face, lt); moa.hover(lt);
+
+  // 카메라: 장면 첫 FLY초 동안 앞 디오라마에서 이번 디오라마로 날아간다(위로 둥글게).
+  const camP = i > 0 ? clamp((lt - FLY) / Math.max(0.5, tm.dur - FLY)) : p;
+  const here = worldPose(i, camP, lt);
+  let camPos = here.pos, look = here.look;
+  let flying = 0;
+  if (i > 0 && lt < FLY) {
+    const k = ease(lt / FLY); flying = Math.sin(k * Math.PI);
+    const prevTm = timeline[i - 1];
+    const from = worldPose(i - 1, 1, prevTm.dur);
+    const to = worldPose(i, 0, 0);
+    camPos = from.pos.clone().lerp(to.pos, k); camPos.y += flying * 4.5;
+    const mid = from.look.clone().lerp(to.look, k);
+    camPos.add(mid.clone().sub(camPos).setY(0).normalize().multiplyScalar(-flying * 6));
+    look = mid;
+  }
+  { const k0 = sc.sets.findIndex((st, j) => st.focus && j <= (sc._k || 0));
+    if (k0 >= 0 && !(i > 0 && lt < FLY)) {
+      const st = sc.sets[k0];
+      const env = ease(clamp((lt - (st.signAt != null ? st.signAt : st.at) - 0.1) / 0.8)); // 다가간 뒤 장면 끝까지 그대로 — 줌아웃 없음
+      const tgt = st.sign || st.props[0] || null;
+      if (tgt && env > 0) { tgt.updateMatrixWorld(true); const c = tgt.getWorldPosition(new THREE.Vector3());
+        const mid = c.clone().lerp(sc.island.localToWorld(new THREE.Vector3(0, 1.4, 0)), 0.5); // 소품과 모아를 함께 담는다
+        const aim = mid.clone().add(new THREE.Vector3(0, -1.2, 0));
+        camPos = camPos.clone().lerp(mid, 0.32 * env); look = look.clone().lerp(aim, 0.3 * env); }
+    } }
+  if (snatchCam) { // 노트북 화면으로 확대: 커서가 혼자 윙윙
+    const scr = snatchCam.obj.screen; scr.updateMatrixWorld(true);
+    const c = scr.getWorldPosition(new THREE.Vector3()); const nrm = scr.getWorldDirection(new THREE.Vector3());
+    const close = c.clone().add(nrm.multiplyScalar((snatchCam.dist || 1.9) - snatchCam.tt * 0.04)).add(new THREE.Vector3(0, snatchCam.dist ? 0.05 : 0.25, 0));
+    camPos = camPos.clone().lerp(close, snatchCam.k); look = look.clone().lerp(c.clone().add(new THREE.Vector3(0, snatchCam.dist ? 0.28 : 0.3, 0)), snatchCam.k); // dive: 화면이 소제목·자막 아래에 오게
+  }
+  if (shake) { camPos = camPos.clone().add(new THREE.Vector3(Math.sin(t * 91) * shake, Math.cos(t * 77) * shake, 0)); }
+  camera.position.copy(camPos); camera.lookAt(look);
+  { if (!camera.view || camera.view.offsetY !== NOTE_SHIFT) camera.setViewOffset(720, 1280, 0, NOTE_SHIFT, 720, 1280); }
+  // 빛은 지금 디오라마를 따라간다(그림자 범위도)
+  const ip = sc.island.position;
+  sun.target.position.copy(ip); sun.position.copy(ip).add(new THREE.Vector3(4, 9, 6));
+  rim.target.position.copy(ip); rim.position.copy(ip).add(new THREE.Vector3(-6, 4, -7));
+  key.position.copy(sc.island.localToWorld(new THREE.Vector3(0.4, 2.7, 0.6)));
+  grade.uniforms.time.value = t;
+  canvas.style.filter = flying > 0.05 ? `blur(${(flying * 2.2).toFixed(2)}px)` : 'none';
+  composer.render();
+
+  // 진행 막대
+  [...$('progress').children].forEach((bar, k) => (bar.firstChild.style.width = `${k < i ? 100 : k > i ? 0 : clamp(p) * 100}%`));
+
+  // 큰 자막: 글자마다 튀어나온다(흰 글씨 + 남색 테두리 + 강조색 빛)
+  const delay = Math.max(0, ((tm.lines && tm.lines[0]) ? tm.lines[0].start : (i > 0 ? FLY : 0)) - 0.05); // 소제목은 첫 자막과 동시에
+  const wrap = $('capwrap');
+  if (wrap.dataset.scene !== String(i)) {
+    wrap.dataset.scene = String(i);
+    wrap.replaceChildren(...splitCaption(s.caption).map(line => {
+      const d = document.createElement('div'); d.className = 'cap';
+      Array.from(line).forEach(ch => { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch === ' ' ? ' ' : ch; d.append(c); });
+      return d;
+    }));
+  }
+  let n = 0;
+  [...wrap.querySelectorAll('.ch')].forEach(c => {
+    const a = clamp((lt - delay - n++ * 0.008) / 0.2); const b = Math.max(0.001, backOut(a));
+    c.style.opacity = a > 0 ? 1 : 0; c.style.transform = `translateY(${(1 - a) * 40}px) scale(${b})`;
+  });
+  const badge = $('badge');
+  badge.textContent = s.badge || ''; badge.style.display = s.badge ? 'flex' : 'none';
+  const ba = clamp((lt - delay) / 0.35);
+  badge.style.transform = `translateX(-50%) scale(${Math.max(0.001, backOut(ba))}) rotate(${Math.sin(lt * 3) * 5}deg)`;
+
+  // 내레이션 자막: 말하는 순서대로 단어가 나타난다. 큰 자막에 나온 낱말은 강조색.
+  const sub = $('sub');
+  if (sub.dataset.scene !== String(i)) {
+    sub.dataset.scene = String(i);
+    const capWords = String(s.caption || '').replace(/\n/g, ' ').split(/\s+/).filter(w => Array.from(w).length >= 2).map(w => w.replace(/[^\p{L}\p{N}]/gu, ''));
+    const words = [];
+    (tm.chunks || []).forEach(c => {
+      const ws = c.text.split(/\s+/).filter(Boolean);
+      const total = ws.reduce((m, w) => m + Array.from(w).length, 0) || 1;
+      let at = c.start;
+      ws.forEach(w => { words.push({ w, at }); at += (c.end - c.start) * Array.from(w).length / total; });
+    });
+    sub.replaceChildren(...words.map(({ w, at }) => {
+      const e = document.createElement('span'); e.textContent = w; e.dataset.at = String(at);
+      const bare = w.replace(/[^\p{L}\p{N}]/gu, '');
+      if (bare.length >= 2 && capWords.some(c => c && (bare.includes(c) || c.includes(bare)))) e.className = 'hot';
+      return e;
+    }));
+  }
+  [...sub.children].forEach(e => { const a = clamp((lt - Number(e.dataset.at)) / 0.14); e.style.opacity = a; e.style.transform = `translateY(${(1 - a) * 10}px) scale(${0.9 + 0.1 * a})`; });
+
+  // 내레이션 자막: 문장이 말해지기 시작하면 통째로 나타나 장면 끝까지 남는다(다음 문장은 아래에 쌓인다).
+  const lines = $('lines');
+  if (lines.dataset.scene !== String(i)) {
+    lines.dataset.scene = String(i);
+    lines.replaceChildren(...(tm.lines || []).map(se => {
+      const d = document.createElement('div'); d.className = 'ln'; d.dataset.at = String(se.start);
+      d.textContent = String(se.text).trim(); return d;
+    }));
+    // 문장 하나 = 한 줄: 띠 너비에 맞춰 글씨 크기를 줄인다(최소 17px)
+    [...lines.children].forEach(d => { d.style.whiteSpace = 'nowrap'; let fs = 20; d.style.fontSize = fs + 'px'; while (d.scrollWidth > d.clientWidth + 1 && fs > 15) { fs -= 0.5; d.style.fontSize = fs + 'px'; } if (d.scrollWidth > d.clientWidth + 1) d.style.whiteSpace = 'normal'; });
+  }
+  { const all = [...lines.children]; let cur = -1; all.forEach((d, k) => { if (lt >= Number(d.dataset.at) - 0.03) cur = k; });
+    lines.style.opacity = String(clamp((lt - (all[0] ? Number(all[0].dataset.at) : 0) + 0.25) / 0.25));
+    all.forEach((d, k) => { d.style.opacity = k === cur ? 1 : 0; }); }
+
+  // 모션그래픽 카드
+  if (gfxState.scene !== i) { gfxState.scene = i; gfxState.tl = buildGfx(s.graphic); }
+  const gt = Math.max(0, lt - delay);
+  if (gfxState.tl) gfxState.tl.time(Math.min(gt, gfxState.tl.duration()));
+  if (gfxState.count) {
+    const c = gfxState.count; const k = clamp((gt - 0.35) / 1.1); const e = 1 - Math.pow(1 - k, 3);
+    c.el.textContent = Number.isFinite(c.target) ? (c.target * e).toLocaleString('ko-KR', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals }) : c.text;
+  }
+  $('gfx').style.translate = `0 ${Math.sin(lt * 2.2) * 4}px`;
+
+  // 주석 자막: 장면마다 한 번에 '뾱' 나타난다(소리 없이 봐도 이해되게).
+  if (NOTES) {
+    const note = $('note');
+    if (note.dataset.scene !== String(i)) {
+      note.dataset.scene = String(i); note.textContent = s.note || '';
+      note.className = s.note ? 'on' + ($('gfx').style.display === 'none' ? ' solo' : '') : '';
+    }
+    const na = clamp((gt - 0.55) / 0.3);
+    note.style.opacity = na > 0 ? Math.min(1, na * 2) : 0;
+    note.style.transform = `translateX(-50%) scale(${Math.max(0.001, backOut(na))})`;
+  }
+
+  // 마지막 cta
+  const cta = $('cta');
+  cta.style.display = s.beat === 'cta' && !s.graphic?.type ? 'block' : s.beat === 'cta' && s.graphic?.type === 'none' ? 'block' : 'none';
+  if (cta.style.display === 'block') cta.textContent = /카드\s?뉴스/.test(s.narration || '') ? '📰 게시물 카드뉴스 보기' : '📤 친구에게 보내 주기';
+  if (cta.style.display === 'block') cta.style.transform = `translateX(-50%) scale(${1 + Math.max(0, Math.sin(lt * 5)) * 0.06})`;
+
+  // 반전(twist) 장면은 도착할 때 하얗게 번쩍
+  const fl = $('flash');
+  fl.style.opacity = s.beat === 'twist' && i > 0 ? Math.max(0, 1 - Math.abs(lt - FLY) / 0.15) * 0.6 : 0;
+  return i;
+};
+// ---------- 카드뉴스: 카드 한 장 = 디오라마 한 개가 화면 전체. 우주 배경 없이 밝은 하늘, 소품을 더 많이(최대 6개) 둔다.
+//   deck = { title, palette, cards: [{ heading, bubble(X 말투 속마음), body:[블로그 줄글 2~4줄, **강조**], setting, props[], face, pose, gag(pile|regret|tease), item, palette? }] }
+const CW = 1080, CH = 1350;
+// 본문 카드 배치 고정값(2026-12-11 사용자 결정: 'Sans AI' 카드가 기준). 글이나 모아 동작에 따라 바뀌지 않는다.
+//  말풍선: 폭 580·높이 161(27px 세 줄)·왼쪽 454·아래 끝 233, 꼬리는 모아 머리 위(x 494) / 본문 상자: 높이 607(위 끝 707), 글씨 25px / 주석 17px 이상 / 모아: 매트 위에 선 자리
+const CARD_LAYOUT = { bubW: 580, bubH: 161, bubLeft: 454, bubBottom: 233, bubFs: 27, tailX: 494, boxH: 607, bodyFs: 25, bodyMin: 22, noteMax: 22, noteMin: 17 };
+const CARD_SLOTS = [[1.35, 1.05, 0.45], [-1.45, 1.3, 0.25], [0.45, 2.55, -0.75], [1.6, 0.32, 1.3], [-1.55, 0.32, 1.35], [1.25, 2.1, -1.25]];
+let cardIsland = null;
+function cardSky(p) {
+  const c = document.createElement('canvas'); c.width = 540; c.height = 675; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 675); g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.45, p.top); g.addColorStop(1, p.bottom);
+  x.fillStyle = g; x.fillRect(0, 0, 540, 675);
+  // 부드러운 색 동그라미와 작은 반짝이(밝고 화려하게, 글씨를 가리지 않게 옅게)
+  [[80, 150, 120, p.third], [470, 230, 150, p.second], [430, 560, 170, p.accent], [60, 520, 110, p.hot]].forEach(([cx, cy, r, col]) => {
+    const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col + '55'); rg.addColorStop(1, col + '00'); x.fillStyle = rg; x.fillRect(0, 0, 540, 675);
+  });
+  for (let i = 0; i < 46; i++) { const a = (i * 97) % 540, b = (i * 151) % 675; x.fillStyle = i % 3 ? 'rgba(255,255,255,.85)' : p.accent + '88'; x.beginPath(); x.arc(a, b, 1.5 + (i % 4), 0, Math.PI * 2); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function spaceDecor(p) {
+  // 카드 주변 우주 소품: 고리 행성·작은 행성·달·로켓·별 — 여기가 우주라는 걸 한눈에
+  const g = new THREE.Group();
+  const ringed = group(mesh(new THREE.SphereGeometry(0.75, 32, 20), mat(p.second)), mesh(new THREE.TorusGeometry(1.15, 0.06, 8, 64), mat(p.third)));
+  ringed.children[1].rotation.x = 1.25; ringed.position.set(-4.2, 3.6, -3.2); ringed.rotation.z = 0.35; g.add(ringed);
+  g.add(mesh(new THREE.SphereGeometry(0.45, 28, 18), mat(p.accent, { emissive: p.accent, emissiveIntensity: 0.15 }), 4.3, 4.4, -3.6));
+  const moon = mesh(new THREE.SphereGeometry(0.38, 24, 16), mat('#D9D6E8', { roughness: 0.9 }), -3.9, -0.6, 1.2); g.add(moon);
+  [[-0.12, 0.1, 0.36], [0.12, -0.08, 0.36], [0.02, 0.18, 0.37]].forEach(([x, y, z]) => moon.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), mat('#BEB9D3'), x, y, z)));
+  const rk = PROPS.rocket(p); rk.position.set(4.0, 1.0, 0.8); rk.rotation.set(0.1, -0.4, -0.6); rk.scale.setScalar(1.1); g.add(rk);
+  [[-4.6, 1.6, -0.5, 0.35], [4.6, 2.6, -1.4, 0.3], [-3.0, 5.0, -2.0, 0.28], [3.2, -0.4, 1.6, 0.25]].forEach(([x, y, z, sc]) => { const st = PROPS.star(p); st.position.set(x, y, z); st.scale.setScalar(sc); st.rotation.set(0.2, 0.4, 0.3); g.add(st); });
+  for (let i = 0; i < 18; i++) g.add(mesh(new THREE.SphereGeometry(0.035 + (i % 3) * 0.02, 8, 6), glow('#FFFFFF', 1), Math.sin(i * 7.3) * 5, -0.5 + (i * 0.43) % 6, -3 + Math.cos(i * 2.1) * 2));
+  return g;
+}
+function epiphanyFX(p) {
+  // 인사 장: 모아가 무언가를 알아낸 순간 — 뒤에서 빛이 터지고, 하늘의 별들이 회로처럼 이어진다
+  const g = new THREE.Group(); g.name = 'epiphany';
+  const add = (m) => { m.material.depthWrite = false; m.renderOrder = -1; g.add(m); return m; };
+  const rays = new THREE.Group(); g.add(rays);
+  for (let i = 0; i < 18; i++) {
+    const len = i % 2 ? 4.2 : 5.6, wid = i % 2 ? 0.16 : 0.26;
+    const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(-wid, len); shape.lineTo(wid, len); shape.lineTo(0, 0);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: i % 3 ? '#FFE27A' : '#FFFFFF', transparent: true, opacity: i % 2 ? 0.16 : 0.24, blending: THREE.AdditiveBlending }));
+    m.rotation.z = i / 18 * Math.PI * 2; m.material.depthWrite = false; rays.add(m);
+  }
+  const core = add(new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ color: '#FFF3C4', transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending })));
+  const ring = add(new THREE.Mesh(new THREE.RingGeometry(1.7, 1.78, 64), new THREE.MeshBasicMaterial({ color: '#FFE27A', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending })));
+  const ring2 = add(new THREE.Mesh(new THREE.RingGeometry(2.45, 2.5, 64), new THREE.MeshBasicMaterial({ color: '#BFD4FF', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending })));
+  // 별자리 회로: 머리 위 하늘에 점과 선
+  const pts = [[-3.0, 1.2], [-2.2, 2.3], [-1.1, 1.9], [-0.4, 3.0], [0.9, 2.6], [1.8, 3.3], [2.6, 2.1], [3.1, 0.9], [-2.7, -0.2], [2.9, -0.3]];
+  const links = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [1, 3], [4, 6], [0, 8], [7, 9]];
+  const dot = new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), line = new THREE.MeshBasicMaterial({ color: '#9FC2FF', transparent: true, opacity: 0.75 });
+  pts.forEach(([x, y], i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(i % 3 ? 0.06 : 0.09, 12, 8), dot); m.position.set(x, y, 0.05); g.add(m); });
+  links.forEach(([a, b]) => { const A = new THREE.Vector3(pts[a][0], pts[a][1], 0.04), B = new THREE.Vector3(pts[b][0], pts[b][1], 0.04); const d = B.clone().sub(A);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, d.length(), 6), line); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m); });
+  // 반짝이(십자 별빛)
+  [[-1.6, 0.6, 0.5], [1.5, 0.9, 0.42], [-0.9, 3.6, 0.34], [2.3, 2.8, 0.3], [-2.4, 3.1, 0.3], [0.6, -0.4, 0.36]].forEach(([x, y, k]) => {
+    [0, Math.PI / 2].forEach(r => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.05 * k * 4, k * 1.1), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); m.position.set(x, y, 0.06); m.rotation.z = r; m.material.depthWrite = false; g.add(m); });
+  });
+  return g;
+}
+function cardFloaters(p) {
+  // 디오라마 위 공중에 떠 있는 작은 장식(별·하트·구름) — 장면을 더 풍성하게
+  const g = new THREE.Group();
+  [['star', -2.3, 3.3, -0.4, 0.42], ['heart', 2.5, 3.0, -0.2, 0.36], ['cloud', -2.6, 2.2, -1.6, 0.7], ['cloud', 1.7, 3.6, -1.8, 0.6], ['star', 2.2, 1.5, 1.6, 0.3]].forEach(([n, x, y, z, s]) => {
+    const o = PROPS[n](p); o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.set(0.2, x > 0 ? -0.5 : 0.5, 0.15); g.add(o);
+  });
+  return g;
+}
+const noteEsc = t => String(t).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+const noteHTML = n => { const m = String(n).split(/\s*(?:ex\)|예:)\s*/); return `<div><span>* ${noteEsc(m[0])}</span>${m[1] ? `<span class="ex">ex) ${noteEsc(m[1])}</span>` : ''}</div>`; };
+window.renderCard = async (deck, idx) => {
+  const c = deck.cards[idx];
+  const p = PALETTES[c.palette || deck.palette] || PALETTES.lavender;
+  if (!document.body.classList.contains('card')) {
+    document.body.classList.add('card'); document.documentElement.style.width = CW + 'px'; document.documentElement.style.height = CH + 'px';
+    renderer.setPixelRatio(2); renderer.setSize(CW, CH); composer.setPixelRatio(2); composer.setSize(CW, CH);
+    camera.aspect = CW / CH; camera.fov = 30; camera.clearViewOffset(); camera.updateProjectionMatrix();
+    window.VIDEO_LOOK = { bloom: bloom.strength, vig: grade.uniforms.vig.value };
+  }
+  css(p); document.documentElement.style.setProperty('--clay', p.side); document.documentElement.style.setProperty('--glass-hi', p.top);
+  { const sh = (hex, k) => '#' + hex.slice(1).match(/../g).map(h => Math.max(0, Math.min(255, Math.round(parseInt(h, 16) * k)))).map(v => v.toString(16).padStart(2, '0')).join('');
+    const em = p.second; const r = document.documentElement.style; r.setProperty('--em', em); r.setProperty('--em-hi', sh(em, 1.15)); r.setProperty('--em-dark', sh(em, 0.62)); r.setProperty('--em-poster', sh(em, 0.9)); }
+  const cover = !!c.cover; document.body.classList.toggle('cover', cover); document.body.classList.toggle('outro', !!c.outro); document.body.classList.toggle('finale', !!c.finale); $('ccover').querySelector('.cta').textContent = c.finale ? (c.cta || '') : ''; $('ccover').querySelector('.cta').style.display = c.finale && c.cta ? '' : 'none';
+  // 모든 카드 = 릴스 영상과 같은 우주 배경·조명
+  if (!sky) { sky = makeSky(); scene.add(sky); } sky.visible = true; sky.rotation.y = 0.6 + idx * 0.45; sky.userData.stars.material.uniforms.time.value = 2.0 + idx; scene.background = new THREE.Color('#05071a'); bloom.strength = Math.min(window.VIDEO_LOOK.bloom, 0.32); grade.uniforms.vig.value = window.VIDEO_LOOK.vig;
+  if (cardIsland) scene.remove(cardIsland);
+  const island = cardIsland = makeIsland(p, c.setting || 'room');
+  if (c.outro) {
+    // 마지막 장: 앞 카드들의 디오라마가 저 멀리 우주에 떠 있다
+    const others = [...new Set(deck.cards.filter(x => !x.cover && x.setting).map(x => x.setting))].filter(st => st !== c.setting).slice(0, 3);
+    window.__farIslands = []; others.forEach((st, k) => { const far = makeIsland(p, st); window.__farIslands.push(far); far.scale.setScalar(0.32); far.rotation.y = [0.6, 0.1, -0.5][k] || 0; far.traverse(o => { if (o.name === 'nameplate') o.visible = false; }); island.add(far); });
+  }
+  if (c.finale) island.add(epiphanyFX(p)); else { const fl = cardFloaters(p); if (c.dive && c.dive.screen) fl.children[fl.children.length - 1].visible = false; island.add(fl); } // 앞쪽 별이 칠판 글씨를 가리지 않게
+  if (!c.cover) island.add(spaceDecor(p));
+  { const np = island.getObjectByName('nameplate'); if (np) np.visible = false; }
+  if (!moa) moa = makeMoa();
+  island.add(moa.root);
+  // 카드: 실내 디오라마의 천장 등(모아 머리 바로 위)을 앞쪽으로 옮겨 정수리만 빛나지 않게
+  island.traverse(o => { if (o.isPointLight) o.intensity = 0; }); /* 카드: 실내 천장 등 끔 — 정수리 빛 반점 없게(마지막 장 모아처럼) */
+  animateMoa(c.pose || 'wave', 0.95, 0.5);
+  if (c.cover && ({ float: 0.42, stretch: 0.2, jump: 0.05 })[c.pose]) moa.root.position.y -= ({ float: 0.42, stretch: 0.2, jump: 0.05 })[c.pose]; // 새싹이 제목 상자·말풍선 뒤로 숨지 않게
+  // 소품: 그 카드 내용에 맞는 것을 최대 6개
+  (c.props || []).filter(n => PROPS[n]).slice(0, 6).forEach((n, k) => {
+    const o = PROPS[n](p); o.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    const [x, y, z] = CARD_SLOTS[k]; o.position.set(x, y, z); o.rotation.y = x > 0 ? -0.45 : 0.45; o.scale.setScalar((k > 2 ? 0.9 : 1.1) * (c.cover ? 0.55 : 1)); if (c.cover) o.position.y = Math.min(o.position.y, 1.2); island.add(o);
+  });
+  // 멈춘 한 장면으로 보여 주는 개그(쏟아져 깔림 / 엣큥 후회 / 키득 놀림)
+  let face = c.face || ({ wave: 'happy', celebrate: 'happy', think: 'think', surprised: 'surprised' })[c.pose] || 'happy';
+  window.PILE_FACE = 'dazed';
+  if (c.gag === 'pile') { const g = makePile(p, PROPS[c.item] ? c.item : (c.props || [])[0] || 'gift'); island.add(g.root); if (c.cover) {
+    // 표지: 깔리기 직전 — 물음표가 쏟아지는 중이고 모아는 찌부되지 않은 채 놀라 두 팔을 든다
+    g.update(1.0); g.pieces.slice(0, 4).forEach((pc, k) => { pc.o.visible = true; pc.o.position.copy(pc.home); pc.o.position.y += 1.3 + k * 0.55; pc.o.position.x += (k % 2 ? 0.35 : -0.35); pc.o.rotation.set(0.4 * k, k, 0.2); });
+    gagMoa('pile', 0.2, 1.2); face = c.face || 'dazed';
+  } else { g.update(3); face = gagMoa('pile', 3, 1.2); } }
+  // 첫 장 소품 흩뿌리기: 모아 둘레를 동그랗게 도는 모습
+  if (c.cover && c.scatter === 'orbit') { const n = 9, it = PROPS[c.item] ? c.item : (c.props || [])[0] || 'star';
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + 0.35; const o = PROPS[it](p); o.scale.setScalar(0.5); o.position.set(MOA_HOME.x + Math.cos(a) * 1.75, 0.75 + Math.sin(a * 2 + 0.6) * 0.42, MOA_HOME.z + Math.sin(a) * 1.25); o.rotation.set(0.2 * (k % 3), a, 0.25 * ((k % 3) - 1)); if (Math.sin(a) > 0.5) o.position.y = 0.2; island.add(o); } }
+  if (c.gag === 'regret') { face = gagMoa('regret', POUND_START + POUND * 0.05, 1); }
+  if (c.gag === 'tease') { face = gagMoa('tease', 0.6, 0.31); }
+  // 짝 릴스 장면의 칠판·화면: 손글씨가 다 써진 모습(종이) 또는 마지막 화면(휴대폰 위젯)을 모아 옆에 세운다
+  if (c.dive && c.dive.screen) {
+    const lines = c.dive.screen.split('/').map(x => x.trim()).filter(Boolean).slice(0, 5);
+    const paper = /document|book|letter|clipboard|newspaper/.test(c.dive.item) && !lines.some(l => l.startsWith('#'));
+    const seg = s => Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(s)).length;
+    const write = paper ? lines.map(l => ({ at: 0, ch: 0.001, n: seg(l.replace(/^!/, '')) })) : null;
+    await document.fonts.load("58px 'Black Han Sans'", c.dive.screen.replace(/\s/g, '') || '모아');
+    const d = makeDive(p, c.dive.item, c.dive.screen, write); d.update(60);
+    d.root.scale.setScalar(1.45); d.root.position.set(0.15, -0.35, -0.2); d.root.rotation.y = 0.42; island.add(d.root);
+  }
+  if (c.face) face = c.face;
+  if ((!c.cover || c.outro) && c.gag !== 'pile') moa.root.position.y = 0; // 본문 카드: 발이 늘 매트 위(뛰거나 떠오르는 동작도 제자리에서)
+  moa.setFace(face, 1.0); moa.hover(1.0);
+  // 카드: 모아 몸 색만 밝은 아이보리로(스스로 빛나게 하지 않는다)
+  moa.root.traverse(o => { if (o.isMesh && o.userData.skin) { o.material.color.set(o.userData.skin === 1 ? '#FFFAF0' : '#FAEBD9'); o.material.emissiveIntensity = 0; } });
+  // 카드(멈춘 장면): 모아 주위를 도는 빛 알갱이가 몸 앞에 멈춰 점박이처럼 보이지 않게 몸 바깥 양옆에 둔다
+  { let k = 0; const at = [[-1.15, 0.55, 0.1], [1.15, 1.25, 0.1], [-1.1, 1.75, -0.1], [1.2, 0.45, -0.1]]; moa.root.traverse(o => { if (o.name === 'mote') { o.position.set(...at[k % 4]); k++; } }); }
+  moa.root.scale.setScalar(1);
+  if (c.finale) { moa.root.position.x = 0; moa.root.position.z = 0.2; const rug = island.getObjectByName('rug'); if (rug) rug.position.set(0, 0.02, 0.2); } // 인사 장: 모아를 디오라마 한가운데로
+  if (cover) island.traverse(o => { if (o.name === 'planet') o.scale.setScalar(0.5); });
+  scene.add(island);
+  // 카메라: 정면 살짝 위·오른쪽. 위 제목과 아래 글 상자 사이(대략 330~930px)에 디오라마가 오게 투영 창을 옮긴다.
+  // 마지막 장은 본문 카드와 같은 카메라(디오라마·말풍선 자리가 같다)
+  if (cover && !c.outro) { camera.position.set(4.8, 4.3, 9.9); camera.lookAt(0.0, 1.2, 0); camera.setViewOffset(CW, CH, 0, c.finale ? -170 : -250, CW, CH); }
+  else { camera.position.set(4.8, 4.3, 9.9); camera.lookAt(0.0, 1.2, 0); camera.setViewOffset(CW, CH, 0, ((c.body && c.body.length) || c.outro ? 210 : 0), CW, CH); camera.zoom = 0.74; }
+  // 모아 표정이 잘 보이게: 모아가 카메라를 정면으로 바라본다
+  { island.updateMatrixWorld(true); const cl = island.worldToLocal(camera.position.clone()); const mp = moa.root.position; moa.root.rotation.y = Math.atan2(cl.x - mp.x, cl.z - mp.z); }
+  if (cover && !c.outro) camera.zoom = 0.95;
+  camera.updateProjectionMatrix();
+  // 디오라마 바닥판의 화면 왼쪽·오른쪽 끝을 재서, 양옆 여백이 같게 가로 가운데 정렬(인사 장 포함)
+  if (!cover || c.outro || c.finale) {
+    island.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const xs = [], ys = []; [-1, 1].forEach(sx => [-1, 1].forEach(sz => [-0.78, 0].forEach(y => { const v = island.localToWorld(new THREE.Vector3(sx * (BW + 0.24) / 2, y, sz * (BD + 0.24) / 2)).project(camera); xs.push((v.x + 1) / 2 * CW); ys.push((1 - v.y) / 2 * CH); })));
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2, vo = camera.view;
+    // 인사 장: 디오라마 아래 끝이 노란 릴스 띠 위에 오게(띠 뒤에는 남색 배경만)
+    const dy = 0;
+    camera.setViewOffset(CW, CH, vo.offsetX + (mid - CW / 2), vo.offsetY + dy, CW, CH); camera.updateProjectionMatrix();
+    window.__diorama = { left: Math.min(...xs) - (mid - CW / 2), right: Math.max(...xs) - (mid - CW / 2) };
+  }
+  if (c.outro && window.__farIslands) {
+    // 왼쪽 멀리 · 가운데 멀리 · 오른쪽 멀리: 모아 뒤 하늘에 고르게
+    island.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const at = [[-0.62, 0.42, 26], [0.0, 0.8, 34], [0.64, 0.46, 26]];
+    window.__farIslands.forEach((far, k) => { const [nx, ny, d] = at[k]; const dir = new THREE.Vector3(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize(); const w = camera.position.clone().add(dir.multiplyScalar(d)); far.position.copy(island.worldToLocal(w)); });
+  }
+  window.__farIslands = c.outro ? window.__farIslands : null;
+  // 떠다니는 먼지 점이 모아 몸 위에 겹쳐 점박이처럼 보이지 않게: 화면에서 모아와 겹치는 점은 치운다
+  { const dust = island.userData.dust; if (dust) { island.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(moa.root); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => { const v = new THREE.Vector3(x, y, z).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); })));
+      const pa = dust.geometry.attributes.position; const v = new THREE.Vector3();
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); dust.localToWorld(v); v.project(camera); if (v.x > x0 - 0.04 && v.x < x1 + 0.04 && v.y > y0 - 0.03 && v.y < y1 + 0.03) pa.setY(i, -40); }
+      pa.needsUpdate = true; } }
+  { const fx = island.getObjectByName('epiphany'); if (fx) { fx.position.set(0, 1.55, -0.9); fx.scale.setScalar(1); island.updateMatrixWorld(true); fx.lookAt(camera.position); } }
+  sun.target.position.set(0, 0, 0); sun.position.set(4, 9, 6); rim.target.position.set(0, 0, 0); rim.position.set(-6, 4, -7); key.position.set(0.6, 1.6, 2.4); key.intensity = 0; /* 카드: 가까운 점 조명은 끔(머리에 빛 반점이 생김) */ sun.intensity = 1.4; /* 카드: 위에서 내리쬐는 해를 줄여 정수리만 하얘지지 않게 */
+  // 카드: 모아 정면 멀리서 넓고 부드러운 무대 조명(머리만 하얘지지 않게 몸 전체를 고르게)
+  if (!window.__moaSpot) { const sp = new THREE.SpotLight('#fff6ea', 1.2, 0, 0.3, 1.0, 0); sp.castShadow = false; scene.add(sp); scene.add(sp.target); window.__moaSpot = sp; }
+  { const sp = window.__moaSpot; sp.visible = true; moa.root.updateMatrixWorld(true); const mw = moa.root.localToWorld(new THREE.Vector3(0, 0.85, 0)); const dir = camera.position.clone().sub(mw).normalize();
+    sp.position.copy(mw).add(dir.multiplyScalar(7.5)).add(new THREE.Vector3(0, 0.6, 0)); /* 정면에서 멀리, 몸 전체를 고르게 감싸는 무대 조명 */ sp.target.position.copy(mw); sp.target.updateMatrixWorld(); }
+  // 글
+  const used = [c.heading, c.bubble, ...(c.body || [])].join('');
+  await document.fonts.load("72px 'Black Han Sans'", (c.heading || '모아').replace(/\s/g, '') || '모아');
+  await document.fonts.load('800 33px Pretendard', used || '모아'); await document.fonts.load('700 33px Pretendard', used || '모아');
+  const bold = s => String(s || '').replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[\[(.+?)\]\]/g, '<b class="key">$1</b>').replace(/(\S)\*/g, '$1\u2060*').replace(/\*(?=[가-힣])/g, '*\u2060').replace(/\n/g, '<br>');
+  $('cpage').textContent = `${idx + 1} / ${deck.cards.length}`;
+  // 소제목: 한 줄. [[...]] = 크게(주어·바뀌는 핵심), **...** = 다른 색(강조할 내용). 줄에 다 들어가게 글씨 크기를 맞춘다.
+  const esc = t => t.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+  const head = $('chead');
+  head.innerHTML = String(c.heading || '').replace(/\n/g, ' ').split(/(\[\[.+?\]\]|\*\*.+?\*\*)/).filter(Boolean).map(t => {
+    if (t.startsWith('[[')) return `<span class="g big" data-t="${esc(t.slice(2, -2))}">${esc(t.slice(2, -2))}</span>`;
+    if (t.startsWith('**')) return `<span class="g em" data-t="${esc(t.slice(2, -2))}">${esc(t.slice(2, -2))}</span>`;
+    return `<span class="g" data-t="${esc(t)}">${esc(t)}</span>`;
+  }).join('');
+  await document.fonts.load("96px 'Black Han Sans'", head.textContent.replace(/\s/g, '') || '모아');
+  for (let fs = 74; fs >= 44; fs -= 2) { head.style.fontSize = fs + 'px'; if (head.scrollWidth <= head.clientWidth && head.offsetHeight <= fs * 1.16 * 2 + 4) break; }
+  $('card').style.setProperty('--hb', (head.offsetTop + head.offsetHeight + 44) + 'px');
+  $('ccover').querySelector('.src').innerHTML = c.outro ? ((c.closing ? `<div class="oclose">${c.closingHeading ? `<h3><span>${noteEsc(c.closingHeading)}</span></h3>` : ''}${(() => { const raw = String(c.closing).trim(); if (/\n/.test(raw)) return raw.split(/\n\s*\n/).map(par => `<p>${par.split('\n').flatMap(l => l.trim().split(/(?<=[.?!])\s+/)).map(l => noteEsc(l.trim())).filter(Boolean).join('<br>')}</p>`).join(''); const ss = raw.split(/(?<=[.?!])\s+/).filter(Boolean); const ps = []; for (let k = 0; k < ss.length; k += 2) ps.push(ss.slice(k, k + 2).join(' ')); return ps.map(t => `<p>${t.split(/(?<=[.?!])\s+/).map(noteEsc).join('<br>')}</p>`).join(''); })()}</div>` : '') + ((c.notes || []).length ? `<div class="onotes">${c.notes.map(noteHTML).join('')}</div>` : '') + `<div class="osrc">${esc(c.source || '')}</div>`) : '';
+  if (c.outro) { // 마지막 장 주석은 한 줄씩: 넘치면 글씨를 줄인다
+    const on = $('ccover').querySelector('.onotes'); await document.fonts.ready;
+    // 크기는 아래에서 두 번째 본문 카드 기준으로 맞춘다
+  }
+  if (cover && !c.outro) {
+    const q = $('ccover').querySelector('.q');
+    // 첫 장 규칙(2026-12-10 사용자 확정, 기준 = '사장님이 손님을 막아 달라는데 왜 솔깃할까?'): 글씨 156px·박스 높이 611px·3줄 고정.
+    // 문구가 길어도 글씨와 박스는 줄이지 않는다. 넘치는 줄만 가로로 살짝 좁힌다(문구 길이는 작성 서비스가 먼저 맞춘다).
+    q.innerHTML = String(c.question || c.heading || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 3).map(l => `<span class="ql">${bold(l).replace(/class="key"/g, '')}</span>`).join('');
+    await document.fonts.load("118px 'Black Han Sans'", q.textContent.replace(/\s/g, '') || '모아');
+    q.style.fontSize = '156px'; q.style.height = '611px';
+    q.querySelectorAll('.ql').forEach(l => { l.style.transform = ''; const w = l.offsetWidth; if (w > 951) l.style.transform = `scaleX(${951 / w})`; });
+  }
+  const body = $('cbody');
+  const fillBody = cc => { body.style.height = ''; body.style.display = cc.body && cc.body.length ? 'flex' : 'none'; body.innerHTML = (cc.heading ? `<h3><span>${esc(cc.heading)}</span></h3>` : '') + (cc.body || []).map(line => `<p>${bold(line)}</p>`).join('') + ((cc.notes || []).length || cc.source ? `<div class="fn">${(cc.notes || []).map(noteHTML).join('')}${cc.source ? `<div class="src">${bold(cc.source)}</div>` : ''}</div>` : ''); };
+  // 상자 높이는 모든 본문 카드가 '두 번째 본문 카드'와 같다
+  await document.fonts.ready;
+  if (cover && window.__CARD_BOX) Object.assign(deck, window.__CARD_BOX); // 표지·마지막 장은 본문 상자가 숨겨져 잴 수 없어 본문 카드에서 잰 값을 쓴다
+  else {
+    const bodies = deck.cards.filter(x => !x.cover && x.body && x.body.length), ref = bodies[1] || bodies[0];
+    deck._boxH = 0;
+    if (ref) { // 글씨 25px·상자 높이 607 고정. 넘치는 카드가 있으면 글씨를 22px까지만 줄이고, 그래도 넘치면 상자를 늘린다
+      const L = CARD_LAYOUT; const notes = () => [...body.querySelectorAll('.fn > div:not(.src)')];
+      const fitNotes = () => Math.min(L.noteMax, ...notes().map(d => { d.style.whiteSpace = 'nowrap'; let fs = L.noteMax; d.style.fontSize = fs + 'px'; while (fs > L.noteMin && d.scrollWidth > d.clientWidth + 1) { fs -= 0.5; d.style.fontSize = fs + 'px'; } return fs; }));
+      deck._noteFs = Math.min(...bodies.map(x => { fillBody(x); return fitNotes(); }));
+      const tall = fs => Math.max(...bodies.map(x => { fillBody(x); body.style.setProperty('--bfs', fs + 'px'); { const h3 = body.querySelector('h3'); if (h3) h3.style.fontSize = (fs * 1.32) + 'px'; } notes().forEach(d => { d.style.fontSize = deck._noteFs + 'px'; d.style.whiteSpace = 'nowrap'; if (d.scrollWidth > d.clientWidth + 1) d.style.whiteSpace = 'normal'; }); return body.offsetHeight; }));
+      let fs = L.bodyFs, h = tall(fs); while (h > L.boxH + 10 && fs > L.bodyMin) { fs -= 0.5; h = tall(fs); }
+      deck._boxFs = fs; deck._boxH = Math.max(L.boxH, h); window.__cardBox = { fs, h, boxH: deck._boxH, noteFs: deck._noteFs }; }
+    if (!cover && deck._boxH) window.__CARD_BOX = { _boxH: deck._boxH, _boxFs: deck._boxFs, _noteFs: deck._noteFs };
+  }
+  body.style.display = c.body && c.body.length ? 'flex' : 'none';
+  body.innerHTML = (c.heading ? `<h3><span>${esc(c.heading)}</span></h3>` : '') + (c.body || []).map(line => `<p>${bold(line)}</p>`).join('') + ((c.notes || []).length || c.source ? `<div class="fn">${(c.notes || []).map(noteHTML).join('')}${c.source ? `<div class="src">${bold(c.source)}</div>` : ''}</div>` : '');
+  // 본문이 상자보다 길면 글씨를 조금씩 줄인다(상자 크기는 모든 카드가 같다)
+  await document.fonts.ready;
+  body.style.height = '';
+  const boxH = deck._boxH || 760;
+  // 소제목 크기는 모든 카드가 '두 번째 본문 카드'와 같다
+  { const h3 = body.querySelector('h3'); if (h3 && deck._boxFs) h3.style.fontSize = (deck._boxFs * 1.32) + 'px';
+    // 소제목은 무조건 한 줄(2026-12-10 사용자 요청): 줄바꿈을 막고, 상자보다 넓으면 글씨를 1px씩 줄인다
+    const sp = h3 && h3.querySelector('span');
+    if (sp) { sp.style.whiteSpace = 'nowrap'; let f = parseFloat(getComputedStyle(h3).fontSize); while (f > 16 && sp.getBoundingClientRect().width > h3.clientWidth - 8) { f -= 1; h3.style.fontSize = f + 'px'; } } }
+  // 본문 글씨·문단 간격도 모든 카드가 '두 번째 본문 카드'와 같다(상자 높이는 가장 긴 카드에 맞춘다)
+  body.style.setProperty('--bfs', (deck._boxFs || 25) + 'px');
+  window.__shrunk = window.__shrunk || {};
+  if (deck._boxH && c.body && c.body.length) body.style.height = boxH + 'px'; // 글씨는 줄이지 않는다(상자 높이를 가장 긴 카드에 맞춤)
+  // 주석 글씨는 모든 카드가 '두 번째 본문 카드'와 같다(한 줄에 안 들어가면 줄바꿈)
+  const noteFs = deck._noteFs || 22;
+  body.querySelectorAll('.fn > div:not(.src)').forEach(d => { d.style.fontSize = noteFs + 'px'; d.style.whiteSpace = 'nowrap'; if (d.scrollWidth > d.clientWidth + 1) d.style.whiteSpace = 'normal'; });
+  if (c.outro) { // 마지막 장: 주석 = 본문 글씨 크기, 출처 = 본문 주석 크기
+    const on = $('ccover').querySelector('.onotes'), os = $('ccover').querySelector('.osrc');
+    if (on) { on.style.fontSize = noteFs + 'px'; on.querySelectorAll(':scope > div').forEach(d => { d.style.whiteSpace = 'nowrap'; for (let fs = noteFs; fs > 12 && d.scrollWidth > d.clientWidth + 1; fs -= 0.5) d.style.fontSize = (fs - 0.5) + 'px'; }); } // 마지막 장 주석 = 본문 주석 크기, 한 줄
+    if (os) os.style.fontSize = noteFs + 'px';
+    { const oc = $('ccover').querySelector('.oclose'); if (oc) { oc.style.fontSize = (deck._boxFs || 22) + 'px'; const h = oc.querySelector('h3'); if (h) h.style.fontSize = ((deck._boxFs || 22) * 1.32) + 'px'; } } // 마무리 글 = 본문 글씨 크기, 소제목 = 본문 소제목 크기
+
+    const srcBox = $('ccover').querySelector('.src'); 
+    const src = $('ccover').querySelector('.src'); Object.assign(src.style, { left: '36px', right: '36px', bottom: '36px', height: '', minHeight: deck._boxH ? deck._boxH + 'px' : '', boxSizing: 'border-box', padding: '26px 36px 16px', borderRadius: '34px' });
+  }
+  composer.render();
+  const head0Bottom = () => parseFloat(getComputedStyle($('card')).getPropertyValue('--hb')) || 236;
+  // 말풍선: 모아 오른쪽 위에 두고 꼬리가 모아를 가리키게
+  const bub = $('cbubble'); bub.style.display = c.bubble ? 'block' : 'none'; bub.textContent = c.bubble || '';
+  if (c.bubble) {
+    moa.root.updateMatrixWorld(true);
+    const head = moa.root.localToWorld(new THREE.Vector3(0, 2.05, 0)).project(camera);
+    const hx = (head.x + 1) / 2 * CW, hy = (1 - head.y) / 2 * CH;
+    // 말풍선은 3줄 안: 옆으로 넓히고, 끝까지 넓혀도 넘치면 글씨를 조금 줄인다
+    await document.fonts.ready;
+    const lines = () => { const cs = getComputedStyle(bub); return Math.round((bub.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)); };
+    bub.style.fontSize = ''; bub.style.maxWidth = ''; bub.style.padding = ''; bub.style.textWrap = ''; bub.style.left = '0px'; bub.style.top = '0px'; bub.style.width = '';
+    let fitted = false;
+    if (c.finale) {
+      // 맨 끝 인사 장: 통찰 한 문장을 두 줄로
+      bub.style.whiteSpace = ''; bub.innerHTML = esc(c.bubble);
+      bub.style.textWrap = 'balance'; bub.style.padding = '32px 44px 30px'; const room = CW - 72 - 116; for (let fs = 29; fs >= 22; fs -= 1) { bub.style.fontSize = fs + 'px'; bub.style.maxWidth = room + 'px'; if (lines() <= 2) break; }
+      { const r = document.createRange(); r.selectNodeContents(bub); const tw = Math.ceil(r.getBoundingClientRect().width); bub.style.width = (tw + 88 + 6) + 'px'; } // 글자 폭에 딱 맞게(안쪽 여백 최소)
+      fitted = true;
+    } else if (!cover || c.outro) {
+      // 본문 카드(마지막 본문 장 포함): 크기는 늘 같고, 글이 길면 글씨만 조금 줄인다(말풍선을 넓히지 않는다)
+      const L = CARD_LAYOUT; bub.style.whiteSpace = ''; bub.style.maxWidth = 'none'; bub.style.width = L.bubW + 'px';
+      for (let fs = L.bubFs; fs >= 18; fs -= 0.5) { bub.style.fontSize = fs + 'px'; if (bub.offsetHeight <= L.bubH + 1) break; }
+      if (parseFloat(bub.style.fontSize) < L.bubFs) console.log('말풍선 글이 길어 글씨를 줄임', bub.style.fontSize, c.bubble.length + '자');
+      { const pad = (L.bubH - bub.offsetHeight) / 2; if (pad > 0) { const cs = getComputedStyle(bub); bub.style.padding = `${parseFloat(cs.paddingTop) + pad}px ${cs.paddingRight} ${parseFloat(cs.paddingBottom) + pad}px ${cs.paddingLeft}`; } } // 두 줄이면 세로 가운데
+      fitted = true;
+    } else bub.style.whiteSpace = '';
+    for (let fs = parseFloat(getComputedStyle(bub).fontSize); fs >= 18 && !fitted; fs -= 1) {
+      bub.style.fontSize = fs + 'px';
+      for (let mw = 580; mw <= CW - 72; mw += 20) { bub.style.maxWidth = mw + 'px'; if (lines() <= 3) { fitted = true; break; } }
+    }
+    const w = bub.offsetWidth, h = bub.offsetHeight;
+    // 보는 사람 기준 모아의 오른쪽 위, 머리 바로 위에 붙인다. 말풍선과 머리 사이에는 작은 동그라미 두 개(생각 점)가 떨어져 이어진다.
+    let left = Math.max(36, Math.min(CW - w - 36, hx - 40));
+    let top = Math.max(30, hy - h - 70), tx = hx;
+    // 본문 카드 말풍선 자리는 고정값(모아 머리 높이를 따라가지 않는다)
+    if (!cover || c.outro) { left = CARD_LAYOUT.bubLeft; top = CARD_LAYOUT.bubBottom - h; tx = CARD_LAYOUT.tailX; }
+    if (c.finale) {
+      // 모아 머리 오른쪽 위에 살짝 띄워 붙인다 + 몽실몽실 구름 모양(유리판을 구름으로 오려 뒤에 깐다)
+      left = Math.round(Math.max(36, Math.min(CW - w - 36, hx - w / 2))); top = Math.max(40, hy - h - 78); tx = hx + 4; bub.style.width = w + 'px'; // 인사 장: 말풍선은 위쪽 가운데
+      const cl = $('ccloud'); const k = 30, rx = 26, M = 14;
+      const puffs = []; const row = (y, off) => { for (let x = k + off, i = 0; x <= w - k; x += k * 1.45, i++) puffs.push([x, y, i % 2 ? k * 0.86 : k]); };
+      row(k, 0); row(h - k, k * 0.7);
+      puffs.push([k * 0.95, h / 2, Math.min(k * 1.15, h / 2)], [w - k * 0.95, h / 2, Math.min(k * 1.15, h / 2)]);
+      const circ = (d) => puffs.map(([x, y, r]) => `<circle cx='${(x + M).toFixed(1)}' cy='${(y + M).toFixed(1)}' r='${Math.max(1, r - d).toFixed(1)}'/>`).join('');
+      const core = (d) => `<rect x='${k * 0.6 + d + M}' y='${k * 0.6 + d + M}' width='${w - k * 1.2 - 2 * d}' height='${h - k * 1.2 - 2 * d}' rx='${rx}'/>`;
+      const shape = `<g fill='white'>${core(0)}${circ(0)}</g>`;
+      const W2 = w + 2 * M, H2 = h + 2 * M; const svg = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W2}' height='${H2}'>${body}</svg>`)}")`;
+      // 테두리: 구름 모양 - 2px 안쪽 구름
+      const ring = `<defs><mask id='m'><rect width='${W2}' height='${H2}' fill='black'/>${shape}<g fill='black'>${core(2.5)}${circ(2.5)}</g></mask></defs><rect width='${W2}' height='${H2}' fill='rgba(150,140,220,0.45)' mask='url(#m)'/>`;
+      Object.assign(cl.style, { left: (left - M) + 'px', top: (top - M) + 'px', width: W2 + 'px', height: H2 + 'px' });
+      cl.style.webkitMaskImage = cl.style.maskImage = svg(shape); cl.style.webkitMaskSize = cl.style.maskSize = `${W2}px ${H2}px`;
+      cl.style.setProperty('background', `${svg(ring)} 0 0/${W2}px ${H2}px no-repeat, linear-gradient(90deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(0deg,rgba(120,110,200,.14) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(160deg,rgba(255,255,255,.86),rgba(250,248,255,.74))`);
+    }
+    if (c.outro && window.BUB_PREV && bub.offsetHeight !== window.BUB_PREV.h) console.log('마지막 장 말풍선 높이가 앞 장과 다름', bub.offsetHeight, window.BUB_PREV.h);
+    if (!cover) window.BUB_PREV = { w, h, left, top, fs: parseFloat(getComputedStyle(bub).fontSize) };
+    if (c.outro && window.BUB_PREV) window.__outroBub = { w, h, left, top, fs: parseFloat(getComputedStyle(bub).fontSize), prev: window.BUB_PREV };
+    window.__lastBub = { left, bottom: top + h, hx: tx };
+    bub.style.left = left + 'px'; bub.style.top = top + 'px';
+    bub.style.setProperty('--tail', Math.max(22, Math.min(w - 44, tx - left + 6)) + 'px');
+  }
+  await document.fonts.ready;
+  return true;
+};
+window.templateReady = true;
+</script>
+</body>
+</html>
